@@ -1,0 +1,29 @@
+/* تشغيل أوفلاين: الشبكة الأول (عشان التحديثات توصل)، ولو مفيش نت أو بطيء نرجع للنسخة المحفوظة */
+const CACHE = 'physics-lab-v1';
+const FILES = ['./', 'index.html', 'style.css', 'main.js', 'lib/three.min.js', 'Data/list.js',
+  'Data/pendulum/pendulum.js', 'Data/pendulum/doctor-graph.jpg', 'Data/pendulum/doctor-table.jpg',
+  'Data/capacitor/capacitor.js', 'Data/capacitor/doctor-notebook.jpg'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('physics-lab-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  const url = new URL(req.url), font = /^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  if (req.method !== 'GET' || (url.origin !== location.origin && !font)) return;
+  const net = fetch(req, { cache: 'no-cache' }).then(res => {
+    if (res.status === 200 || (font && res.type === 'opaque')) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})); }
+    return res;
+  });
+  const cached = () => caches.match(req, { ignoreSearch: true });
+  e.respondWith(new Promise((resolve, reject) => {
+    const timer = setTimeout(() => cached().then(r => { if (r) resolve(r); }), 4000);
+    net.then(r => { clearTimeout(timer); resolve(r); },
+      err => { clearTimeout(timer); cached().then(r => r ? resolve(r) : reject(err)); });
+  }));
+});
