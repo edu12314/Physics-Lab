@@ -774,6 +774,7 @@ function buildRoom() {
     E.cyl(0.02, 0.02, 0.6, leg, x, 0.31, 1.45, E.root, 8); E.cyl(0.2, 0.2, 0.02, leg, x, 0.01, 1.45);
     E.colliders.push({ x0: x - 0.2, x1: x + 0.2, z0: 1.25, z1: 1.65 });
   });
+  if (window.LAB_DECOR) window.LAB_DECOR(E, T, std);
 }
 
 /* ================= تشغيل ================= */
