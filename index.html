@@ -45,14 +45,19 @@
 <!-- ============ صفحة التجربة (معمل 3D) ============ -->
 <div id="lab" class="view lab" hidden>
   <canvas id="gl"></canvas>
+  <div id="xhair" class="xhair" aria-hidden="true"></div>
+  <div id="rotate" class="rotate" aria-hidden="true"><div><svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M12 54h40M46 40l6 6-6 6"/></svg><p id="rotateTxt"></p></div></div>
 
   <div class="hud">
     <div class="hud-top">
       <a href="#/" id="backBtn" class="pill" role="button"></a>
       <div id="labTitle" class="ltitle"></div>
-      <div id="menu" class="menu"></div>
-      <button id="lightBtn" class="pill" type="button" aria-label="brightness">☀</button>
-      <button id="labLang" class="pill" type="button">EN</button>
+      <button id="moreBtn" class="pill morebtn" type="button" aria-label="menu">☰</button>
+      <div id="more" class="more">
+        <div id="menu" class="menu"></div>
+        <button id="lightBtn" class="pill" type="button" aria-label="brightness">☀</button>
+        <button id="labLang" class="pill" type="button">EN</button>
+      </div>
     </div>
 
     <aside id="check" class="check">

@@ -13,6 +13,8 @@ const store = {
 let lang = store.get('lab_lang') || 'ar';
 let mode = store.get('lab_mode') === 'exam' ? 'exam' : 'guided';   /* guided = إرشادي (الافتراضي) ، exam = اختبار */
 document.body.classList.toggle('guided', mode === 'guided');
+const TOUCH = window.matchMedia('(pointer:coarse)').matches;      /* موبايل / تابلت */
+document.body.classList.toggle('touch', TOUCH);
 const tr = o => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] || o.ar) : o;
 
 /* ================= نصوص الواجهة ================= */
@@ -64,6 +66,14 @@ const UI = {
     tut3e: 'This is the hard mode: distractor tools are present and you drag parts from the bag onto the yellow ring. You can return to Guided from the "Mode" button above.'
   }
 };
+if (TOUCH) {
+  UI.ar.tut2t = 'اسحب بإصبعك على الشاشة للنظر، واستخدم الجويستيك للمشي. للانتقال السريع افتح «المطلوب منك» ودوس على الأماكن (ترابيزتي، دكة الشمال، دكة السبورة).';
+  UI.en.tut2t = 'Drag a finger to look and use the joystick to walk. For quick travel open "Your tasks" and tap a place (My bench, Left bench, Whiteboard bench).';
+  UI.ar.tut3e = 'ده الوضع الصعب: فيه أدوات مش مطلوبة. دوس على القطعة الصح عشان تمسكها، وبعدين دوس على الدايرة الصفرا في الجهاز عشان تركّبها.';
+  UI.en.tut3e = 'This is the hard mode: distractor tools are present. Tap the right part to hold it, then tap the yellow ring on the apparatus to install it.';
+  UI.ar.mEd = 'زي المعمل الحقيقي: أدوات تشتيت، وبتمسك القطعة بالضغط عليها وتركّبها على الدايرة الصفرا، وقياس بإيدك.';
+  UI.en.mEd = 'Like the real lab: distractor tools, tap a part to hold it and tap the yellow ring to install, manual timing.';
+}
 const U = () => UI[lang];
 
 /* ================= الصفحة الرئيسية ================= */
@@ -205,7 +215,11 @@ E.setPanel = (node, title) => {
 };
 E.showPanel = v => { $('#panel').hidden = !v; };
 
-E.addInv = item => { if (!E.inv.find(i => i.id === item.id)) { E.inv.push(item); E.bagPulse = true; } renderInv(); };
+E.addInv = item => {
+  if (!E.inv.find(i => i.id === item.id)) { E.inv.push(item); E.bagPulse = true; }
+  if (TOUCH) { E.held = item.id; if (E.mod && E.mod.onHold) E.mod.onHold(item.id); }   /* موبايل: من غير شنطة، آخر قطعة بتتمسك لوحدها وتستخدمها بالضغط على الدايرة الصفرا */
+  renderInv();
+};
 E.removeInv = id => { E.inv = E.inv.filter(i => i.id !== id); if (E.held === id) E.held = null; renderInv(); };
 E.getHeld = () => E.held;
 E.hold = id => { E.held = id; renderInv(); };
@@ -256,6 +270,7 @@ function zipSound(open) {
 }
 
 E.toggleBag = force => {
+  if (TOUCH) return;
   const want = force !== undefined ? force : !E.bagOpen;
   if (want === E.bagOpen) return;
   E.bagOpen = want;
@@ -276,6 +291,18 @@ const ICON_BAG = '<svg class="ico" width="22" height="22" viewBox="0 0 24 24" fi
 let drawer = null;
 function renderInv() {
   const box = $('#inv'), ar = lang === 'ar'; box.innerHTML = '';
+  if (TOUCH) {                                   /* لا شنطة على الموبايل: بس شريحة صغيرة بتقول الطالب ماسك إيه */
+    if (drawer) drawer.remove(); drawer = null;
+    const it = E.held && E.inv.find(i => i.id === E.held);
+    if (it) {
+      const chip = document.createElement('div'); chip.className = 'heldchip';
+      chip.innerHTML = '<i style="--c:' + (it.color || '#aaa') + '"></i><span>' + U().hold + ': ' + tr(it.name) + '</span>';
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'drop');
+      x.onclick = () => { E.held = null; if (E.mod && E.mod.onHold) E.mod.onHold(null); renderInv(); };
+      chip.appendChild(x); box.appendChild(chip);
+    }
+    return;
+  }
   if (!drawer) { drawer = document.createElement('div'); drawer.id = 'bagDrawer'; drawer.className = 'bagdrawer'; $('#lab').appendChild(drawer); }
   const panel = drawer; panel.innerHTML = ''; panel.classList.toggle('open', !!E.bagOpen);
   const head = document.createElement('div'); head.className = 'baghead';
@@ -368,7 +395,7 @@ function showTutorial() {
 }
 function renderHudText() {
   const u = U();
-  $('#backBtn').textContent = u.back; $('#checkHead').textContent = u.tasks; $('#ctrlHint').textContent = u.hint;
+  $('#rotateTxt').textContent = lang === 'ar' ? 'لف الموبايل بالعرض عشان تكمل' : 'Rotate your phone to landscape to continue'; $('#backBtn').textContent = u.back; $('#checkHead').textContent = u.tasks; $('#ctrlHint').textContent = u.hint;
   $('#mClose').setAttribute('aria-label', u.close);
   $('#labLang').textContent = lang === 'ar' ? 'EN' : 'عربي';
   if (E.D) { $('#labTitle').textContent = tr(E.D.title); document.title = u.brand + ' | ' + tr(E.D.title); }
@@ -431,24 +458,31 @@ function pickAt(cx, cy) {
   ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const list = E.pickables.filter(p => p.on !== false);
-  const hits = ray.intersectObjects(list.map(p => p.mesh), false);
+  const meshes = list.map(p => p.mesh);
+  let hits = ray.intersectObjects(meshes, false);
+  if (!hits.length && TOUCH && pickAt.fat) {                       /* الصباع أكبر من المؤشر: جرّب نقط حوالين اللمسة */
+    const pad = 26;
+    for (const [ox, oy] of [[pad, 0], [-pad, 0], [0, pad], [0, -pad], [pad, pad], [-pad, pad], [pad, -pad], [-pad, -pad]]) {
+      ndc.set((cx + ox - r.left) / r.width * 2 - 1, -((cy + oy - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      hits = ray.intersectObjects(meshes, false); if (hits.length) break;
+    }
+  }
   if (!hits.length) return null;
   return { p: hits[0].object.userData.pk, dist: hits[0].distance };
 }
+pickAt.fat = false;
 const drags = new Map();
 let hover = null, flushHover = () => {};
 function setupPointer() {
   const SENS = 0.0022 * 1, locked = () => document.pointerLockElement === cv;
-  const cross = document.createElement('div');
-  cross.style.cssText = 'position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border:2px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none;z-index:5;display:none';
-  document.body.appendChild(cross);
+  const cross = $('#xhair');
   const clickPick = (x, y) => {
     const h = pickAt(x, y);
-    if (h) { if (h.dist > (h.p.dist || 3)) E.toast(U().far, 'bad'); else h.p.click(); }
+    if (h) { if (h.dist > (h.p.dist || 3)) E.toast(U().far, 'bad'); else { if (TOUCH && navigator.vibrate) navigator.vibrate(18); h.p.click(); } }
   };
   document.addEventListener('pointerlockchange', () => {
     hover = null;
-    cross.style.display = locked() ? 'block' : 'none';
     const hh = $('#ctrlHint'); if (hh) hh.style.display = locked() ? 'none' : '';
     if (locked()) { $('#tip').hidden = true; cv.classList.remove('hand'); }
   });
@@ -484,7 +518,7 @@ function setupPointer() {
     const { x, y } = hover; hover = null;
     if (locked()) {
         const h = pickAt(cv.getBoundingClientRect().left + cv.clientWidth / 2, cv.getBoundingClientRect().top + cv.clientHeight / 2), tip = $('#tip');
-        cross.style.borderColor = h && h.dist <= (h.p.dist || 3) ? '#7CFC9A' : 'rgba(255,255,255,.9)';
+        cross.classList.toggle('on', !!(h && h.dist <= (h.p.dist || 3)));
         if (h && h.p.name) { tip.hidden = false; tip.textContent = tr(h.p.name); tip.style.left = '50%'; tip.style.top = 'calc(50% + 28px)'; }
         else tip.hidden = true;
     } else {
@@ -496,7 +530,7 @@ function setupPointer() {
   };
   const up = e => {
     const d = drags.get(e.pointerId); drags.delete(e.pointerId);
-    if (d && d.moved <= 8 && e.type === 'pointerup') clickPick(e.clientX, e.clientY);
+    if (d && d.moved <= 8 && e.type === 'pointerup') { pickAt.fat = true; clickPick(e.clientX, e.clientY); pickAt.fat = false; }
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', () => { if (!locked()) { hover = null; $('#tip').hidden = true; } });
@@ -882,12 +916,41 @@ E.start = sec => {
 };
 E.stop = () => { E.keepAwake(false); hideUndo(); if (E.releaseMouse) E.releaseMouse(); running = false; cancelAnimationFrame(raf); E.keys = {}; };
 
+/* ================= ملء الشاشة + تدوير للعرض ================= */
+function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
+function enterFull() {
+  const el = document.documentElement;
+  const rq = el.requestFullscreen || el.webkitRequestFullscreen;
+  const done = () => {
+    if (TOUCH && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+  };
+  if (fsEl()) { done(); return; }
+  if (!rq) { done(); return; }                    /* iPhone: مفيش fullscreen للصفحات، هنكتفي برسالة التدوير */
+  try {
+    const p = rq.call(el, { navigationUI: 'hide' });
+    if (p && p.then) p.then(done, () => {}); else done();
+  } catch (e) {}
+}
+function exitFull() {
+  try {
+    if (TOUCH && screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } catch (e) {}
+}
+/* لو المتصفح رفض أوتوماتيك (فتح الرابط مباشرة) نعملها مع أول لمسة جوه المعمل */
+$('#lab').addEventListener('pointerdown', () => { if (running && !fsEl()) enterFull(); }, { passive: true });
+/* زرار ☰ على الموبايل: القايمة كلها مخبية فيه */
+$('#moreBtn').onclick = e => { e.stopPropagation(); $('#more').classList.toggle('open'); };
+document.addEventListener('pointerdown', e => {
+  const m = $('#more'); if (m.classList.contains('open') && !e.target.closest('#more,#moreBtn')) m.classList.remove('open');
+}, true);
+
 /* ================= التوجيه ================= */
 function route() {
   const id = location.hash.replace(/^#\/?/, '');
   const sec = window.LAB_SECTIONS.find(s => s.id === id && s.ready);
-  if (sec) { $('#home').hidden = true; $('#lab').hidden = false; E.start(sec); }
-  else { E.stop(); $('#lab').hidden = true; $('#home').hidden = false; renderHome(); }
+  if (sec) { $('#home').hidden = true; $('#lab').hidden = false; $('#more').classList.remove('open'); enterFull(); E.start(sec); }
+  else { E.stop(); exitFull(); $('#lab').hidden = true; $('#home').hidden = false; renderHome(); }
 }
 function toggleLang() {
   lang = lang === 'ar' ? 'en' : 'ar'; store.set('lab_lang', lang);
