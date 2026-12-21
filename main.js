@@ -204,7 +204,7 @@ E.setStepBar = node => {
   const tog = document.createElement('button'); tog.type = 'button'; tog.className = 'sbtog'; tog.setAttribute('aria-label', 'toggle');
   const sync = () => { tog.textContent = b.classList.contains('min') ? '▸' : '▾'; };
   tog.onclick = () => { b.classList.toggle('min'); E.sbMin = b.classList.contains('min'); sync(); };
-  if (E.sbMin === undefined) E.sbMin = window.matchMedia('(max-width:860px)').matches;
+  if (E.sbMin === undefined) E.sbMin = small();
   b.classList.toggle('min', !!E.sbMin); sync();
   b.appendChild(tog); b.appendChild(node); b.hidden = false;
 };
@@ -395,7 +395,7 @@ function showTutorial() {
 }
 function renderHudText() {
   const u = U();
-  $('#rotateTxt').textContent = lang === 'ar' ? 'لف الموبايل بالعرض عشان تكمل' : 'Rotate your phone to landscape to continue'; $('#backBtn').textContent = u.back; $('#checkHead').textContent = u.tasks; $('#ctrlHint').textContent = u.hint;
+  $('#rotateTxt').textContent = lang === 'ar' ? 'لف الموبايل بالعرض عشان تكمل' : 'Rotate your phone to landscape to continue'; $('#backBtn').textContent = u.back; $('#standBtn').textContent = lang === 'ar' ? '🪑 قوم من على الكرسي' : '🪑 Stand up'; $('#checkHead').textContent = u.tasks; $('#ctrlHint').textContent = u.hint;
   $('#mClose').setAttribute('aria-label', u.close);
   $('#labLang').textContent = lang === 'ar' ? 'EN' : 'عربي';
   if (E.D) { $('#labTitle').textContent = tr(E.D.title); document.title = u.brand + ' | ' + tr(E.D.title); }
@@ -403,11 +403,58 @@ function renderHudText() {
   if (E.mod && E.mod.onLang) E.mod.onLang();
   if (E.paintBoard) E.paintBoard();
 }
-$('#checkHead').onclick = () => $('#check').classList.toggle('closed');
-$('#panelHead').onclick = () => $('#panel').classList.toggle('closed');
+$('#checkHead').onclick = () => { if (!$('#check').classList.toggle('closed') && small()) $('#panel').classList.add('closed'); };
+$('#panelHead').onclick = () => { if (!$('#panel').classList.toggle('closed') && small()) $('#check').classList.add('closed'); };
 
 /* ---------- حركة اللاعب ---------- */
+/* ---------- قعدة التركيز على الترابيزة ---------- */
+const sit = { on: false, k: 0, tilt: 0, chair: null };
+const small = () => window.matchMedia('(pointer:coarse), (max-width:860px)').matches;
+const ramp = (a, b, k) => { const x = Math.max(0, Math.min(1, (k - a) / (b - a))); return x * x * (3 - 2 * x); };
+function makeChair() {
+  const g = new T.Group();
+  const wood = new T.MeshStandardMaterial({ color: 0x8a5a32, roughness: 0.7 }), pad = new T.MeshStandardMaterial({ color: 0x26445c, roughness: 0.9 });
+  const box = (w, h, d, x, y, z, m) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); };
+  box(0.44, 0.04, 0.42, 0, 0.46, 0, wood); box(0.4, 0.04, 0.38, 0, 0.5, 0, pad);
+  [-0.19, 0.19].forEach(x => { box(0.045, 0.46, 0.045, x, 0.23, -0.18, wood); box(0.045, 0.98, 0.045, x, 0.49, 0.19, wood); });
+  box(0.42, 0.16, 0.03, 0, 0.87, 0.19, pad);
+  return g;
+}
+E.sit = () => {
+  const t = STATIONS.table;
+  if (sit.on || (!mv && Math.hypot(player.x - t.x, player.z - t.z) > 1)) return;
+  sit.on = true; sit.tilt = Math.min(0, -0.35 - (mv ? mv.tp : player.pitch));
+  if (!sit.chair || sit.chair.parent !== E.root) { sit.chair = makeChair(); E.root.add(sit.chair); }
+  $('#lab').classList.add('focus');
+};
+E.stand = () => { sit.on = false; $('#lab').classList.remove('focus'); };
+$('#standBtn').onclick = () => E.stand();
+function placeCamera(dt) {
+  const calm = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (calm) sit.k = +sit.on;
+  else if (!sit.on) sit.k = Math.max(0, sit.k - dt / 1.3);
+  else if (!mv) sit.k = Math.min(1, sit.k + dt / 2);          /* يقعد بعد ما يوصل */
+  const k = sit.k, t = STATIONS.table;
+  const pull = ramp(0, 0.4, k), down = ramp(0.4, 0.88, k);
+  const look = Math.sin(Math.PI * ramp(0, 0.55, k));          /* يبص على الكرسي وهو بيسحبه */
+  const lean = Math.sin(Math.PI * down);                      /* يميل لقدام وهو نازل */
+  const settle = Math.sin(Math.PI * ramp(0.88, 1, k));        /* يستقر على الكرسي */
+  if (sit.chair) {
+    const side = (1 - pull) * 0.7, c = Math.cos(t.yaw), n = Math.sin(t.yaw);
+    sit.chair.visible = k > 0;
+    sit.chair.position.set(t.x + c * side + n * 0.14, 0, t.z - n * side + c * 0.14);
+    sit.chair.rotation.y = t.yaw;
+    if (k > 0 && k < 1) E.shadowDirty = true;
+  }
+  const fwd = 0.08 * lean + 0.04 * down;
+  camera.position.set(player.x - Math.sin(player.yaw) * fwd, player.eye - 0.34 * down + 0.015 * settle, player.z - Math.cos(player.yaw) * fwd);
+  camera.rotation.set(player.pitch + sit.tilt * down - 0.3 * look - 0.16 * lean, player.yaw - 0.45 * look, 0, 'YXZ');
+  const fov = S.fov - 5 * down;
+  if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+}
 E.goTo = (name, instant) => {
+  if (name !== 'table' || instant) E.stand();
+  if (instant) sit.k = 0;
   vel.x = vel.z = 0;
   const s = typeof name === 'object' ? name : STATIONS[name]; if (!s) return;     /* اسم مكان، أو {x,z,yaw,pitch} مخصوص */
   if (instant) { Object.assign(player, { x: s.x, z: s.z, yaw: s.yaw, pitch: s.pitch }); mv = null; return; }
@@ -427,18 +474,18 @@ function collide(p) {
 }
 const vel = { x: 0, z: 0 };
 function updatePlayer(dt) {
-  if (mv) {
+  if (mv && !(sit.k > 0 && !sit.on)) {          /* يقوم الأول وبعدين يمشي */
     vel.x = vel.z = 0;
     mv.t += dt; const k = Math.min(1, mv.t / mv.dur), e = k * k * (3 - 2 * k);
     player.x = mv.fx + (mv.tx - mv.fx) * e; player.z = mv.fz + (mv.tz - mv.fz) * e;
     player.yaw = mv.fy + (mv.ty - mv.fy) * e; player.pitch = mv.fp + (mv.tp - mv.fp) * e;
     if (k >= 1) mv = null;
-  } else {
+  } else if (!mv) {
     const k = E.keys;
     if (k.arrowleft) player.yaw += 1.8 * dt; if (k.arrowright) player.yaw -= 1.8 * dt;
     if (k.arrowup) player.pitch = Math.min(1.2, player.pitch + 1.4 * dt); if (k.arrowdown) player.pitch = Math.max(-1.2, player.pitch - 1.4 * dt);
-    let vx = (k.d ? 1 : 0) - (k.a ? 1 : 0) + E.joy.x;
-    let vy = (k.w ? 1 : 0) - (k.s ? 1 : 0) + E.joy.y;
+    let vx = sit.k > 0 ? 0 : (k.d ? 1 : 0) - (k.a ? 1 : 0) + E.joy.x;       /* مفيش مشي وهو قاعد */
+    let vy = sit.k > 0 ? 0 : (k.w ? 1 : 0) - (k.s ? 1 : 0) + E.joy.y;
     const m = Math.hypot(vx, vy); if (m > 1) { vx /= m; vy /= m; }
     const sp = k.shift ? 2.6 : 1.5, sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
     const tx = (cos * vx - sin * vy) * sp, tz = (-sin * vx - cos * vy) * sp;
@@ -447,8 +494,7 @@ function updatePlayer(dt) {
     if (!vx && !vy && Math.hypot(vel.x, vel.z) < 0.03) vel.x = vel.z = 0;
     if (vel.x || vel.z) { player.x += vel.x * dt; player.z += vel.z * dt; collide(player); }
   }
-  camera.position.set(player.x, player.eye, player.z);
-  camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+  placeCamera(dt);
 }
 
 /* ---------- لمس وماوس ---------- */
@@ -737,9 +783,9 @@ function clearAll() {
   E.bagOpen = false; E.ticks = []; E.pickables = []; E.colliders = []; E.inv = []; E.held = null; E.mod = null; E.menuItems = [];
   $('#modal').hidden = true; $('#panel').hidden = true; $('#menu').innerHTML = '';
   $('#checkContent').innerHTML = ''; $('#panelBody').innerHTML = '';
-  $('#panel').classList.remove('closed');
+  $('#panel').classList.toggle('closed', small());
   E.setStepBar && E.setStepBar(null);
-  if (mode === 'guided' || window.matchMedia('(max-width:860px)').matches) { $('#check').classList.add('closed'); } else { $('#check').classList.remove('closed'); }
+  if (mode === 'guided' || small()) { $('#check').classList.add('closed'); } else { $('#check').classList.remove('closed'); }
 }
 function build(sec) {
   clearAll();

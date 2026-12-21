@@ -437,7 +437,7 @@ window.LAB_DATA.pendulum = {
         else E.toast(fmt(x.needFind, { n: nm }), 'bad');
         return;
       }
-      applyStep[i](); E.removeInv(st.item);
+      applyStep[i](); E.removeInv(st.item); E.sit();
       S.step++; E.saveStep(S.step); updateHotspots(); refreshCheck();
     }
     function updateHotspots() {

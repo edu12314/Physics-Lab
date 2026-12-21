@@ -552,3 +552,27 @@ body.touch .lab{height:100dvh}
   .toast{top:auto;bottom:18px}
   #tip{display:none!important}
 }
+
+/* ---- تركيز على الترابيزة ---- */
+.vig{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;background:radial-gradient(ellipse at 50% 55%,transparent 48%,rgba(6,10,16,.6) 100%)}
+.lab.focus .vig{opacity:1}
+
+/* ---- موبايل: قايمة واحدة مفتوحة، ومن غير زحمة ---- */
+@media (pointer:coarse){
+  .check{display:flex;flex-direction:column;max-height:calc(100dvh - 70px);z-index:15}
+  .checkbody{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;font-size:.88rem}
+  .check.closed{width:auto}
+  .expPanel.closed{width:auto;max-width:40vw}
+  .expPanel .panelbody{overscroll-behavior:contain;touch-action:pan-y}
+  .dock{top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:min(320px,42vw)}
+  .stepbar:not(.min) .sbtxt{display:block;max-height:26dvh;overflow-y:auto;touch-action:pan-y}
+  .sbtog{width:40px;height:40px;top:2px}
+  .sbhead{padding-inline-end:44px}
+  .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 56px)}
+  .hud:has(.check:not(.closed)) .dock,
+  .hud:has(.expPanel:not([hidden]):not(.closed)) .dock{display:none}
+}
+
+.standbtn{display:none;position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));min-height:48px;font-weight:700;pointer-events:auto;z-index:14}
+.lab.focus .standbtn{display:inline-flex;align-items:center}
+.lab.focus .joy{display:none}
