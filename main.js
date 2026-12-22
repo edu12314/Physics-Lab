@@ -423,7 +423,7 @@ function makeChair() {
 E.sit = () => {
   const t = STATIONS.table;
   if (sit.on || (!mv && Math.hypot(player.x - t.x, player.z - t.z) > 1)) return;
-  sit.on = true; sit.tilt = Math.min(0, -0.35 - (mv ? mv.tp : player.pitch));
+  if (!mv) E.goTo('table'); Math.min(0, -0.35 - (mv ? mv.tp : player.pitch));
   if (!sit.chair || sit.chair.parent !== E.root) { sit.chair = makeChair(); E.root.add(sit.chair); }
   $('#lab').classList.add('focus');
 };
