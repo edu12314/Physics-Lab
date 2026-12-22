@@ -1,0 +1,38 @@
+/* تظبيط الموبايل */
+@media (pointer:coarse){
+  #gear{top:max(6px,env(safe-area-inset-top)) !important;bottom:auto !important;right:120px !important;width:44px !important;height:44px !important}
+  #check{right:max(8px,env(safe-area-inset-right));left:auto;width:min(240px,40vw);max-height:calc(100dvh - 64px)}
+  #check.closed{width:auto}
+  #check .checkbody{padding:8px 10px}
+  #check .clist{gap:4px;font-size:.8rem}
+  #check .stepbox{margin-top:8px;padding:6px 8px;font-size:.8rem}
+
+  /* لوحة التجربة على اليمين بعيد عن الأنالوج */
+  #panel{right:max(8px,env(safe-area-inset-right));left:auto;top:calc(env(safe-area-inset-top,0px) + 102px);bottom:max(8px,env(safe-area-inset-bottom));width:min(270px,42vw);max-height:none}
+  #panel.closed{bottom:auto;width:auto}
+  #panel .panelbody{min-height:0;flex:1;padding:2px 8px 8px}
+  #panel .ctl{margin:6px 0}
+  #panel .row{margin-top:6px;gap:6px}
+  #panel .btn{min-height:40px;padding:4px 10px;font-size:.85rem}
+  #panel #lcdP{width:150px !important;height:55px !important;margin:6px auto !important}
+  #panel .sw{margin-top:6px;padding:6px}
+  #panel .swd{font-size:1.4rem;margin-bottom:2px}
+  #panel .chk{font-size:.76rem;margin-bottom:4px}
+  #panel .lchips{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}
+  #panel .lchip{flex:none}
+
+  /* كارت الخطوة في الركن اليمين تحت */
+  .dock{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;width:min(250px,34vw)}
+  .stepbar{padding:6px 8px}
+  .stepbar:not(.min) .sbtxt{max-height:18dvh;font-size:.8rem}
+  .stepbar .sbhead{flex-wrap:wrap;gap:0;padding-inline-end:36px}
+  .stepbar .sbtitle{flex-basis:100%;line-height:1.4;font-size:.82rem}
+  .stepbar .sbtog{width:32px;height:32px}
+  .dock .sbbtns{margin-top:6px}
+  .dock .sbbtns .btn{min-height:40px;font-size:.85rem;padding:4px 8px}
+
+  /* الأنالوج */
+  .joy{background:rgba(28,34,48,.28);border:2px solid rgba(28,34,48,.55)}
+  .joy i{background:rgba(243,238,225,.95);border:2px solid rgba(28,34,48,.6)}
+  .hud:has(#check:not(.closed)) .joy{display:none}
+}
