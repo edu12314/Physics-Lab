@@ -1,6 +1,6 @@
 /* تشغيل أوفلاين: الشبكة الأول (عشان التحديثات توصل)، ولو مفيش نت أو بطيء نرجع للنسخة المحفوظة */
-const CACHE = 'physics-lab-v7';
-const FILES = ['./', 'index.html', 'style.css', 'main.js', 'lib/three.min.js', 'Data/list.js', 'Data/decor.js', 'Data/extras.js',
+const CACHE = 'physics-lab-v8';
+const FILES = ['./', 'index.html', 'style.css', 'mobile.css', 'main.js', 'keys.js', 'lib/three.min.js', 'Data/list.js', 'Data/decor.js', 'Data/extras.js',
   'Data/pendulum/pendulum.js', 'Data/pendulum/doctor-graph.jpg', 'Data/pendulum/doctor-table.jpg',
   'Data/capacitor/capacitor.js', 'Data/capacitor/doctor-notebook.jpg'];
 

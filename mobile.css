@@ -35,4 +35,7 @@
   .joy{background:rgba(28,34,48,.28);border:2px solid rgba(28,34,48,.55)}
   .joy i{background:rgba(243,238,225,.95);border:2px solid rgba(28,34,48,.6)}
   .hud:has(#check:not(.closed)) .joy{display:none}
+
+  /* علامة + ملهاش لازمة باللمس */
+  .xhair{display:none}
 }
