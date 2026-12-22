@@ -608,3 +608,13 @@ body.touch .lab{height:100dvh}
   #check .clist{gap:4px;font-size:.8rem}
   #check .stepbox{margin-top:8px;padding:6px 8px;font-size:.8rem}
 }
+@media (pointer:coarse){
+  .dock{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;width:min(250px,34vw)}
+  .stepbar .sbhead{flex-wrap:wrap;gap:0;padding-inline-end:36px}
+  .stepbar .sbtitle{flex-basis:100%;line-height:1.4;font-size:.82rem}
+  .stepbar .sbtog{width:32px;height:32px}
+  .dock .sbbtns .btn{min-height:40px;font-size:.85rem;padding:4px 8px}
+  #check.closed{width:auto}
+  .joy{background:rgba(28,34,48,.28);border:2px solid rgba(28,34,48,.55)}
+  .joy i{background:rgba(243,238,225,.95);border:2px solid rgba(28,34,48,.6)}
+}
