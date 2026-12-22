@@ -587,3 +587,21 @@ body.touch .lab{height:100dvh}
 .xopt{margin:0 0 6px 6px}.xopt.ok{background:#bfe3c4}.xopt.no{background:#f3c1bb}
 .xbody label{display:block;margin-bottom:10px}
 .xbody input,.xbody textarea{display:block;width:100%;font:inherit;padding:8px}
+
+@media (pointer:coarse){
+  #gear{top:max(6px,env(safe-area-inset-top)) !important;bottom:auto !important;right:120px !important;width:44px !important;height:44px !important}
+  #check{right:max(8px,env(safe-area-inset-right));left:auto}
+  #panel{right:max(8px,env(safe-area-inset-right));left:auto;top:calc(env(safe-area-inset-top,0px) + 102px);bottom:max(8px,env(safe-area-inset-bottom));width:min(270px,42vw);max-height:none}
+  #panel.closed{bottom:auto;width:auto}
+  #panel .panelbody{min-height:0;flex:1;padding:2px 8px 8px}
+  #panel .ctl{margin:6px 0}
+  #panel .row{margin-top:6px;gap:6px}
+  #panel .btn{min-height:40px;padding:4px 10px;font-size:.85rem}
+  #panel #lcdP{width:150px !important;height:55px !important;margin:6px auto !important}
+  #panel .sw{margin-top:6px;padding:6px}
+  #panel .swd{font-size:1.4rem;margin-bottom:2px}
+  #panel .chk{font-size:.76rem;margin-bottom:4px}
+  #panel .lchips{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}
+  #panel .lchip{flex:none}
+  .hud:has(#check:not(.closed)) .joy{display:none}
+}
