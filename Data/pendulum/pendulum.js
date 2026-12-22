@@ -6,6 +6,8 @@ window.LAB_DATA.pendulum = {
 
   title: { ar: 'البندول البسيط', en: 'Simple Pendulum' },
   formula: 'T = 2π √(L / g)',
+  zoom: 0,
+  table: window.matchMedia('(pointer:coarse)').matches ? { pitch: -0.02 } : {},
   board: { ar: 'T² = (4π² / g) · L', en: 'T² = (4π² / g) · L' },
 
   goal: {
@@ -245,7 +247,7 @@ window.LAB_DATA.pendulum = {
     const pend = new T.Group(); pend.position.copy(P); E.root.add(pend);
     const tg = new T.CylinderGeometry(0.0011, 0.0011, 1, 6); tg.translate(0, -0.5, 0);
     const thread = new T.Mesh(tg, threadMat); thread.castShadow = true; thread.visible = false; pend.add(thread);
-    const bob = E.sphere(0.009, steel, 0, 0, 0, pend); bob.visible = false;
+    const bob = E.sphere(window.matchMedia('(pointer:coarse)').matches ? 0.018 : 0.009, steel, 0, 0, 0, pend); bob.visible = false;
 
     /* المسطرة (متركبة رأسي جنب الخيط) */
     function rulerTexture() {

@@ -39,3 +39,30 @@
   /* علامة + ملهاش لازمة باللمس */
   .xhair{display:none}
 }
+
+/* شريط الساعة بدل لوحة التجربة في الموبايل */
+.tbar{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:20;pointer-events:auto;
+  display:flex;flex-direction:column;align-items:center;gap:4px;max-width:calc(100vw - 16px)}
+.tbar [hidden]{display:none !important}
+.tbar .tmain,.tbar .trow{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 6px;border-radius:12px;background:rgba(10,18,26,.9);color:#fff;border:1px solid #47657c;white-space:nowrap}
+.tbar button{min-height:38px;min-width:40px;padding:2px 10px;border-radius:8px;border:1px solid #5b7a90;background:#1a2b39;color:#fff;font:inherit;font-size:.82rem;touch-action:manipulation}
+.tbar button.go{background:#ffc247;border-color:#ffc247;color:#111;font-weight:700}
+.tbar button.on{background:#2f7d55;border-color:#5fce91}
+.tbar .tclock{min-width:112px;text-align:center;line-height:1.1;direction:ltr}
+.tbar .tclock b{display:block;font-size:1.9rem;font-variant-numeric:tabular-nums}
+.tbar .tclock small{display:block;font-size:.65rem;color:#b9c9d5;max-width:150px;margin:0 auto;overflow:hidden;text-overflow:ellipsis}
+.tbar .len{direction:ltr}
+.tbar .len input{width:min(220px,34vw);height:32px}
+.tbar output{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+/* البندول طويل وفي النص: أزراره في عمود على الشمال عشان ميتغطاش */
+.tbar .trow.len,.tbar .trow.run{position:fixed;left:max(8px,env(safe-area-inset-left));width:184px;flex-wrap:wrap;white-space:normal}
+.tbar .trow.len{top:64px;gap:2px}
+.tbar .trow.run{top:150px}
+.tbar .trow.len input{width:124px}
+.tbar .trow.len output{width:100%}
+
+@media (pointer:coarse){
+  #panel{display:none !important}
+  .hud.hasbar #labTitle{visibility:hidden}
+  .hud.hasbar .toast{top:auto;bottom:8px}
+}

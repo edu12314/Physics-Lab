@@ -9,11 +9,12 @@ window.LAB_DATA.capacitor = {
   board: { ar: 'ln V = ln V₀ − t / RC   ،   τ = RC', en: 'ln V = ln V₀ − t / RC   ,   τ = RC' },
   /* وقفة الطالب قدام الترابيزة (بتغيّر وقفة «ترابيزتي» للتجربة دي بس) */
   table: { x: 0.02, z: 1.3, yaw: 0, pitch: -0.78 },
+  zoom: 17,   /* قد إيه الموبايل يقرّب وهو قاعد */
   /* أزرار تقريب على كل جهاز (بتظهر جنب أزرار التنقل) */
   stations: [
     { id: 'setView', label: { ar: 'لوحة القطع', en: 'Components' }, pos: { x: -0.62, z: 1.02, yaw: 0, pitch: -1.0 } },
     { id: 'kitView', label: { ar: 'جهاز التدريب', en: 'Training kit' }, pos: { x: 0.33, z: 1.02, yaw: 0, pitch: -1.0 } },
-    { id: 'meterView', label: { ar: 'الملتيميتر', en: 'Multimeter' }, pos: { x: 0.86, z: 1.04, yaw: 0, pitch: -1.02 } }
+    { id: 'meterView', label: { ar: 'الملتيميتر', en: 'Multimeter' }, pos: { x: 0.86, z: 1.04, yaw: 0, pitch: window.matchMedia('(pointer:coarse)').matches ? -0.88 : -1.02 } }
   ],
   tut1: {
     ar: 'هتركّب دايرة فيها مكثف 100µF ومقاومة 1MΩ على جهاز التدريب، تشحن المكثف بـ 5V، تفصل المصدر وتسجّل الجهد بالملتيميتر كل 15 ثانية، وبعدين ترسم V–t و ln V–t وتطلّع ثابت الزمن τ.',
@@ -547,7 +548,8 @@ window.LAB_DATA.capacitor = {
       });
     });
     const metO = new T.Group(); metO.position.set(MET.x, TOP, MET.z); metO.rotation.y = MET.yaw; metO.scale.setScalar(MS); E.root.add(metO);
-    const metG = new T.Group(); metG.position.y = 0.0445 + 0.012; metG.rotation.x = 0.46; metO.add(metG);
+    const metG = new T.Group(); const tilt = window.matchMedia('(pointer:coarse)').matches ? 1.15 : 0.46;   /* موبايل: الملتيميتر واقف */
+    metG.position.y = MET.L / 2 * Math.sin(tilt) + 0.018 * Math.cos(tilt); metG.rotation.x = tilt; metO.add(metG);
     const holster = new T.Mesh(new T.BoxGeometry(MET.W + 0.01, 0.036, MET.L + 0.01), std(0x1b1c1e, { roughness: 0.9 })); holster.castShadow = true; holster.receiveShadow = true; metG.add(holster);
     const bodyM = new T.Mesh(new T.BoxGeometry(MET.W, 0.034, MET.L), [lamb({ color: 0xb42318 }), lamb({ color: 0xb42318 }), lamb({ map: metTop }), lamb({ color: 0x911a12 }), lamb({ color: 0xb42318 }), lamb({ color: 0xb42318 })]);
     bodyM.position.y = 0.0015; bodyM.castShadow = true; metG.add(bodyM);
@@ -767,6 +769,13 @@ window.LAB_DATA.capacitor = {
     E.addPickable({ mesh: swHit, name: { ar: XS.ar.swTip, en: XS.en.swTip }, dist: guided ? 8 : 3.4, click() { if (S.step >= 6) toggleSupply(); else E.toast(tr({ ar: 'كمّل التركيب الأول.', en: 'Finish the assembly first.' }), 'bad'); } });
     const dialHit = new T.Mesh(new T.CylinderGeometry(0.03 * hitK, 0.03 * hitK, 0.02, 12), new T.MeshBasicMaterial({ visible: false })); dialHit.position.set(0, 0.02, 0); dialG.add(dialHit);
     E.addPickable({ mesh: dialHit, name: { ar: XS.ar.dialTip, en: XS.en.dialTip }, dist: guided ? 8 : 3.4, click() { setRange((S.rng + 1) % RNG.length); } });
+
+    /* موبايل: دوسة على الملتيميتر تقرّبك منه، وبعدها تقدر تلف المؤشر */
+    let metFocus = null;
+    if (window.matchMedia('(pointer:coarse)').matches) {
+      const h = new T.Mesh(new T.BoxGeometry(MET.W + 0.05, 0.08, MET.L + 0.03), new T.MeshBasicMaterial({ visible: false })); metG.add(h);
+      metFocus = E.addPickable({ mesh: h, name: null, dist: 8, click() { E.goTo('meterView'); E.zoom = 1.9; } });
+    }
 
     /* =============== عرض الملتيميتر والمحاكاة =============== */
     function meterDisp() {
@@ -1022,6 +1031,7 @@ window.LAB_DATA.capacitor = {
 
     /* =============== حلقة التحديث =============== */
     E.ticks.push((dt, t, real) => {
+      if (metFocus) metFocus.on = S.step >= 6 && !E.at('meterView');
       simTick(real); E.keepAwake(S.step >= 6 && (S.supply || S.clock.on)); if (guided) updateBeacons(t);
       hs.forEach(h => { if (!h.ring.visible) return; h.ring.position.copy(h.getPos()); h.ring.quaternion.copy(E.camera.quaternion); h.ring.scale.setScalar(1 + 0.14 * Math.sin(t * 5)); });
       uAcc += real; if (uAcc > 0.2) { uAcc = 0; updateReadouts(); }

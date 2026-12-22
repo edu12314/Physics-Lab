@@ -98,9 +98,10 @@ function renderHome() {
 const E = {
   THREE: T, tr: tr, lang: () => lang,
   ticks: [], pickables: [], colliders: [], inv: [], held: null, joy: { x: 0, y: 0 }, keys: {},
-  root: null, mod: null, D: null
+  root: null, mod: null, D: null, zoom: 1
 };
 Object.defineProperty(E, 'mode', { get: () => mode });
+Object.defineProperty(E, 'at', { value: n => { const s = STATIONS[n]; return !!s && Math.hypot(player.x - s.x, player.z - s.z) < 0.08; } });
 window.LabEngine = E;
 let renderer, scene, camera, cv, inited = false, running = false, last = 0, raf = 0, curSec = null;
 let exposureIdx = +(store.get('lab_exp') || 1);
@@ -449,10 +450,11 @@ function placeCamera(dt) {
   const fwd = 0.08 * lean + 0.04 * down;
   camera.position.set(player.x - Math.sin(player.yaw) * fwd, player.eye - 0.34 * down + 0.015 * settle, player.z - Math.cos(player.yaw) * fwd);
   camera.rotation.set(player.pitch + sit.tilt * down - 0.3 * look - 0.16 * lean, player.yaw - 0.45 * look, 0, 'YXZ');
-  const fov = S.fov - 5 * down;
+  const fov = (S.fov - (TOUCH ? (E.D && E.D.zoom != null ? E.D.zoom : 8) : 5) * down) / E.zoom;
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
 E.goTo = (name, instant) => {
+  E.zoom = 1;
   if (name !== 'table' || instant) E.stand();
   if (instant) sit.k = 0;
   vel.x = vel.z = 0;
@@ -519,6 +521,7 @@ function pickAt(cx, cy) {
 }
 pickAt.fat = false;
 const drags = new Map();
+let pinch = null;
 let hover = null, flushHover = () => {};
 function setupPointer() {
   const SENS = 0.0022 * 1, locked = () => document.pointerLockElement === cv;
@@ -541,6 +544,7 @@ function setupPointer() {
       return;
     }
     cv.setPointerCapture(e.pointerId); drags.set(e.pointerId, { x: e.clientX, y: e.clientY, moved: 0 });
+    if (drags.size === 2) { const [a, b] = [...drags.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: E.zoom }; a.moved = b.moved = 99; }
   });
   cv.addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse') {
@@ -556,6 +560,11 @@ function setupPointer() {
     const d = drags.get(e.pointerId);
     if (d) {
       const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
+      if (drags.size > 1) {                          /* صباعين = زوم */
+        const [a, b] = [...drags.values()]; d.moved = 99;
+        if (pinch) E.zoom = Math.max(1, Math.min(2.6, pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
+        return;
+      }
       if (d.moved > 7) { mv = null; player.yaw -= dx * 0.0042; player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - dy * 0.0042)); }
     }
   });
