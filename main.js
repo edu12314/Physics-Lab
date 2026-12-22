@@ -29,7 +29,7 @@ const UI = {
     loading: 'جاري تجهيز المعمل...', nogl: 'المتصفح ده مش بيدعم WebGL، جرّب متصفح تاني.',
     far: 'قرّب أكتر من القطعة (اتمشى ناحيتها).',
     inv: 'الشنطة: اضغط على القطعة عشان تمسكها وبعدين استخدمها على الجهاز', invEmpty: 'الشنطة فاضية. دوّر على الأدوات في المعمل.',
-    hint: 'اضغط على المشهد للتحكم بالماوس (حرّك الماوس للنظر) • WASD للمشي • الأسهم للنظر • B لفتح الشنطة • Esc لإظهار المؤشر • كليك على القطع للالتقاط',
+    hint: 'اضغط على المشهد للتحكم بالماوس (حرّك الماوس للنظر) • WASD للمشي • الأسهم للنظر • B لفتح الشنطة • Q لإظهار المؤشر • كليك على القطع للالتقاط',
     close: 'قفل', light: 'الإضاءة', hold: 'ماسك',
     modeLabel: 'وضع التجربة', mG: 'إرشادي', mE: 'اختبار',
     mGd: 'للتعلّم: القطع المطلوبة بس ومعلّمة، وزرار يوديك ويركّب معاك، وساعة أوتوماتيك.',
@@ -984,14 +984,23 @@ function exitFull() {
     if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   } catch (e) {}
 }
-/* لو المتصفح رفض أوتوماتيك (فتح الرابط مباشرة) نعملها مع أول لمسة جوه المعمل */
 $('#lab').addEventListener('pointerdown', () => { if (running && !fsEl()) enterFull(); }, { passive: true });
-/* زرار ☰ على الموبايل: القايمة كلها مخبية فيه */
 $('#moreBtn').onclick = e => { e.stopPropagation(); $('#more').classList.toggle('open'); };
 document.addEventListener('pointerdown', e => {
   const m = $('#more'); if (m.classList.contains('open') && !e.target.closest('#more,#moreBtn')) m.classList.remove('open');
 }, true);
-
+window.addEventListener('keydown', e => {
+  if (!running || e.repeat || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.code === 'KeyC') E.stand();
+  if (e.code === 'KeyQ') {
+    if (document.pointerLockElement) document.exitPointerLock();
+    else if ($('#modal').hidden) cv.requestPointerLock();
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement && navigator.keyboard && navigator.keyboard.lock)
+    navigator.keyboard.lock(['Escape']).catch(() => {});
+});
 /* ================= التوجيه ================= */
 function route() {
   const id = location.hash.replace(/^#\/?/, '');
