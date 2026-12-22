@@ -1,0 +1,258 @@
+/* كشكول الطالب: ترابيزة صغيرة على الشمال عليها الكشكول (صفحة جدول + صفحة لكل جراف)
+   وشاشة التصحيح وقت الخروج من المعمل.
+   الدرجة بتتحسب من قانون الفيزياء، مش من أرقام أي كشكول.
+   كل تجربة بتعرّف E.nb = { rows(), set(rows) }، وهنا في SPEC شكل جدولها وجرافاتها. */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const L = (lab, o) => lab.lang() === 'en' ? o.en : o.ar;
+
+  /* ---------- وصف كل تجربة ---------- */
+  const SPEC = {
+    pendulum: {
+      need: 6,                                               /* عدد القراءات المطلوبة */
+      tol: 0.02,                                             /* سماحية 2% (رد فعل الإيد على الساعة) */
+      head: { ar: ['L (سم)', 'L + r (سم)', 't₁₀ (ث)', 'T (ث)', 'T² (ث²)'], en: ['L (cm)', 'L + r (cm)', 't₁₀ (s)', 'T (s)', 'T² (s²)'] },
+      sort: (a, b) => a.L - b.L,
+      cells: r => [r.L, (r.L + r.r).toFixed(1), r.t.toFixed(2), (r.t / r.N).toFixed(2), Math.pow(r.t / r.N, 2).toFixed(2)],
+      graphs: [{
+        name: { ar: 'الجراف: T² مع L', en: 'Graph: T² against L' }, x: 'L + r (cm)', y: 'T² (s²)',
+        xmax: 100, xstep: 10, ymax: 4, ystep: 0.4,
+        point: r => [r.L + r.r, Math.pow(r.t / r.N, 2)],
+        result: (f, lab) => { const g = 4 * Math.PI * Math.PI / (f.m * 100);
+          return L(lab, { ar: 'الميل = ' + f.m.toFixed(4) + ' ث²/سم  ←  g = ' + g.toFixed(2) + ' م/ث²', en: 'Slope = ' + f.m.toFixed(4) + ' s²/cm  →  g = ' + g.toFixed(2) + ' m/s²' }); }
+      }],
+      key: r => r.L.toFixed(1),
+      /* القيمة الصح من القانون: t = N × 2π√(L/g) */
+      truth: r => ({ got: r.t, want: r.N * 2 * Math.PI * Math.sqrt((r.L + r.r) / 100 / 9.81), abs: 0 }),
+      what: { ar: 'زمن الذبذبات', en: 'time of the oscillations' },
+      label: r => 'L = ' + r.L,
+      doctor: ['Data/pendulum/doctor-table.jpg', 'Data/pendulum/doctor-graph.jpg']
+    },
+    capacitor: {
+      need: 12,
+      tol: 0.04,                                             /* سماحية 4% (تفاوت المكثف والمقاومة) */
+      head: { ar: ['t (ث)', 'V (فولت)', 'ln V'], en: ['t (s)', 'V (volt)', 'ln V'] },
+      sort: (a, b) => a.t - b.t,
+      cells: r => [r.t, r.V.toFixed(2), Math.log(r.V).toFixed(2)],
+      graphs: [{
+        name: { ar: 'الجراف الأول: V مع t', en: 'Graph 1: V against t' }, x: 't (s)', y: 'V (volt)',
+        xmax: 180, xstep: 15, ymax: 6, ystep: 1, curve: true,
+        point: r => [r.t, r.V],
+        result: (f, lab, pts) => {
+          const tgt = 0.37 * pts[0][1];
+          for (let i = 1; i < pts.length; i++) {
+            const a = pts[i - 1], b = pts[i];
+            if (a[1] > tgt && b[1] <= tgt) {
+              const tau = a[0] + (a[1] - tgt) / (a[1] - b[1]) * (b[0] - a[0]);
+              return '0.37 V₀ = ' + tgt.toFixed(2) + ' V  →  τ = ' + tau.toFixed(1) + ' s';
+            }
+          }
+          return L(lab, { ar: 'كمّل القراءات لحد ما الجهد ينزل عن 0.37 V₀ عشان τ تظهر.', en: 'Keep recording until V falls below 0.37 V₀ to get τ.' });
+        }
+      }, {
+        name: { ar: 'الجراف التاني: ln V مع t', en: 'Graph 2: ln V against t' }, x: 't (s)', y: 'ln V',
+        xmax: 180, xstep: 15, ymax: 1.8, ystep: 0.2,
+        point: r => [r.t, Math.log(r.V)],
+        result: (f, lab) => f.m < 0 ? L(lab, { ar: 'الميل = ' + f.m.toFixed(4) + '  ←  τ = ' + (-1 / f.m).toFixed(1) + ' ث', en: 'Slope = ' + f.m.toFixed(4) + '  →  τ = ' + (-1 / f.m).toFixed(1) + ' s' }) : ''
+      }],
+      key: r => String(Math.round(r.t)),
+      /* V = V0 · e^(−t/RC) و RC = 100 ث ، و V0 = 5.26 */
+      truth: r => ({ got: r.V, want: 5.26 * Math.exp(-r.t / 100), abs: 0.03 }),
+      what: { ar: 'الجهد', en: 'voltage' },
+      label: r => 't = ' + r.t,
+      doctor: ['Data/capacitor/doctor-notebook.jpg']
+    }
+  };
+
+  let lab = null, id = '', runPick = null;
+
+  function allRows() { return lab.nb ? lab.nb.rows() : []; }
+  /* المكثف ليه محاولات (كل ما تشحن وتفرّغ من جديد) */
+  const runsOf = rows => [...new Set(rows.map(r => r.run || 0))].sort((a, b) => a - b);
+  function curRows() {
+    const rows = allRows(), runs = runsOf(rows);
+    const run = runs.indexOf(runPick) >= 0 ? runPick : runs[runs.length - 1];
+    return rows.filter(r => (r.run || 0) === run && (id !== 'capacitor' || r.V > 0)).sort(SPEC[id].sort);
+  }
+
+  /* ---------- التصحيح ---------- */
+  function grade(rows) {
+    const s = SPEC[id], last = {};
+    rows.forEach(r => { last[s.key(r)] = r; });               /* القراءة المكررة تتحسب مرة واحدة */
+    const list = Object.keys(last).map(k => last[k]).sort(s.sort).map(r => {
+      const v = s.truth(r), diff = Math.abs(v.got - v.want), rel = diff / v.want;
+      const ok = rel <= s.tol || diff <= v.abs;
+      /* جوه السماحية = 100، وبعدها كل 1% زيادة بتخصم 5 درجات من القراءة */
+      return { r: r, got: v.got, want: v.want, err: rel * 100, score: ok ? 100 : Math.max(0, 100 - (rel - s.tol) * 500) };
+    });
+    const best = list.map(x => x.score).sort((a, b) => b - a).slice(0, s.need);
+    return { list: list, done: Math.min(list.length, s.need), pct: Math.floor(best.reduce((a, v) => a + v, 0) / s.need) };
+  }
+
+  /* ---------- الرسم على ورق مربعات ---------- */
+  function fit(pts) {
+    const n = pts.length; if (n < 2) return null;
+    const mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
+    let sxy = 0, sxx = 0; pts.forEach(p => { sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) * (p[0] - mx); });
+    return sxx ? { m: sxy / sxx, b: my - sxy / sxx * mx } : null;
+  }
+  function paper(g, rows) {
+    const cv = document.createElement('canvas'); cv.className = 'nbg'; cv.width = 1200; cv.height = 800;
+    const c = cv.getContext('2d'), ml = 90, mr = 30, mt = 40, mb = 80, w = 1200 - ml - mr, h = 800 - mt - mb;
+    const pts = rows.map(g.point);
+    const xmax = Math.max(g.xmax, Math.ceil(Math.max(0, ...pts.map(p => p[0])) / g.xstep) * g.xstep);
+    const ymax = Math.max(g.ymax, Math.ceil(Math.max(0, ...pts.map(p => p[1])) / g.ystep) * g.ystep);
+    const X = v => ml + v / xmax * w, Y = v => mt + h - v / ymax * h;
+    c.direction = 'ltr'; c.fillStyle = '#fdfcf7'; c.fillRect(0, 0, 1200, 800);
+    const nx = Math.round(xmax / g.xstep), ny = Math.round(ymax / g.ystep);
+    const line = (x1, y1, x2, y2, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+    for (let i = 0; i <= nx * 5; i++) { const x = ml + i / (nx * 5) * w; line(x, mt, x, mt + h, i % 5 ? '#d9ead9' : '#9fc7a5', 1); }
+    for (let i = 0; i <= ny * 5; i++) { const y = mt + h - i / (ny * 5) * h; line(ml, y, ml + w, y, i % 5 ? '#d9ead9' : '#9fc7a5', 1); }
+    line(ml, mt - 12, ml, mt + h, '#1c2230', 3); line(ml, mt + h, ml + w + 12, mt + h, '#1c2230', 3);
+    c.fillStyle = '#1c2230'; c.font = '24px sans-serif'; c.textAlign = 'center';
+    for (let i = 0; i <= nx; i++) c.fillText(String(i * g.xstep), X(i * g.xstep), mt + h + 30);
+    c.textAlign = 'right';
+    for (let i = 0; i <= ny; i++) c.fillText(String(+(i * g.ystep).toFixed(2)), ml - 10, Y(i * g.ystep) + 8);
+    c.font = '700 28px sans-serif'; c.textAlign = 'right'; c.fillText(g.x, ml + w, mt + h + 68);
+    c.textAlign = 'left'; c.fillText(g.y, ml + 12, mt - 12);
+    const f = fit(pts);
+    c.save(); c.beginPath(); c.rect(ml, mt, w, h); c.clip();
+    if (g.curve && pts.length > 1) {
+      c.strokeStyle = '#1f4f8f'; c.lineWidth = 3; c.beginPath();
+      pts.forEach((p, i) => { if (i) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); }); c.stroke();
+    } else if (f) line(X(0), Y(f.b), X(xmax), Y(f.m * xmax + f.b), '#1f4f8f', 3);
+    c.restore();
+    pts.forEach(p => { c.strokeStyle = '#1c2230'; c.lineWidth = 3; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 10, 0, 7); c.stroke(); c.fillStyle = '#1c2230'; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 3, 0, 7); c.fill(); });
+    return { canvas: cv, text: f ? g.result(f, lab, pts) : L(lab, { ar: 'سجّل قراءتين على الأقل.', en: 'Record at least two readings.' }) };
+  }
+
+  const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
+  function table(rows, onDelete) {
+    const s = SPEC[id], head = L(lab, s.head);
+    const wrap = el('div', 'tw');
+    let h = '<table class="nbt" dir="ltr"><tr>' + head.map(c => '<th>' + c + '</th>').join('') + (onDelete ? '<th></th>' : '') + '</tr>';
+    rows.forEach((r, i) => { h += '<tr>' + s.cells(r).map(c => '<td>' + c + '</td>').join('') + (onDelete ? '<td><button type="button" data-i="' + i + '" aria-label="delete">✕</button></td>' : '') + '</tr>'; });
+    for (let i = rows.length; i < s.need; i++) h += '<tr>' + head.map(() => '<td>&nbsp;</td>').join('') + (onDelete ? '<td></td>' : '') + '</tr>';
+    wrap.innerHTML = h + '</table>';
+    if (onDelete) wrap.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) onDelete(rows[+b.dataset.i]); });
+    return wrap;
+  }
+
+  function change(next) {
+    const old = allRows().slice();
+    lab.nb.set(next); open(0);
+    lab.undo(() => { lab.nb.set(old.concat(allRows().filter(r => !old.includes(r)))); open(0); });
+  }
+
+  /* ---------- الكشكول نفسه ---------- */
+  function open(page) {
+    if (!SPEC[id] || !lab.nb) return;
+    const s = SPEC[id], rows = curRows(), runs = runsOf(allRows()), root = el('div', 'nbook');
+    const tabs = el('div', 'nbtabs'), body = el('div', 'nbpage');
+    [{ ar: 'صفحة الجدول', en: 'Table page' }].concat(s.graphs.map(g => g.name)).forEach((n, i) => {
+      const b = el('button', 'btn' + (i === page ? ' main' : ''), L(lab, n)); b.type = 'button'; b.onclick = () => open(i); tabs.appendChild(b);
+    });
+    root.append(tabs, body);
+    if (runs.length > 1) {
+      const sel = el('select', 'nbrun', runs.map((r, i) => '<option value="' + r + '">' + L(lab, { ar: 'محاولة ', en: 'Run ' }) + (i + 1) + '</option>').join(''));
+      sel.value = rows.length ? rows[0].run : runs[runs.length - 1];
+      sel.onchange = () => { runPick = +sel.value; open(page); }; body.appendChild(sel);
+    }
+    const drawing = page > 0 ? paper(s.graphs[page - 1], rows) : null;
+    if (!drawing) {
+      body.appendChild(table(rows, r => change(allRows().filter(x => x !== r))));
+      if (rows.length) {
+        const clr = el('button', 'btn', L(lab, { ar: 'امسح الصفحة', en: 'Clear page' })); clr.type = 'button';
+        clr.onclick = () => change(allRows().filter(r => rows.indexOf(r) < 0)); body.appendChild(clr);
+      }
+    } else body.append(drawing.canvas, el('div', 'gres', drawing.text));
+    const fin = el('button', 'btn main nbfin', L(lab, { ar: 'خلصت، صحّحلي', en: 'Done, mark my work' })); fin.type = 'button';
+    fin.onclick = finish; root.appendChild(fin);
+    lab.modal(L(lab, { ar: 'كشكولي', en: 'My notebook' }), root);
+  }
+
+  /* ---------- شاشة النتيجة: كشكولك جنب كشكول الدكتور ---------- */
+  function finish() {
+    const s = SPEC[id], rows = curRows(), g = grade(rows), root = el('div', 'nbook');
+    const msg = g.pct >= 85 ? { ar: 'برافو، كسبت! 🎉', en: 'Well done, you won! 🎉' }
+      : g.done < s.need ? { ar: 'لسه القراءات ناقصة', en: 'Some readings are still missing' }
+      : { ar: 'راجع القراءات اللي باللون الأحمر وجرّب تاني', en: 'Check the readings in red and try again' };
+    root.appendChild(el('div', 'nbscore' + (g.pct >= 85 ? ' win' : ''), '<b dir="ltr">' + g.pct + '%</b><span>' + L(lab, msg) + '</span><small>' +
+      L(lab, { ar: 'القراءات: ' + g.done + ' من ' + s.need + '. التصحيح على ' + s.what.ar + ' المحسوب من قانون الفيزياء.', en: 'Readings: ' + g.done + ' of ' + s.need + '. Marked on the ' + s.what.en + ' calculated from the physics law.' }) + '</small>'));
+    if (g.list.length) {
+      const d = el('details', '', '<summary>' + L(lab, { ar: 'تصحيح كل قراءة', en: 'Marking of each reading' }) + '</summary>');
+      d.open = g.pct < 85;
+      d.appendChild(el('div', 'tw', '<table dir="ltr"><tr><th></th><th>' + L(lab, { ar: 'قراءتك', en: 'Yours' }) + '</th><th>' + L(lab, { ar: 'الصح', en: 'Correct' }) + '</th><th>' + L(lab, { ar: 'الفرق', en: 'Diff' }) + '</th></tr>' +
+        g.list.map(x => '<tr class="' + (x.score < 100 ? 'bad' : 'good') + '"><td>' + s.label(x.r) + '</td><td>' + x.got.toFixed(2) + '</td><td>' + x.want.toFixed(2) + '</td><td>' + x.err.toFixed(1) + '%</td></tr>').join('') + '</table>'));
+      root.appendChild(d);
+    }
+    const two = el('div', 'nbtwo'), mine = el('section'), doc = el('section');
+    mine.appendChild(el('h3', '', L(lab, { ar: 'كشكولك', en: 'Your notebook' })));
+    mine.appendChild(table(rows));
+    s.graphs.forEach(gr => { const d = paper(gr, rows); mine.append(el('h4', '', L(lab, gr.name)), d.canvas, el('p', '', d.text)); });
+    doc.appendChild(el('h3', '', L(lab, { ar: 'كشكول الدكتور', en: "The doctor's notebook" })));
+    s.doctor.forEach(src => { const i = el('img'); i.src = src; i.alt = ''; doc.appendChild(i); });
+    two.append(mine, doc); root.appendChild(two);
+    const row = el('div', 'row'), back = el('button', 'btn', L(lab, { ar: 'ارجع للمعمل', en: 'Back to the lab' })), out = el('button', 'btn main', L(lab, { ar: 'اطلع من المعمل', en: 'Leave the lab' }));
+    back.type = out.type = 'button';
+    back.onclick = () => { $('#modal').hidden = true; };
+    out.onclick = () => { $('#modal').hidden = true; location.hash = '#/'; };
+    row.append(back, out); root.appendChild(row);
+    lab.modal(L(lab, { ar: 'نتيجتك', en: 'Your result' }), root);
+    $('.mbox').classList.add('wide'); $('.mbox').scrollTop = 0;
+  }
+
+  /* ---------- الترابيزة والكشكول في المعمل ---------- */
+  const POS = { x: -1.24, z: 0.62 };
+  function build(engine, section) {
+    lab = engine; id = section; runPick = null;
+    if (!SPEC[id]) return;
+    const T = lab.THREE, std = lab.std;
+    const wood = std(0x9a6b3f, { roughness: 0.6 }), leg = std(0x30363a, { roughness: 0.4, metalness: 0.5 });
+    lab.box(0.36, 0.04, 0.46, wood, POS.x, 0.88, POS.z);
+    [[-0.15, -0.2], [0.15, -0.2], [-0.15, 0.2], [0.15, 0.2]].forEach(p => lab.box(0.04, 0.86, 0.04, leg, POS.x + p[0], 0.43, POS.z + p[1]));
+    lab.colliders.push({ x0: POS.x - 0.18, x1: POS.x + 0.18, z0: POS.z - 0.23, z1: POS.z + 0.23 });
+    const cover = lab.tex(256, 340, (c, w, h) => {
+      c.fillStyle = '#1f4f8f'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#fdfcf7'; c.fillRect(34, 60, w - 68, 110);
+      c.fillStyle = '#1c2230'; c.textAlign = 'center'; c.font = '700 44px Tahoma, sans-serif'; c.fillText('كشكولي', w / 2, 112);
+      c.font = '600 28px sans-serif'; c.fillText('My notebook', w / 2, 152);
+    });
+    const side = std(0xf4f1e6), top = new T.MeshStandardMaterial({ map: cover, roughness: 0.7 });
+    const book = new T.Mesh(new T.BoxGeometry(0.21, 0.022, 0.28), [side, side, top, side, side, side]);
+    book.position.set(POS.x, 0.912, POS.z); book.rotation.y = 0.12; book.castShadow = book.receiveShadow = true; lab.root.add(book);
+    lab.addPickable({ mesh: book, name: { ar: 'كشكولي (الجدول والجراف)', en: 'My notebook (table and graphs)' }, dist: 4, click: () => open(0) });
+  }
+
+  /* زرار «الرئيسية»: لو فيه قراءات، اعرض النتيجة الأول */
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#backBtn') || !lab || !lab.nb || !SPEC[id] || !curRows().length) return;
+    e.preventDefault(); e.stopPropagation(); finish();
+  }, true);
+
+  const css = document.createElement('style');
+  css.textContent =
+    '#lab .modal{z-index:31}.mbox.wide{width:min(1100px,100%)}' +
+    '.nbtabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}' +
+    '.nbpage>*{margin-bottom:10px}' +
+    '.mbodytxt .nbook canvas.nbg{width:100%;height:auto;aspect-ratio:3/2}' +
+    '.mbodytxt .nbt td{height:2.3em}' +
+    '.nbfin{margin-top:8px}' +
+    '.nbscore{display:grid;justify-items:center;gap:2px;text-align:center;padding:12px;border:1.5px solid var(--ink);background:var(--paper3);margin-bottom:10px}' +
+    '.nbscore b{font-size:3rem;line-height:1.1;color:var(--red)}.nbscore.win b{color:#1d7a3f}.nbscore span{font-weight:700;font-size:1.15rem}' +
+    '.mbodytxt tr.bad td{color:var(--red);font-weight:700}' +
+    '.nbtwo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:10px 0}' +
+    '.nbtwo>section{min-width:0}' +
+    '@media (max-width:720px){.nbtwo{grid-template-columns:1fr}}';
+  document.head.appendChild(css);
+  /* المودال العادي يرجع لحجمه */
+  document.addEventListener('DOMContentLoaded', () => {
+    const t = $('#mTitle'); if (t) new MutationObserver(() => $('.mbox').classList.remove('wide')).observe(t, { childList: true });
+  });
+
+  window.LAB_NOTEBOOK = {
+    station: { id: 'noteView', label: { ar: 'كشكولي', en: 'Notebook' }, pos: { x: POS.x, z: 1.2, yaw: 0, pitch: -0.95 } },
+    build: build, open: () => open(0), grade: rows => grade(rows), spec: SPEC
+  };
+})();

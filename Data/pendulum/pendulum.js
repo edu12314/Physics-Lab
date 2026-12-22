@@ -144,7 +144,7 @@ window.LAB_DATA.pendulum = {
         n: 'ذبذبات:', cnt: 'عدد الذبذبات N', record: 'سجّل في الجدول',
         startFirst: 'سيب البندول الأول بزر «اسحب وسيب».', swRun: 'وقّف الساعة الأول قبل التسجيل.',
         swEmpty: 'شغّل الساعة وقّفها بعد العد، وبعدين سجّل.', nDiff: 'العدد اللي كتبته مختلف عن الذبذبات اللي حصلت فعلًا. راجعه.',
-        added: 'اتسجلت القراءة. روح لـ «جدولي ونتائجي» تشوف الجراف.',
+        added: 'اتسجلت القراءة. افتح الكشكول اللي على الترابيزة الشمال تشوف الجراف.',
         theoryB: 'النظري', resB: 'جدولي ونتائجي',
         calT: 'قياس قطر الكرة', calP1: 'القراءة على الورنية: <b>D = 1.80 سم</b>', calP2: 'نصف القطر: <b>r = D / 2 = 0.90 سم</b>',
         calP3: 'يعني الطول L اللي بنحسب بيه = طول الخيط + 0.90 سم.', cols: ['L (سم)', 'L + r (سم)', 't (ث)', 'N', 'T (ث)', 'T² (ث²)'],
@@ -155,7 +155,7 @@ window.LAB_DATA.pendulum = {
         barStep: 'خطوة {i} من {n}', goBtn: 'خدني للقطعة', useBtn: 'ركّب القطعة', barWhere: 'مكانها: ',
         auto: 'ساعة أوتوماتيك (تبدأ عند أخفض نقطة وتقف بعد N ذبذبة)', armed: 'مستنية الكرة تعدي من أخفض نقطة...', autoRun: 'هتقف لوحدها بعد N ذبذبة.',
         autoDone: 'الساعة وقفت: t = {t} ث لـ {n} ذبذبة. دوس «سجّل في الجدول».',
-        prog: 'القراءات: {k} من {n}', sugg: 'الأطوال المقترحة (سم)', allDone: 'خلصت كل القراءات! افتح «جدولي ونتائجي» تشوف الميل وg.',
+        prog: 'القراءات: {k} من {n}', sugg: 'الأطوال المقترحة (سم)', allDone: 'خلصت كل القراءات! افتح الكشكول اللي على الشمال تشوف الميل وg.',
         nextL: 'الطول التالي: {v} سم.',
         pts: 'نقطتين على الخط المستقيم: ({x1} ، {y1}) و ({x2} ، {y2})',
         sl1: 'الميل = Δy / Δx = ({y2} − {y1}) / ({x2} − {x1}) = <b>{m}</b> ث²/سم',
@@ -182,7 +182,7 @@ window.LAB_DATA.pendulum = {
         n: 'Oscillations:', cnt: 'Number of oscillations N', record: 'Add to table',
         startFirst: 'Release the pendulum first.', swRun: 'Stop the stopwatch before recording.',
         swEmpty: 'Run the stopwatch and stop it after counting, then record.', nDiff: 'The N you typed differs from what actually happened. Check it.',
-        added: 'Reading added. Open "My table and results" to see the graph.',
+        added: 'Reading added. Open the notebook on the left table to see the graph.',
         theoryB: 'Theory', resB: 'My table and results',
         calT: 'Measuring the bob diameter', calP1: 'Vernier reading: <b>D = 1.80 cm</b>', calP2: 'Radius: <b>r = D / 2 = 0.90 cm</b>',
         calP3: 'So the L used in calculations = thread length + 0.90 cm.', cols: ['L (cm)', 'L + r (cm)', 't (s)', 'N', 'T (s)', 'T² (s²)'],
@@ -193,7 +193,7 @@ window.LAB_DATA.pendulum = {
         barStep: 'Step {i} of {n}', goBtn: 'Take me to it', useBtn: 'Install it', barWhere: 'Where: ',
         auto: 'Auto stopwatch (starts at the lowest point, stops after N oscillations)', armed: 'Waiting for the bob to pass the lowest point...', autoRun: 'It stops by itself after N oscillations.',
         autoDone: 'Stopwatch stopped: t = {t} s for {n} oscillations. Press "Add to table".',
-        prog: 'Readings: {k} of {n}', sugg: 'Suggested lengths (cm)', allDone: 'All readings done! Open "My table and results" to see the slope and g.',
+        prog: 'Readings: {k} of {n}', sugg: 'Suggested lengths (cm)', allDone: 'All readings done! Open the notebook on the left to see the slope and g.',
         nextL: 'Next length: {v} cm.',
         pts: 'Two points on the straight line: ({x1} , {y1}) and ({x2} , {y2})',
         sl1: 'Slope = Δy / Δx = ({y2} − {y1}) / ({x2} − {x1}) = <b>{m}</b> s²/cm',
@@ -600,71 +600,6 @@ window.LAB_DATA.pendulum = {
         tr(D.theory).map(p => '<p>' + p + '</p>').join('') + '<div class="formula">' + D.formula + '</div>' +
         '<h3>' + x.prec + '</h3>' + li(tr(D.precautions)));
     }
-    function fitLine(pts) {
-      const n = pts.length; if (n < 2 || new Set(pts.map(p => p[0])).size < 2) return null;
-      const mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
-      let sxy = 0, sxx = 0; pts.forEach(p => { sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) * (p[0] - mx); });
-      const m = sxy / sxx; return { m: m, b: my - m * mx };
-    }
-    function showResults() {
-      const x = X(), ref = D.reference, root = document.createElement('div');
-      const rows = S.rows.map(r => { const T0 = r.t / r.N; return { L: r.L, Lr: r.L + r.r, t: r.t, N: r.N, T: T0, T2: T0 * T0, a: r.a }; });
-      let h = '<h3>' + x.myT + '</h3><div class="tw"><table><tr>' + x.cols.map(c => '<th>' + c + '</th>').join('') + '<th></th></tr>';
-      if (!rows.length) h += '<tr><td colspan="7">' + x.empty + '</td></tr>';
-      rows.forEach((r, i) => { h += '<tr><td>' + r.L + '</td><td>' + r.Lr.toFixed(1) + '</td><td>' + r.t.toFixed(2) + '</td><td>' + r.N + '</td><td>' + r.T.toFixed(3) + '</td><td>' + r.T2.toFixed(3) + '</td><td><button data-i="' + i + '" type="button" aria-label="delete">×</button></td></tr>'; });
-      h += '</table></div><div class="row"><button class="btn" id="clr" type="button">' + x.clear + '</button></div>' +
-        '<h3>' + x.grT + '</h3><canvas id="gr"></canvas><div class="gres" id="gres"></div>' +
-        '<h3>' + x.docT + '</h3><div class="tw"><table><tr>' + (ref.headers[E.lang()] || ref.headers.ar).map(c => '<th>' + c + '</th>').join('') + '</tr>' +
-        ref.rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table></div>' +
-        '<p>' + tr(ref.slopeText) + '<br>' + tr(ref.gText) + '</p><img src="' + ref.tableImage + '" alt=""><img src="' + ref.graphImage + '" alt="">';
-      root.innerHTML = h;
-      E.modal(x.resB, root);
-      const change = next => {
-        const old = S.rows.slice(); S.rows = next; saveRows(); progKey = ''; showResults();
-        E.undo(() => { S.rows = old.concat(S.rows.filter(r => !old.includes(r))); saveRows(); progKey = ''; showResults(); });
-      };
-      root.querySelector('#clr').onclick = () => change([]);
-      root.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) change(S.rows.filter((r, i) => i !== +b.dataset.i)); });
-      drawGraph(root.querySelector('#gr'), root.querySelector('#gres'), rows);
-    }
-    function drawGraph(g, out, rows) {
-      const x = X(), dpr = window.devicePixelRatio || 1, w = g.clientWidth || 600, hh = g.clientHeight || 250;
-      g.width = w * dpr; g.height = hh * dpr;
-      const c = g.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const mine = rows.map(r => [r.Lr, r.T2]), doc = D.reference.rows.map(r => [r[1], Math.pow(r[2] / 10, 2)]);
-      const xmax = 100, ymax = Math.max(4, ...mine.map(p => p[1]), ...doc.map(p => p[1])) * 1.1;
-      const ml = 44, mr = 12, mt = 12, mb = 34, pw = w - ml - mr, ph = hh - mt - mb;
-      const X0 = v => ml + v / xmax * pw, Y0 = v => mt + ph - v / ymax * ph;
-      c.font = '11px sans-serif'; c.strokeStyle = '#e1e8ec'; c.fillStyle = '#5d6d79'; c.lineWidth = 1;
-      c.textAlign = 'center';
-      for (let i = 0; i <= 5; i++) { const v = xmax * i / 5; c.beginPath(); c.moveTo(X0(v), mt); c.lineTo(X0(v), mt + ph); c.stroke(); c.fillText(Math.round(v), X0(v), hh - 18); }
-      c.textAlign = 'right';
-      for (let i = 0; i <= 5; i++) { const v = ymax * i / 5; c.beginPath(); c.moveTo(ml, Y0(v)); c.lineTo(ml + pw, Y0(v)); c.stroke(); c.fillText(v.toFixed(1), ml - 5, Y0(v) + 4); }
-      c.strokeStyle = '#14212b'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(ml, mt); c.lineTo(ml, mt + ph); c.lineTo(ml + pw, mt + ph); c.stroke();
-      c.fillStyle = '#14212b'; c.textAlign = 'center'; c.fillText('L + r (cm)', ml + pw / 2, hh - 4);
-      c.save(); c.translate(11, mt + ph / 2); c.rotate(-Math.PI / 2); c.fillText('T² (s²)', 0, 0); c.restore();
-      c.fillStyle = '#9aa7b2'; doc.forEach(p => { c.save(); c.translate(X0(p[0]), Y0(p[1])); c.rotate(Math.PI / 4); c.fillRect(-3.5, -3.5, 7, 7); c.restore(); });
-      const f = fitLine(mine);
-      if (f) { c.strokeStyle = '#d9962b'; c.lineWidth = 2; c.beginPath(); c.moveTo(X0(0), Y0(f.b)); c.lineTo(X0(xmax), Y0(f.m * xmax + f.b)); c.stroke(); }
-      c.fillStyle = '#1f6aa5'; mine.forEach(p => { c.beginPath(); c.arc(X0(p[0]), Y0(p[1]), 4, 0, 7); c.fill(); });
-      c.textAlign = 'left'; c.fillStyle = '#1f6aa5'; c.fillText('● ' + x.legMine, ml + 8, mt + 12); c.fillStyle = '#7a8791'; c.fillText('◆ ' + x.legDoc, ml + 8, mt + 26);
-      if (!f) { out.textContent = x.need2; return; }
-      /* الميل من نقطتين على الخط (زي ورقة الدكتور)، وبعدين تحويل لمتر قبل ما نحسب g */
-      const xs = mine.map(p => p[0]), x1 = Math.min(...xs), x2 = Math.max(...xs), y1 = f.m * x1 + f.b, y2 = f.m * x2 + f.b;
-      const ms = f.m * 100, gv = 4 * Math.PI * Math.PI / ms, er = Math.abs(gv - ex.g) / ex.g * 100, q1 = v => v.toFixed(1), q2 = v => v.toFixed(2);
-      let h = '<div>' + fmt(x.pts, { x1: q1(x1), y1: q2(y1), x2: q1(x2), y2: q2(y2) }) + '</div>' +
-        '<div>' + fmt(x.sl1, { x1: q1(x1), y1: q2(y1), x2: q1(x2), y2: q2(y2), m: f.m.toFixed(4) }) + '</div>' +
-        '<div>' + fmt(x.sl2, { ms: q2(ms) }) + '</div><div>' + fmt(x.gSt, { ms: q2(ms), g: q2(gv) }) + '</div>' +
-        '<div>' + x.errL + ': <b>' + er.toFixed(1) + '%</b></div>';
-      const hints = [];
-      if (rows.some(r => r.a > ex.maxAngle)) hints.push(x.hAng);
-      if (rows.length < 5) hints.push(x.hFew);
-      if (x2 - x1 < 25) hints.push(x.hSpr);
-      if (!hints.length && er > 3) hints.push(x.hGen);
-      h += hints.length ? '<div class="hints"><b>' + x.hintsT + '</b><ul>' + hints.map(t => '<li>' + t + '</li>').join('') + '</ul></div>' : '<div class="hints ok">' + x.hOk + '</div>';
-      out.innerHTML = h;
-    }
-
     /* ---------- حلقة التحديث ---------- */
     E.ticks.push((dt, t, real) => {
       E.keepAwake(S.released);
@@ -680,10 +615,11 @@ window.LAB_DATA.pendulum = {
       });
     });
 
+    E.nb = { rows: () => S.rows, set: next => { S.rows = next; saveRows(); progKey = ''; updateReadouts(); } };
     E.mod = null;
     function menu() {
       const x = X();
-      E.setMenu([{ label: x.theoryB, fn: showTheory }, { label: x.resB, fn: showResults }]);
+      E.setMenu([{ label: x.theoryB, fn: showTheory }]);
     }
     updatePend(); updateHotspots(); menu(); refreshCheck();
     if (S.step === 0) E.toast({ ar: 'أنت في معمل الفيزياء. الجهاز متركب قدامك، دوّر على باقي الأدوات في المعمل.', en: 'You are in the physics lab. The stand is ready in front of you; find the rest of the equipment around the lab.' }[E.lang()]);

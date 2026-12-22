@@ -800,8 +800,9 @@ function clearAll() {
 function build(sec) {
   clearAll();
   E.D = window.LAB_DATA[sec.id]; STATIONS.table = Object.assign({}, TABLE0, E.D.table || {}); Object.keys(STATIONS).forEach(k => { if (['table', 'benchL', 'benchB'].indexOf(k) < 0) delete STATIONS[k]; });
-  E.extraSt = (E.D.stations || []).slice(); E.extraSt.forEach(x => { STATIONS[x.id] = x.pos; }); buildRoom();
+  E.extraSt = (E.D.stations || []).concat(window.LAB_NOTEBOOK.station); E.nb = null; E.extraSt.forEach(x => { STATIONS[x.id] = x.pos; }); buildRoom();
   E.mod = E.D.create(E) || {};
+  window.LAB_NOTEBOOK.build(E, sec.id);
   applyAll();
   renderHudText(); E.goTo('table', true);
   $('#loading').classList.add('off');

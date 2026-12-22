@@ -148,7 +148,7 @@ window.LAB_DATA.capacitor = {
         useHint: 'معاك «{n}». افتح الشنطة (زرار الشنطة أو B) واسحبها وسيبها على الدايرة الصفرا في الجهاز.',
         goHint: 'اتمشى ناحية المكان بزرار التنقل فوق، أو بـ WASD.',
         barStep: 'خطوة {i} من {n}', goBtn: 'خدني للقطعة', useBtn: 'ركّب القطعة', barWhere: 'مكانها: ',
-        runGuide: 'القياس: 1) شغّل المصدر واستنى المكثف يتشحن (حوالي 5.26 V). 2) افصل المصدر والساعة هتبدأ من صفر. 3) سجّل V كل 15 ثانية لحد 165 ثانية. 4) افتح «جدولي ونتائجي».',
+        runGuide: 'القياس: 1) شغّل المصدر واستنى المكثف يتشحن (حوالي 5.26 V). 2) افصل المصدر والساعة هتبدأ من صفر. 3) سجّل V كل 15 ثانية لحد 165 ثانية. 4) افتح الكشكول اللي على الترابيزة الشمال.',
         done: 'خلصت التركيب! ',
         panelT: 'لوحة التجربة', supT: 'مصدر الجهد (5V)', supOn: 'شغّل المصدر', supOff: 'افصل المصدر', supS0: 'المصدر مفصول', supS1: 'المصدر شغّال',
         rngT: 'مؤشر الملتيميتر (Dial)', swT: 'الساعة (ث)', off: 'مقفول (OFF)',
@@ -157,7 +157,7 @@ window.LAB_DATA.capacitor = {
         auto: 'ساعة أوتوماتيك: تبدأ لما تفصل المصدر وتقف كل 15 ثانية عشان تسجّل', start: 'ابدأ', stopSw: 'وقّف', resetSw: 'صفّر',
         record: 'سجّل القراءة', mark: 'الساعة وقفت عند t = {t} ث، والقراءة {v}. دوس «سجّل القراءة».',
         needWait: 'استنى لحد ما الساعة توقف عند {t} ث وبعدين سجّل.', noRead: 'الشاشة مفيهاش قراءة صالحة. راجع مؤشر الملتيميتر (DCV مدى 20V) والتوصيل.',
-        dup: 'القراءة عند الزمن ده متسجلة قبل كده.', added: 'اتسجلت القراءة. ', allDone: 'خلصت القراءات لحد 165 ث! افتح «جدولي ونتائجي».',
+        dup: 'القراءة عند الزمن ده متسجلة قبل كده.', added: 'اتسجلت القراءة. ', allDone: 'خلصت القراءات لحد 165 ث! افتح الكشكول اللي على الترابيزة الشمال.',
         prog: 'القراءات: {k} من {n}', resetB: 'تفريغ سريع وإعادة', resetD: 'المكثف اتفرّغ والساعة اتصفّرت. شغّل المصدر تاني لو عايز تعيد.',
         rngWarn: 'المدى ده مش مناسب: القراءة هتبقى ناقصة الدقة أو (OL). استخدم DCV 20V.',
         idle: 'شغّل المصدر عشان يتشحن المكثف.', discharging: 'التفريغ شغّال. {c}', stopped: 'الساعة واقفة.', waitRec: 'سجّل القراءة عشان تكمّل.',
@@ -183,7 +183,7 @@ window.LAB_DATA.capacitor = {
         useHint: 'You have "{n}". Open the bag (button or B) and drag it onto the yellow ring on the apparatus.',
         goHint: 'Use the quick-travel buttons above or WASD to walk over.',
         barStep: 'Step {i} of {n}', goBtn: 'Take me to it', useBtn: 'Install it', barWhere: 'Where: ',
-        runGuide: 'Measuring: 1) switch the supply on and wait for the capacitor to charge (about 5.26 V). 2) disconnect the supply; the clock starts at zero. 3) record V every 15 s up to 165 s. 4) open "My table and results".',
+        runGuide: 'Measuring: 1) switch the supply on and wait for the capacitor to charge (about 5.26 V). 2) disconnect the supply; the clock starts at zero. 3) record V every 15 s up to 165 s. 4) open the notebook on the left table.',
         done: 'Assembly complete! ',
         panelT: 'Experiment panel', supT: 'Voltage supply (5V)', supOn: 'Switch supply on', supOff: 'Disconnect supply', supS0: 'Supply disconnected', supS1: 'Supply on',
         rngT: 'Multimeter dial', swT: 'Clock (s)', off: 'OFF',
@@ -192,7 +192,7 @@ window.LAB_DATA.capacitor = {
         auto: 'Auto clock: starts when you disconnect the supply and pauses every 15 s so you can record', start: 'Start', stopSw: 'Stop', resetSw: 'Reset',
         record: 'Record reading', mark: 'Clock paused at t = {t} s, reading {v}. Press "Record reading".',
         needWait: 'Wait until the clock pauses at {t} s, then record.', noRead: 'The display has no valid reading. Check the dial (DCV, 20V range) and the wiring.',
-        dup: 'A reading at this time is already recorded.', added: 'Reading recorded. ', allDone: 'All readings up to 165 s done! Open "My table and results".',
+        dup: 'A reading at this time is already recorded.', added: 'Reading recorded. ', allDone: 'All readings up to 165 s done! Open the notebook on the left table.',
         prog: 'Readings: {k} of {n}', resetB: 'Quick discharge and reset', resetD: 'Capacitor discharged and clock reset. Switch the supply on to repeat.',
         rngWarn: 'This range is not suitable: poor resolution or (OL). Use DCV 20V.',
         idle: 'Switch the supply on to charge the capacitor.', discharging: 'Discharging. {c}', stopped: 'Clock stopped.', waitRec: 'Record the reading to continue.',
@@ -938,97 +938,6 @@ window.LAB_DATA.capacitor = {
       E.modal(x.theoryB, '<h3>' + x.goal + '</h3><p>' + tr(D.goal) + '</p><h3>' + x.theory + '</h3>' + tr(D.theory).map(p => '<p>' + p + '</p>').join('') +
         '<div class="formula">' + D.formula + '   ⇒   ln V = ln V₀ − t / RC</div><h3>' + x.prec + '</h3>' + li(tr(D.precautions)));
     }
-    function analyze(rows) {
-      const pts = rows.filter(r => r.V > 0); if (pts.length < 3) return null;
-      const lp = pts.map(r => [r.t, Math.log(r.V)]), n = lp.length, mx = lp.reduce((a, p) => a + p[0], 0) / n, my = lp.reduce((a, p) => a + p[1], 0) / n;
-      let sxy = 0, sxx = 0; lp.forEach(p => { sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) * (p[0] - mx); });
-      if (!sxx) return null; const m = sxy / sxx, b = my - m * mx; if (!(m < 0)) return null;
-      const V0 = pts[0].t < 1 ? pts[0].V : Math.exp(b), tgt = 0.37 * V0; let t1 = null;
-      for (let i = 1; i < pts.length; i++) if (pts[i].V <= tgt && pts[i - 1].V > tgt) { const a = pts[i - 1], c = pts[i]; t1 = a.t + (a.V - tgt) / (a.V - c.V) * (c.t - a.t); break; }
-      const tmin = pts[0].t, tmax = pts[pts.length - 1].t, r5 = v => Math.round(v / 5) * 5;
-      let x1 = r5(tmin + 0.2 * (tmax - tmin)), x2 = r5(tmin + 0.8 * (tmax - tmin)); if (x2 <= x1) { x1 = tmin; x2 = tmax; }
-      return { pts: pts, m: m, b: b, V0: V0, tgt: tgt, t1: t1, tau2: -1 / m, x1: x1, x2: x2, y1: m * x1 + b, y2: m * x2 + b, tmin: tmin, tmax: tmax };
-    }
-    function showResults(pick) {
-      const x = X(), ref = D.reference, root = document.createElement('div');
-      const runs = [...new Set(S.rows.map(r => r.run))].sort((a, b) => a - b);
-      const run = runs.includes(pick) ? pick : (runs.includes(S.run) ? S.run : runs[runs.length - 1]);
-      const rows = S.rows.filter(r => r.run === run).sort((a, b) => a.t - b.t);
-      let h = '<h3>' + x.myT + '</h3>' + (runs.length > 1 ? '<select id="runSel">' + runs.map((r, i) => '<option value="' + r + '"' + (r === run ? ' selected' : '') + '>' + (E.lang() === 'ar' ? 'محاولة ' : 'Run ') + (i + 1) + '</option>').join('') + '</select>' : '') + '<div class="tw"><table><tr>' + x.cols.map(c => '<th>' + c + '</th>').join('') + '<th></th></tr>';
-      if (!rows.length) h += '<tr><td colspan="4">' + x.empty + '</td></tr>';
-      rows.forEach(r => { h += '<tr><td>' + r.t + '</td><td>' + r.V + '</td><td>' + (r.V > 0 ? Math.log(r.V).toFixed(2) : '–') + '</td><td><button type="button" class="small" data-t="' + r.t + '" aria-label="delete">✕</button></td></tr>'; });
-      h += '</table></div><div class="row"><button class="btn" id="clr" type="button">' + x.clear + '</button></div>' +
-        '<h3>' + x.g1 + '</h3><canvas id="g1" style="width:100%;height:260px;display:block"></canvas>' +
-        '<h3>' + x.g2 + '</h3><canvas id="g2" style="width:100%;height:260px;display:block"></canvas><div class="gres" id="gres"></div>' +
-        '<h3>' + x.docT + '</h3><div class="tw"><table><tr>' + (ref.headers[E.lang()] || ref.headers.ar).map(c => '<th>' + c + '</th>').join('') + '</tr>' +
-        ref.rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table></div><p>' + tr(ref.tauText) + '</p><img src="' + ref.image + '" alt="" style="max-width:100%">';
-      root.innerHTML = h; E.modal(x.resB, root);
-      const remove = test => {
-        const old = S.rows.slice(); S.rows = old.filter(r => !test(r)); saveRows(); updateReadouts(true); showResults(run);
-        E.undo(() => { S.rows = old.concat(S.rows.filter(r => !old.includes(r))); saveRows(); updateReadouts(true); showResults(run); });
-      };
-      const sel = root.querySelector('#runSel'); if (sel) sel.onchange = e => showResults(+e.target.value);
-      root.querySelector('#clr').onclick = () => remove(r => r.run === run);
-      root.addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) remove(r => r.run === run && String(r.t) === b.dataset.t); });
-      const an = analyze(rows); drawGraphs(root.querySelector('#g1'), root.querySelector('#g2'), root.querySelector('#gres'), rows, an);
-    }
-    function frame2(cv, xmax, ymax, xs, ys, yfmt) {
-      const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600, hh = cv.clientHeight || 260; cv.width = w * dpr; cv.height = hh * dpr;
-      const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const ml = 44, mr = 14, mt = 12, mb = 34, pw = w - ml - mr, ph = hh - mt - mb, X0 = v => ml + v / xmax * pw, Y0 = v => mt + ph - v / ymax * ph;
-      c.direction = 'ltr'; c.fillStyle = '#fff'; c.fillRect(0, 0, w, hh); c.font = '11px sans-serif'; c.lineWidth = 1;
-      c.textAlign = 'center'; for (let v = 0; v <= xmax + 0.01; v += xs) { c.strokeStyle = v % (xs * 2) ? '#eef2f4' : '#dce3e8'; c.beginPath(); c.moveTo(X0(v), mt); c.lineTo(X0(v), mt + ph); c.stroke(); if (v % (xs * 2) === 0) { c.fillStyle = '#5d6d79'; c.fillText(v, X0(v), hh - 18); } }
-      c.textAlign = 'right'; for (let v = 0; v <= ymax + 0.001; v += ys) { c.strokeStyle = '#e3e9ed'; c.beginPath(); c.moveTo(ml, Y0(v)); c.lineTo(ml + pw, Y0(v)); c.stroke(); c.fillStyle = '#5d6d79'; c.fillText(yfmt(v), ml - 5, Y0(v) + 4); }
-      c.strokeStyle = '#14212b'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(ml, mt); c.lineTo(ml, mt + ph); c.lineTo(ml + pw, mt + ph); c.stroke();
-      c.fillStyle = '#14212b'; c.textAlign = 'center'; c.fillText('t (s)', ml + pw / 2, hh - 4);
-      return { c: c, X0: X0, Y0: Y0, ml: ml, mt: mt, pw: pw, ph: ph, w: w, h: hh };
-    }
-    function drawGraphs(g1, g2, out, rows, an) {
-      const x = X(), ref = D.reference, tmaxAll = Math.max(ex.tmax, ...rows.map(r => r.t)), xmax = Math.ceil((tmaxAll + 10) / 15) * 15;
-      const docV = ref.rows.map(r => [r[0], r[1]]), docL = ref.rows.map(r => [r[0], r[2]]);
-      const diamond = (c, px, py, col) => { c.save(); c.translate(px, py); c.rotate(PI / 4); c.fillStyle = col; c.fillRect(-3.5, -3.5, 7, 7); c.restore(); };
-      /* الرسم الأول V-t */
-      const ymaxV = Math.max(6, Math.ceil(Math.max(...rows.map(r => r.V), 0) + 0.5)), f1 = frame2(g1, xmax, ymaxV, 15, 1, v => v);
-      f1.c.save(); f1.c.fillStyle = '#c3ccd2'; docV.forEach(p => diamond(f1.c, f1.X0(p[0]), f1.Y0(p[1]), '#c3ccd2')); f1.c.restore();
-      if (rows.length) {
-        f1.c.strokeStyle = '#1f6aa5'; f1.c.lineWidth = 2; f1.c.beginPath(); rows.forEach((r, i) => { i ? f1.c.lineTo(f1.X0(r.t), f1.Y0(r.V)) : f1.c.moveTo(f1.X0(r.t), f1.Y0(r.V)); }); f1.c.stroke();
-        f1.c.fillStyle = '#1f6aa5'; rows.forEach(r => { f1.c.beginPath(); f1.c.arc(f1.X0(r.t), f1.Y0(r.V), 4, 0, 7); f1.c.fill(); });
-      }
-      f1.c.textAlign = 'left'; f1.c.fillStyle = '#1f6aa5'; f1.c.fillText('● ' + x.legMine, f1.ml + pwPad(), f1.mt + 14); f1.c.fillStyle = '#8f9ba4'; f1.c.fillText('◆ ' + x.legDoc, f1.ml + pwPad(), f1.mt + 28);
-      if (an) {
-        f1.c.setLineDash([5, 4]); f1.c.strokeStyle = '#d9962b'; f1.c.lineWidth = 1.6; f1.c.beginPath(); f1.c.moveTo(f1.ml, f1.Y0(an.tgt)); f1.c.lineTo(f1.ml + f1.pw, f1.Y0(an.tgt)); f1.c.stroke();
-        if (an.t1 !== null) { f1.c.strokeStyle = '#c0392b'; f1.c.beginPath(); f1.c.moveTo(f1.X0(an.t1), f1.Y0(an.tgt)); f1.c.lineTo(f1.X0(an.t1), f1.Y0(0)); f1.c.stroke(); }
-        f1.c.setLineDash([]); f1.c.fillStyle = '#b5761a'; f1.c.textAlign = 'right'; f1.c.fillText('0.37 V₀ = ' + an.tgt.toFixed(2), f1.ml + f1.pw - 4, f1.Y0(an.tgt) - 5);
-        if (an.t1 !== null) { f1.c.fillStyle = '#c0392b'; f1.c.textAlign = 'center'; f1.c.fillText('τ = ' + an.t1.toFixed(1), f1.X0(an.t1), f1.Y0(0) - 6); }
-      }
-      /* الرسم التاني ln V - t */
-      const f2 = frame2(g2, xmax, 2, 15, 0.5, v => v.toFixed(1));
-      docL.forEach(p => diamond(f2.c, f2.X0(p[0]), f2.Y0(p[1]), '#c3ccd2'));
-      f2.c.fillStyle = '#1f6aa5'; rows.filter(r => r.V > 0).forEach(r => { f2.c.beginPath(); f2.c.arc(f2.X0(r.t), f2.Y0(Math.log(r.V)), 4, 0, 7); f2.c.fill(); });
-      f2.c.textAlign = 'left'; f2.c.fillStyle = '#1f6aa5'; f2.c.fillText('● ' + x.legMine, f2.ml + pwPad(), f2.mt + 14); f2.c.fillStyle = '#8f9ba4'; f2.c.fillText('◆ ' + x.legDoc, f2.ml + pwPad(), f2.mt + 28);
-      if (!an) { out.textContent = x.need3; return; }
-      const yy = v => Math.max(0, Math.min(2, v));
-      f2.c.strokeStyle = '#d9962b'; f2.c.lineWidth = 2; f2.c.beginPath(); f2.c.moveTo(f2.X0(0), f2.Y0(yy(an.b))); const xe = Math.min(xmax, -an.b / an.m); f2.c.lineTo(f2.X0(xe), f2.Y0(yy(an.m * xe + an.b))); f2.c.stroke();
-      f2.c.setLineDash([4, 4]); f2.c.strokeStyle = '#6b7a86'; f2.c.lineWidth = 1.3; f2.c.beginPath(); f2.c.moveTo(f2.X0(an.x1), f2.Y0(an.y1)); f2.c.lineTo(f2.X0(an.x2), f2.Y0(an.y1)); f2.c.lineTo(f2.X0(an.x2), f2.Y0(an.y2)); f2.c.stroke(); f2.c.setLineDash([]);
-      f2.c.fillStyle = '#c0392b'; [[an.x1, an.y1], [an.x2, an.y2]].forEach(p => { f2.c.beginPath(); f2.c.arc(f2.X0(p[0]), f2.Y0(p[1]), 4.5, 0, 7); f2.c.fill(); });
-      f2.c.font = '11px sans-serif'; f2.c.textAlign = 'left'; f2.c.fillText('(' + an.x1 + ', ' + an.y1.toFixed(2) + ')', f2.X0(an.x1) + 6, f2.Y0(an.y1) - 7); f2.c.textAlign = 'right'; f2.c.fillText('(' + an.x2 + ', ' + an.y2.toFixed(2) + ')', f2.X0(an.x2) - 6, f2.Y0(an.y2) + 14);
-      /* النتايج */
-      const f1d = v => v.toFixed(1), f2d = v => v.toFixed(2), C = an.tau2 / ex.R * 1e6, nom = ex.R * ex.Cn;
-      let h = '<div>' + fmt(x.v0, { v: f2d(an.V0) }) + '</div><div>' + fmt(x.tgt, { v: f2d(an.tgt) }) + '</div><div>' + (an.t1 !== null ? fmt(x.t1, { t: f1d(an.t1) }) : x.t1none) + '</div><hr>' +
-        '<div>' + fmt(x.pts, { x1: an.x1, y1: f2d(an.y1), x2: an.x2, y2: f2d(an.y2) }) + '</div><div>' + fmt(x.sl, { x1: an.x1, y1: f2d(an.y1), x2: an.x2, y2: f2d(an.y2), m: an.m.toFixed(4) }) + '</div>' +
-        '<div>' + fmt(x.t2, { t: f1d(an.tau2) }) + '</div><div>' + fmt(x.cC, { t: f1d(an.tau2), c: C.toFixed(0) }) + '</div><hr><div>' + x.th + '</div>' +
-        (an.t1 !== null ? '<div>' + fmt(x.er1, { e: (Math.abs(an.t1 - nom) / nom * 100).toFixed(1) }) + '</div>' : '') + '<div>' + fmt(x.er2, { e: (Math.abs(an.tau2 - nom) / nom * 100).toFixed(1) }) + '</div>';
-      const hints = [], er = Math.abs(an.tau2 - nom) / nom * 100;
-      if (rows.length < 8) hints.push(x.hFew);
-      if (an.tmax < 120) hints.push(x.hLate);
-      if (an.tmin >= 1) hints.push(x.hStart);
-      if (rows.some(r => r.rng !== '20')) hints.push(x.hRng);
-      if (!hints.length && er > 8) hints.push(x.hGen);
-      h += hints.length ? '<div class="hints"><b>' + x.hintsT + '</b><ul>' + hints.map(t => '<li>' + t + '</li>').join('') + '</ul></div>' : '<div class="hints ok">' + x.hOk + '</div>';
-      out.innerHTML = h;
-    }
-    const pwPad = () => 8;
-
     /* =============== حلقة التحديث =============== */
     E.ticks.push((dt, t, real) => {
       if (metFocus) metFocus.on = S.step >= 6 && !E.at('meterView');
@@ -1036,7 +945,8 @@ window.LAB_DATA.capacitor = {
       hs.forEach(h => { if (!h.ring.visible) return; h.ring.position.copy(h.getPos()); h.ring.quaternion.copy(E.camera.quaternion); h.ring.scale.setScalar(1 + 0.14 * Math.sin(t * 5)); });
       uAcc += real; if (uAcc > 0.2) { uAcc = 0; updateReadouts(); }
     });
-    function menu() { const x = X(); E.setMenu([{ label: x.theoryB, fn: showTheory }, { label: x.resB, fn: showResults }]); }
+    E.nb = { rows: () => S.rows, set: next => { S.rows = next; saveRows(); updateReadouts(true); } };
+    function menu() { const x = X(); E.setMenu([{ label: x.theoryB, fn: showTheory }]); }
     S.disp = meterDisp(); paintLCDs(); updateHotspots(); menu(); refreshCheck();
     pwrLed.material.color.setHex(0x4a1410);
     if (S.step === 0) E.toast({ ar: 'أنت في معمل الفيزياء. لوحة القطع على شمالك وجهاز التدريب قدامك، دوّر على باقي الأدوات على دكة الشمال.', en: 'You are in the physics lab. The components set is on your left and the training kit in front of you; find the rest of the equipment on the left bench.' }[E.lang()], 'good');
