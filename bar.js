@@ -1,12 +1,10 @@
-/* الموبايل: من غير لوحة التجربة. شريط عريض فوق الجهاز فيه الساعة والأزرار الأساسية.
-   اللوحة القديمة مستخبية وبتفضل هي اللي شغالة، والشريط بيقرا منها ويدوس على زرايرها. */
 (function () {
   if (!window.matchMedia('(pointer:coarse)').matches) return;
   const $ = s => document.querySelector(s);
   const hud = $('.hud'), panel = $('#panel');
   const bar = document.createElement('div');
   bar.className = 'tbar'; bar.hidden = true; hud.appendChild(bar);
-  const P = id => panel.querySelector('#' + id);                       /* عنصر في اللوحة المستخبية */
+  const P = id => panel.querySelector('#' + id);
   const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
   let kind = '', more = false, el = {};
 

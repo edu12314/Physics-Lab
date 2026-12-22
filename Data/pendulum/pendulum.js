@@ -1,6 +1,3 @@
-/* تجربة البندول البسيط
-   الجزء الأول (بيانات): نصوص وأدوات وخطوات وجدول الدكتور - عدّل فيها براحتك.
-   الجزء التاني create(E): بيبني الأدوات 3D ويشغّل الخطوات والمحاكاة. */
 window.LAB_DATA = window.LAB_DATA || {};
 window.LAB_DATA.pendulum = {
 
@@ -47,7 +44,6 @@ window.LAB_DATA.pendulum = {
     ]
   },
 
-  /* الأدوات: needed = مطلوبة، غير كده = مش مطلوبة (للتشتيت) */
   items: {
     corks:     { needed: true, station: 'benchL', color: '#b98a52', name: { ar: 'فلينتان مشقوقتان', en: 'Split cork pair' },
                  where: { ar: 'على دكة الشمال (جنب الرف)، في صينية زرقا.', en: 'On the left bench, in a blue tray.' } },
@@ -69,7 +65,6 @@ window.LAB_DATA.pendulum = {
                  wrong: { ar: 'الأثقال مش مطلوبة هنا. كتلة الكرة مش بتأثر على زمن الذبذبة.', en: 'Not needed. The bob mass does not affect the period.' } }
   },
 
-  /* خطوات التركيب. الجهاز (القاعدة والساق والذراع) متركب أصلًا على ترابيزتك */
   steps: [
     { item: 'corks',
       title: { ar: 'ثبّت الفلينتين في الذراع', en: 'Clamp the corks on the arm' },
@@ -105,7 +100,6 @@ window.LAB_DATA.pendulum = {
 
   experiment: { defaultL: 80, minL: 40, maxL: 95, defaultAngle: 8, maxAngle: 10, nOsc: 10, r: 0.9, g: 9.81, suggestL: [50, 60, 70, 80, 90, 95] },
 
-  /* قراءات الدكتور من المعمل (L = طول الخيط ، r = 0.9 سم ، t10 = زمن 10 ذبذبات) */
   reference: {
     r: 0.9,
     headers: { ar: ['L (سم)', 'L + r (سم)', 't₁₀ (ث)', 'T (ث)', 'T² (ث²)'], en: ['L (cm)', 'L + r (cm)', 't₁₀ (s)', 'T (s)', 'T² (s²)'] },
@@ -123,7 +117,6 @@ window.LAB_DATA.pendulum = {
     graphImage: 'Data/pendulum/doctor-graph.jpg'
   },
 
-  /* ============================================================ */
   create(E) {
     const D = this, T = E.THREE, tr = E.tr, std = E.std, ex = D.experiment;
     const guided = E.mode === 'guided', hitK = guided ? 1.7 : 1;
@@ -217,7 +210,6 @@ window.LAB_DATA.pendulum = {
     try { S.rows = JSON.parse(localStorage.getItem('lab_rows_pendulum') || '[]'); } catch (e) { S.rows = []; }
     const saveRows = () => { try { localStorage.setItem('lab_rows_pendulum', JSON.stringify(S.rows)); } catch (e) {} };
 
-    /* ---------- خامات ---------- */
     const steel = std(0xc9ced2, { metalness: 1, roughness: 0.22 });
     const chrome = std(0xe2e6e9, { metalness: 1, roughness: 0.12 });
     const dark = std(0x2a2e31, { metalness: 0.7, roughness: 0.45 });
@@ -229,7 +221,6 @@ window.LAB_DATA.pendulum = {
       m.position.set(x || 0, y || 0, z || 0); parent.add(m); return m;
     };
 
-    /* ---------- الجهاز المتركب على ترابيزة الطالب ---------- */
     const P = V(0.15, 1.94, 0.5);
     const stand = new T.Group(); E.root.add(stand);
     E.box(0.22, 0.02, 0.15, dark, -0.40, 0.91, 0.5, stand);
@@ -239,17 +230,14 @@ window.LAB_DATA.pendulum = {
     const arm = E.cyl(0.005, 0.005, 0.6, chrome, -0.10, 1.97, 0.5, stand, 14); arm.rotation.z = Math.PI / 2;
     E.sphere(0.005, chrome, 0.20, 1.97, 0.5, stand);
 
-    /* الفلينتين المركبتين */
     const corksM = new T.Group(); corksM.position.set(P.x, 1.953, P.z); E.root.add(corksM); corksM.visible = false;
     E.box(0.032, 0.024, 0.012, corkMat, 0, 0, -0.0065, corksM); E.box(0.032, 0.024, 0.012, corkMat, 0, 0, 0.0065, corksM);
 
-    /* البندول: مجموعة عند نقطة التعليق بتتدوّر حوالين z */
     const pend = new T.Group(); pend.position.copy(P); E.root.add(pend);
     const tg = new T.CylinderGeometry(0.0011, 0.0011, 1, 6); tg.translate(0, -0.5, 0);
     const thread = new T.Mesh(tg, threadMat); thread.castShadow = true; thread.visible = false; pend.add(thread);
     const bob = E.sphere(window.matchMedia('(pointer:coarse)').matches ? 0.018 : 0.009, steel, 0, 0, 0, pend); bob.visible = false;
 
-    /* المسطرة (متركبة رأسي جنب الخيط) */
     function rulerTexture() {
       return E.tex(2048, 64, (c, w, h) => {
         c.fillStyle = '#f1d98a'; c.fillRect(0, 0, w, h);
@@ -272,7 +260,6 @@ window.LAB_DATA.pendulum = {
     const marker = new T.Mesh(new T.BoxGeometry(0.045, 0.0016, 0.004), new T.MeshBasicMaterial({ color: 0xff3b30 }));
     marker.visible = false; E.root.add(marker);
 
-    /* ساعة الإيقاف */
     function makeStopwatch() {
       const g = new T.Group();
       const faceTex = E.tex(256, 256, (c, w, h) => {
@@ -291,10 +278,9 @@ window.LAB_DATA.pendulum = {
     }
     const swM = makeStopwatch(); swM.position.set(0.62, 0.9, 0.78); swM.visible = false; E.root.add(swM);
 
-    /* ---------- الأدوات اللي في المعمل ---------- */
     const loose = {};
     function reg(id, group, hit, dist) {
-      if (guided && !D.items[id].needed) { group.visible = false; return; }   /* الإرشادي: من غير أدوات تشتيت */
+      if (guided && !D.items[id].needed) { group.visible = false; return; }
       const pk = E.addPickable({ mesh: hit, name: D.items[id].name, dist: dist || (guided ? 8 : 3.2), click() { onPick(id); } });
       loose[id] = { group: group, pk: pk };
     }
@@ -304,28 +290,27 @@ window.LAB_DATA.pendulum = {
       E.box(0.11, 0.02, 0.006, m, 0, 0.01, 0.032, parent); E.box(0.11, 0.02, 0.006, m, 0, 0.01, -0.032, parent);
       E.box(0.006, 0.02, 0.07, m, 0.052, 0.01, 0, parent); E.box(0.006, 0.02, 0.07, m, -0.052, 0.01, 0, parent);
     }
-    /* دكة الشمال: السطح y = 0.9 ، x ≈ -3.62 */
-    { // فلينتين
+    {
       const g = new T.Group(); g.position.set(-3.62, 0.9, 1.9); E.root.add(g); tray(g, 0x4a8fb8);
       E.box(0.032, 0.024, 0.012, corkMat, -0.02, 0.02, 0.01, g); E.box(0.032, 0.024, 0.012, corkMat, 0.02, 0.02, -0.012, g);
       reg('corks', g, mkHit(g, 0.14, 0.09, 0.1, 0, 0.04, 0));
     }
-    { // بوبينة خيط
+    {
       const g = new T.Group(); g.position.set(-3.62, 0.9, 1.1); E.root.add(g);
       E.cyl(0.021, 0.021, 0.034, threadMat, 0, 0.022, 0, g, 24);
       E.cyl(0.027, 0.027, 0.004, plastic(0x2e5a8a), 0, 0.005, 0, g, 24); E.cyl(0.027, 0.027, 0.004, plastic(0x2e5a8a), 0, 0.041, 0, g, 24);
       reg('thread', g, mkHit(g, 0.08, 0.07, 0.08, 0, 0.03, 0));
     }
-    { // كرة
+    {
       const g = new T.Group(); g.position.set(-3.62, 0.9, 0.3); E.root.add(g); tray(g, 0xd9d4c4);
       E.sphere(0.009, steel, 0, 0.018, 0, g);
       reg('bob', g, mkHit(g, 0.12, 0.08, 0.09, 0, 0.03, 0));
     }
-    { // ساعة إيقاف
+    {
       const g = makeStopwatch(); g.position.set(-3.62, 0.9, -0.6); g.rotation.y = 0.5; E.root.add(g);
       reg('stopwatch', g, mkHit(g, 0.09, 0.05, 0.09, 0, 0.02, 0));
     }
-    { // كأس
+    {
       const g = new T.Group(); g.position.set(-3.6, 0.9, -1.4); E.root.add(g);
       const gm = new T.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.28, roughness: 0.05, side: T.DoubleSide, depthWrite: false });
       const w = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.1, 28, 1, true), gm); w.position.y = 0.05; g.add(w);
@@ -333,18 +318,17 @@ window.LAB_DATA.pendulum = {
       const wat = new T.Mesh(new T.CylinderGeometry(0.037, 0.037, 0.05, 28), new T.MeshStandardMaterial({ color: 0x7fb8d8, transparent: true, opacity: 0.5, roughness: 0.1 })); wat.position.y = 0.027; g.add(wat);
       reg('beaker', g, mkHit(g, 0.09, 0.11, 0.09, 0, 0.055, 0));
     }
-    { // زنبرك
+    {
       const g = new T.Group(); g.position.set(-3.6, 0.916, -2.1); E.root.add(g);
       const c = new T.Curve(); c.getPoint = function (t) { const a = t * Math.PI * 2 * 14; return new T.Vector3(t * 0.14 - 0.07, Math.cos(a) * 0.016, Math.sin(a) * 0.016); };
       const sp = new T.Mesh(new T.TubeGeometry(c, 300, 0.0014, 6, false), steel); sp.castShadow = true; g.add(sp);
       reg('spring', g, mkHit(g, 0.16, 0.05, 0.06, 0, 0, 0));
     }
-    /* دكة السبورة: السطح y = 0.9 ، z ≈ -3.15 */
-    { // مسطرة متر (مفرودة)
+    {
       const g = makeRuler(); g.rotation.x = -Math.PI / 2; g.position.set(-1.25, 0.902, -3.1); E.root.add(g);
       reg('ruler', g, mkHit(g, 1.02, 0.06, 0.05, 0, 0, 0.01));
     }
-    { // ورنية
+    {
       const g = new T.Group(); g.position.set(-0.2, 0.9, -3.15); g.rotation.y = 0.25; E.root.add(g);
       const beamTex = E.tex(512, 32, (c, w, h) => {
         c.fillStyle = '#cfd4d8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#222'; c.fillStyle = '#222'; c.font = '14px sans-serif'; c.textAlign = 'center';
@@ -357,14 +341,13 @@ window.LAB_DATA.pendulum = {
       g.rotation.x = -Math.PI / 2; g.position.y = 0.9 + 0.003;
       reg('caliper', g, mkHit(g, 0.19, 0.06, 0.05, 0, 0, 0));
     }
-    { // أثقال
+    {
       const g = new T.Group(); g.position.set(0.9, 0.9, -3.12); E.root.add(g);
       [0, 1, 2].forEach(i => E.cyl(0.026 - i * 0.003, 0.026 - i * 0.003, 0.016, std(0x6e7378, { metalness: 0.9, roughness: 0.4 }), 0, 0.008 + i * 0.017, 0, g, 24));
       E.cyl(0.003, 0.003, 0.04, steel, 0, 0.07, 0, g, 8);
       reg('masses', g, mkHit(g, 0.08, 0.1, 0.08, 0, 0.045, 0));
     }
 
-    /* ---------- علامات للقطع المطلوبة (الإرشادي بس): دايرة + سهم، دهبي للقطعة بتاعة الخطوة الحالية ---------- */
     const beacons = {}, tmpV = new T.Vector3();
     if (guided) Object.keys(loose).forEach(id => {
       const big = id === 'ruler', mat = new T.MeshBasicMaterial({ color: 0x4cd964, transparent: true, opacity: 0.95, depthTest: false });
@@ -385,7 +368,6 @@ window.LAB_DATA.pendulum = {
       });
     }
 
-    /* ---------- التقاط الأدوات ---------- */
     function onPick(id) {
       const meta = D.items[id];
       if (!meta.needed) { E.toast(tr(meta.wrong), 'bad'); return; }
@@ -395,7 +377,6 @@ window.LAB_DATA.pendulum = {
       E.toast(X().picked + tr(meta.name) + (guided && D.steps[S.step] && D.steps[S.step].item === id ? '. «' + X().useBtn + '»' : ''), 'good'); refreshCheck();
     }
 
-    /* ---------- نقاط الاستخدام (الدواير الصفرا) ---------- */
     function hotspot(getPos, onClick) {
       const ring = new T.Mesh(new T.TorusGeometry(guided ? 0.05 : 0.03, guided ? 0.004 : 0.0026, 8, 40), new T.MeshBasicMaterial({ color: 0xffc247, transparent: true, opacity: 0.95, depthTest: false }));
       ring.renderOrder = 10; ring.visible = false; E.root.add(ring);
@@ -430,7 +411,7 @@ window.LAB_DATA.pendulum = {
     function useStep(i) {
       if (S.step !== i) return;
       const st = D.steps[i], x = X(), meta = D.items[st.item], nm = tr(meta.name);
-      if (guided && E.inv.find(q => q.id === st.item)) E.hold(st.item);    /* الإرشادي: القطعة الصح بتتمسك لوحدها */
+      if (guided && E.inv.find(q => q.id === st.item)) E.hold(st.item);
       const held = E.getHeld();
       if (held !== st.item) {
         if (guided) { E.toast(fmt(x.needFind, { n: nm }) + ' ' + tr(meta.where), 'bad'); return; }
@@ -446,7 +427,6 @@ window.LAB_DATA.pendulum = {
       hs.forEach((h, i) => { const on = i === S.step; h.ring.visible = on; h.pk.on = on; });
     }
 
-    /* ---------- محاكاة ---------- */
     function stepSim(dt) {
       const Lm = (S.L + S.r) / 100, h = 0.002; let t = dt;
       while (t > 0) {
@@ -454,8 +434,8 @@ window.LAB_DATA.pendulum = {
         S.omega += -(ex.g / Lm) * Math.sin(S.theta) * s; S.theta += S.omega * s; S.simT += s; t -= s;
         if (S.prev !== 0 && (S.prev < 0) !== (S.theta < 0)) {
           S.cross++;
-          if (S.sw.armed) S.sw = { on: true, auto: true, N: S.sw.N, t0: S.simT, c0: S.cross, val: 0, n: 0 };          /* بدأت من أخفض نقطة */
-          else if (S.sw.on && S.sw.auto && S.cross - S.sw.c0 >= 2 * S.sw.N) {                                         /* N ذبذبة كاملة */
+          if (S.sw.armed) S.sw = { on: true, auto: true, N: S.sw.N, t0: S.simT, c0: S.cross, val: 0, n: 0 };
+          else if (S.sw.on && S.sw.auto && S.cross - S.sw.c0 >= 2 * S.sw.N) {
             S.autoDone = { t: S.simT - S.sw.t0, n: S.sw.N }; S.sw = { on: false, t0: 0, c0: 0, val: S.autoDone.t, n: S.autoDone.n };
           }
         }
@@ -473,7 +453,6 @@ window.LAB_DATA.pendulum = {
       marker.position.set(P.x + 0.03 - 0.0225 + 0.0225, P.y - S.L / 100, 0.451);
     }
 
-    /* ---------- لوحة التجربة ---------- */
     let el = {};
     function buildPanel() {
       const x = X(), n = document.createElement('div');
@@ -510,7 +489,7 @@ window.LAB_DATA.pendulum = {
       q('#bRel').onclick = releaseNow;
       q('#bStop').onclick = () => { resetPend(); updatePend(); };
       q('#bS1').onclick = () => {
-        if (S.auto) {                                   /* أوتوماتيك: يسيب الكرة لو لسه، وبعدين يبدأ من أخفض نقطة */
+        if (S.auto) {
           if (!S.released) releaseNow();
           const N = Math.max(1, Math.round(+el.Nin.value || ex.nOsc));
           S.sw = { on: false, t0: 0, c0: 0, val: 0, n: 0, armed: true, N: N }; updateReadouts(); return;
@@ -546,11 +525,10 @@ window.LAB_DATA.pendulum = {
       if (Math.abs(N - S.sw.n) >= 1) return E.toast(x.nDiff, 'bad');
       S.rows.push({ L: S.L, r: S.r, t: S.sw.val, N: N, a: S.ang }); saveRows(); progKey = '';
       if (!guided) return E.toast(x.added, 'good');
-      const nxt = ex.suggestL.find(v => !S.rows.some(r => Math.abs(r.L - v) < 0.01));          /* الإرشادي: يروح للطول اللي بعده لوحده */
+      const nxt = ex.suggestL.find(v => !S.rows.some(r => Math.abs(r.L - v) < 0.01));
       if (nxt === undefined) { resetPend(); E.toast(x.allDone, 'good'); } else { setL(nxt); E.toast(x.added + ' ' + fmt(x.nextL, { v: nxt }), 'good'); }
     }
 
-    /* ---------- قايمة المطلوب ---------- */
     function refreshCheck() {
       const x = X(), n = document.createElement('div');
       const needed = Object.keys(D.items).filter(k => D.items[k].needed);
@@ -573,7 +551,6 @@ window.LAB_DATA.pendulum = {
       };
     }
 
-    /* ---------- شريط الخطوة الحالية (الإرشادي): خدني للقطعة ← ركّب القطعة ---------- */
     function refreshStepBar() {
       if (!guided || S.step >= D.steps.length) { E.setStepBar(null); return; }
       const x = X(), st = D.steps[S.step], meta = D.items[st.item], found = !!E.inv.find(q => q.id === st.item);
@@ -583,7 +560,7 @@ window.LAB_DATA.pendulum = {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn main';
       if (!found) {
         b.textContent = x.goBtn;
-        b.onclick = () => {                                   /* يقف قدام القطعة بالظبط وهو باصص عليها */
+        b.onclick = () => {
           const g = loose[st.item] ? loose[st.item].group.position : null;
           if (!g) return E.goTo(meta.station || 'benchL');
           E.goTo(meta.station === 'benchB' ? { x: g.x, z: -2.0, yaw: 0, pitch: -0.55 } : { x: -2.3, z: g.z, yaw: Math.PI / 2, pitch: -0.55 });
@@ -593,14 +570,12 @@ window.LAB_DATA.pendulum = {
       n.querySelector('.sbbtns').appendChild(b); E.setStepBar(n);
     }
 
-    /* ---------- النافذتين: النظري والنتايج ---------- */
     function showTheory() {
       const x = X(), li = a => '<ul>' + a.map(s => '<li>' + s + '</li>').join('') + '</ul>';
       E.modal(x.theoryB, '<h3>' + x.goal + '</h3><p>' + tr(D.goal) + '</p><h3>' + x.theory + '</h3>' +
         tr(D.theory).map(p => '<p>' + p + '</p>').join('') + '<div class="formula">' + D.formula + '</div>' +
         '<h3>' + x.prec + '</h3>' + li(tr(D.precautions)));
     }
-    /* ---------- حلقة التحديث ---------- */
     E.ticks.push((dt, t, real) => {
       E.keepAwake(S.released);
       if (S.released) {
@@ -624,12 +599,11 @@ window.LAB_DATA.pendulum = {
     updatePend(); updateHotspots(); menu(); refreshCheck();
     if (S.step === 0) E.toast({ ar: 'أنت في معمل الفيزياء. الجهاز متركب قدامك، دوّر على باقي الأدوات في المعمل.', en: 'You are in the physics lab. The stand is ready in front of you; find the rest of the equipment around the lab.' }[E.lang()]);
 
-    /* استرجاع التركيب المحفوظ */
     const saved = Math.min(E.loadStep(), D.steps.length);
     for (let i = 0; i < saved; i++) {
       const id = D.steps[i].item, o = loose[id];
       if (o) { o.group.visible = false; E.removePickable(o.pk); }
-      S.found[id] = true; if (i !== 3) applyStep[i]();   /* 3 = رسالة المعايرة */
+      S.found[id] = true; if (i !== 3) applyStep[i]();
     }
     if (saved) { S.step = saved; updateHotspots(); refreshCheck(); }
 

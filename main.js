@@ -1,6 +1,3 @@
-/* معمل الفيزياء الافتراضي
-   main.js = الصفحة الرئيسية + محرك المعمل (three.js) بمنظور الشخص الأول.
-   كل تجربة ليها ملف بيانات في Data/<التجربة>/ وبيعرّف create(E) بتاعها. */
 (function () {
 'use strict';
 
@@ -11,13 +8,12 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
 let lang = store.get('lab_lang') || 'ar';
-let mode = store.get('lab_mode') === 'exam' ? 'exam' : 'guided';   /* guided = إرشادي (الافتراضي) ، exam = اختبار */
+let mode = store.get('lab_mode') === 'exam' ? 'exam' : 'guided';
 document.body.classList.toggle('guided', mode === 'guided');
-const TOUCH = window.matchMedia('(pointer:coarse)').matches;      /* موبايل / تابلت */
+const TOUCH = window.matchMedia('(pointer:coarse)').matches;
 document.body.classList.toggle('touch', TOUCH);
 const tr = o => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] || o.ar) : o;
 
-/* ================= نصوص الواجهة ================= */
 const UI = {
   ar: {
     brand: 'معمل الفيزياء الافتراضي',
@@ -76,7 +72,6 @@ if (TOUCH) {
 }
 const U = () => UI[lang];
 
-/* ================= الصفحة الرئيسية ================= */
 function renderHome() {
   const u = U();
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -94,7 +89,6 @@ function renderHome() {
   }).join('');
 }
 
-/* ================= محرك المعمل ================= */
 const E = {
   THREE: T, tr: tr, lang: () => lang,
   ticks: [], pickables: [], colliders: [], inv: [], held: null, joy: { x: 0, y: 0 }, keys: {},
@@ -116,7 +110,6 @@ const STATIONS = {
   benchB: { x: 0.0, z: -1.85, yaw: 0, pitch: -0.3 }
 };
 
-/* ---------- أدوات بناء ---------- */
 E.std = (color, o) => new T.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.8, metalness: 0 }, o || {}));
 E.box = (w, h, d, mat, x, y, z, parent, cast, recv) => {
   const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
@@ -148,7 +141,6 @@ E.tween = (dur, fn, done) => {
   });
 };
 
-/* ---------- واجهة داخل المعمل ---------- */
 let toastT;
 E.toast = (msg, kind) => {
   const el = $('#toast'); el.textContent = msg; el.className = 'toast show ' + (kind || '');
@@ -162,7 +154,6 @@ E.modal = (title, content) => {
 $('#mClose').onclick = () => { $('#modal').hidden = true; };
 $('#modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') $('#modal').hidden = true; });
 
-/* حفظ خطوات التركيب (لكل تجربة ووضع) */
 const stepKey = () => 'lab_step_' + curSec.id + '_' + mode;
 E.saveStep = n => store.set(stepKey(), n);
 E.loadStep = () => +(store.get(stepKey()) || 0);
@@ -170,7 +161,6 @@ function restart() {
   if (!window.confirm(lang === 'ar' ? 'تبدأ التركيب من الأول؟ (قراءات الجدول هتفضل محفوظة)' : 'Restart the assembly? (table readings are kept)')) return;
   E.saveStep(0); build(curSec);
 }
-/* شريط "تراجع" بعد المسح */
 let undoEl = null, undoT;
 function hideUndo() { clearTimeout(undoT); if (undoEl) { undoEl.remove(); undoEl = null; } }
 E.undo = fn => {
@@ -198,7 +188,6 @@ E.setMenu = arr => {
   add(lang === 'ar' ? 'ابدأ من جديد' : 'Restart', restart);
   add('؟', () => showTutorial(), 'pill', U().tutT);
 };
-/* شريط الخطوة الحالية (فوق/تحت حسب الشاشة): الموديول بيدّيه عنصر، أو null عشان يختفي */
 E.setStepBar = node => {
   const b = $('#stepBar'); if (!b) return; b.innerHTML = '';
   if (!node) { b.hidden = true; return; }
@@ -218,13 +207,12 @@ E.showPanel = v => { $('#panel').hidden = !v; };
 
 E.addInv = item => {
   if (!E.inv.find(i => i.id === item.id)) { E.inv.push(item); E.bagPulse = true; }
-  if (TOUCH) { E.held = item.id; if (E.mod && E.mod.onHold) E.mod.onHold(item.id); }   /* موبايل: من غير شنطة، آخر قطعة بتتمسك لوحدها وتستخدمها بالضغط على الدايرة الصفرا */
+  if (TOUCH) { E.held = item.id; if (E.mod && E.mod.onHold) E.mod.onHold(item.id); }
   renderInv();
 };
 E.removeInv = id => { E.inv = E.inv.filter(i => i.id !== id); if (E.held === id) E.held = null; renderInv(); };
 E.getHeld = () => E.held;
 E.hold = id => { E.held = id; renderInv(); };
-/* ---------- الشنطة: زرار يفتحها، واسحب القطعة لمكانها ---------- */
 E.bagOpen = false;
 function nearestDrop(x, y) {
   const r = cv.getBoundingClientRect(), v = new T.Vector3(); let best = null, bd = 1e9;
@@ -236,7 +224,6 @@ function nearestDrop(x, y) {
   });
   return best;
 }
-/* صوت سوسته (WebAudio، من غير أي ملفات صوت) */
 let actx = null;
 function getAudio() {
   if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
@@ -250,7 +237,7 @@ function zipSound(open) {
   const tick = a.createBuffer(1, Math.floor(sr * 0.016), sr), td = tick.getChannelData(0);
   for (let i = 0; i < td.length; i++) td[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / td.length, 2.2);
   for (let i = 0; i < n; i++) {
-    const k = i / (n - 1), prog = open ? k : 1 - k;                      /* السوسته بتعلى في النغمة وهي بتتفتح */
+    const k = i / (n - 1), prog = open ? k : 1 - k;
     const t = t0 + dur * k + (Math.random() - 0.5) * 0.004;
     const src = a.createBufferSource(); src.buffer = tick;
     const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400 + prog * 3600; bp.Q.value = 5;
@@ -264,7 +251,7 @@ function zipSound(open) {
   rf.frequency.setValueAtTime(open ? 2600 : 6200, t0); rf.frequency.linearRampToValueAtTime(open ? 6200 : 2600, t0 + dur);
   const rg = a.createGain(); rg.gain.setValueAtTime(0.0001, t0); rg.gain.linearRampToValueAtTime(0.16, t0 + 0.05); rg.gain.linearRampToValueAtTime(0.0001, t0 + dur);
   rasp.connect(rf); rf.connect(rg); rg.connect(master); rasp.start(t0);
-  const th = a.createBuffer(1, Math.floor(sr * 0.05), sr), thd = th.getChannelData(0);                /* "طَق" خفيفة في آخرها */
+  const th = a.createBuffer(1, Math.floor(sr * 0.05), sr), thd = th.getChannelData(0);
   for (let i = 0; i < thd.length; i++) thd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / thd.length, 3);
   const ts = a.createBufferSource(); ts.buffer = th; const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
   const tg = a.createGain(); tg.gain.value = 0.7; ts.connect(lp); lp.connect(tg); tg.connect(master); ts.start(t0 + dur);
@@ -292,7 +279,7 @@ const ICON_BAG = '<svg class="ico" width="22" height="22" viewBox="0 0 24 24" fi
 let drawer = null;
 function renderInv() {
   const box = $('#inv'), ar = lang === 'ar'; box.innerHTML = '';
-  if (TOUCH) {                                   /* لا شنطة على الموبايل: بس شريحة صغيرة بتقول الطالب ماسك إيه */
+  if (TOUCH) {
     if (drawer) drawer.remove(); drawer = null;
     const it = E.held && E.inv.find(i => i.id === E.held);
     if (it) {
@@ -335,7 +322,7 @@ function renderInv() {
       if (e.type === 'pointercancel') return;
       if (!dragging) { E.held = E.held === i.id ? null : i.id; renderInv(); if (E.mod && E.mod.onHold) E.mod.onHold(E.held); return; }
       const r = panel.getBoundingClientRect();
-      if (E.bagOpen && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;   /* سابها جوه الشنطة = إلغاء */
+      if (E.bagOpen && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
       dropItem(i.id, e.clientX, e.clientY);
     };
     c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
@@ -367,7 +354,6 @@ function buildDock() {
   $('.hud').appendChild(d);
 }
 
-/* ---------- وضع التجربة + شرح أول مرة ---------- */
 function setMode(m) {
   if (m === mode) return;
   const inLab = running && !$('#lab').hidden && curSec;
@@ -407,8 +393,6 @@ function renderHudText() {
 $('#checkHead').onclick = () => { if (!$('#check').classList.toggle('closed') && small()) $('#panel').classList.add('closed'); };
 $('#panelHead').onclick = () => { if (!$('#panel').classList.toggle('closed') && small()) $('#check').classList.add('closed'); };
 
-/* ---------- حركة اللاعب ---------- */
-/* ---------- قعدة التركيز على الترابيزة ---------- */
 const sit = { on: false, k: 0, tilt: 0, chair: null };
 const small = () => window.matchMedia('(pointer:coarse), (max-width:860px)').matches;
 const ramp = (a, b, k) => { const x = Math.max(0, Math.min(1, (k - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -434,12 +418,12 @@ function placeCamera(dt) {
   const calm = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   if (calm) sit.k = +sit.on;
   else if (!sit.on) sit.k = Math.max(0, sit.k - dt / 1.3);
-  else if (!mv) sit.k = Math.min(1, sit.k + dt / 2);          /* يقعد بعد ما يوصل */
+  else if (!mv) sit.k = Math.min(1, sit.k + dt / 2);
   const k = sit.k, t = STATIONS.table;
   const pull = ramp(0, 0.4, k), down = ramp(0.4, 0.88, k);
-  const look = Math.sin(Math.PI * ramp(0, 0.55, k));          /* يبص على الكرسي وهو بيسحبه */
-  const lean = Math.sin(Math.PI * down);                      /* يميل لقدام وهو نازل */
-  const settle = Math.sin(Math.PI * ramp(0.88, 1, k));        /* يستقر على الكرسي */
+  const look = Math.sin(Math.PI * ramp(0, 0.55, k));
+  const lean = Math.sin(Math.PI * down);
+  const settle = Math.sin(Math.PI * ramp(0.88, 1, k));
   if (sit.chair) {
     const side = (1 - pull) * 0.7, c = Math.cos(t.yaw), n = Math.sin(t.yaw);
     sit.chair.visible = k > 0;
@@ -458,7 +442,7 @@ E.goTo = (name, instant) => {
   if (name !== 'table' || instant) E.stand();
   if (instant) sit.k = 0;
   vel.x = vel.z = 0;
-  const s = typeof name === 'object' ? name : STATIONS[name]; if (!s) return;     /* اسم مكان، أو {x,z,yaw,pitch} مخصوص */
+  const s = typeof name === 'object' ? name : STATIONS[name]; if (!s) return;
   if (instant) { Object.assign(player, { x: s.x, z: s.z, yaw: s.yaw, pitch: s.pitch }); mv = null; return; }
   let dy = ((s.yaw - player.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
   mv = { fx: player.x, fz: player.z, fy: player.yaw, fp: player.pitch, tx: s.x, tz: s.z, ty: player.yaw + dy, tp: s.pitch, t: 0, dur: 0.9 };
@@ -476,7 +460,7 @@ function collide(p) {
 }
 const vel = { x: 0, z: 0 };
 function updatePlayer(dt) {
-  if (mv && !(sit.k > 0 && !sit.on)) {          /* يقوم الأول وبعدين يمشي */
+  if (mv && !(sit.k > 0 && !sit.on)) {
     vel.x = vel.z = 0;
     mv.t += dt; const k = Math.min(1, mv.t / mv.dur), e = k * k * (3 - 2 * k);
     player.x = mv.fx + (mv.tx - mv.fx) * e; player.z = mv.fz + (mv.tz - mv.fz) * e;
@@ -486,12 +470,12 @@ function updatePlayer(dt) {
     const k = E.keys;
     if (k.arrowleft) player.yaw += 1.8 * dt; if (k.arrowright) player.yaw -= 1.8 * dt;
     if (k.arrowup) player.pitch = Math.min(1.2, player.pitch + 1.4 * dt); if (k.arrowdown) player.pitch = Math.max(-1.2, player.pitch - 1.4 * dt);
-    let vx = sit.k > 0 ? 0 : (k.d ? 1 : 0) - (k.a ? 1 : 0) + E.joy.x;       /* مفيش مشي وهو قاعد */
+    let vx = sit.k > 0 ? 0 : (k.d ? 1 : 0) - (k.a ? 1 : 0) + E.joy.x;
     let vy = sit.k > 0 ? 0 : (k.w ? 1 : 0) - (k.s ? 1 : 0) + E.joy.y;
     const m = Math.hypot(vx, vy); if (m > 1) { vx /= m; vy /= m; }
     const sp = k.shift ? 2.6 : 1.5, sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
     const tx = (cos * vx - sin * vy) * sp, tz = (-sin * vx - cos * vy) * sp;
-    const ease = 1 - Math.exp(-dt * (vx || vy ? 12 : 16));      /* تسارع وتباطؤ خفيف */
+    const ease = 1 - Math.exp(-dt * (vx || vy ? 12 : 16));
     vel.x += (tx - vel.x) * ease; vel.z += (tz - vel.z) * ease;
     if (!vx && !vy && Math.hypot(vel.x, vel.z) < 0.03) vel.x = vel.z = 0;
     if (vel.x || vel.z) { player.x += vel.x * dt; player.z += vel.z * dt; collide(player); }
@@ -499,7 +483,6 @@ function updatePlayer(dt) {
   placeCamera(dt);
 }
 
-/* ---------- لمس وماوس ---------- */
 const ray = new T.Raycaster(), ndc = new T.Vector2();
 function pickAt(cx, cy) {
   const r = cv.getBoundingClientRect();
@@ -508,7 +491,7 @@ function pickAt(cx, cy) {
   const list = E.pickables.filter(p => p.on !== false);
   const meshes = list.map(p => p.mesh);
   let hits = ray.intersectObjects(meshes, false);
-  if (!hits.length && TOUCH && pickAt.fat) {                       /* الصباع أكبر من المؤشر: جرّب نقط حوالين اللمسة */
+  if (!hits.length && TOUCH && pickAt.fat) {
     const pad = 26;
     for (const [ox, oy] of [[pad, 0], [-pad, 0], [0, pad], [0, -pad], [pad, pad], [-pad, pad], [pad, -pad], [-pad, -pad]]) {
       ndc.set((cx + ox - r.left) / r.width * 2 - 1, -((cy + oy - r.top) / r.height) * 2 + 1);
@@ -550,17 +533,16 @@ function setupPointer() {
     if (e.pointerType === 'mouse') {
       if (locked()) {
         mv = null;
-        player.yaw -= e.movementX * SENS * S.sens;                                   /* يمين = يلف يمين */
-        player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - e.movementY * SENS * S.sens * (S.invY ? -1 : 1)));  /* فوق = يبص فوق */
+        player.yaw -= e.movementX * SENS * S.sens;
+        player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - e.movementY * SENS * S.sens * (S.invY ? -1 : 1)));
       }
-      hover = { x: e.clientX, y: e.clientY };          /* الفحص نفسه في الفريم */
+      hover = { x: e.clientX, y: e.clientY };
       return;
     }
-    /* لمس: اسحب للنظر (نفس اتجاه ألعاب الموبايل: اسحب يمين = بص يمين) */
     const d = drags.get(e.pointerId);
     if (d) {
       const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
-      if (drags.size > 1) {                          /* صباعين = زوم */
+      if (drags.size > 1) {
         const [a, b] = [...drags.values()]; d.moved = 99;
         if (pinch) E.zoom = Math.max(1, Math.min(2.6, pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
         return;
@@ -591,8 +573,8 @@ function setupPointer() {
   cv.addEventListener('pointerleave', () => { if (!locked()) { hover = null; $('#tip').hidden = true; } });
   const keyName = e => {
     const c = e.code || '';
-    if (c.startsWith('Key')) return c.slice(3).toLowerCase();       /* KeyW -> w  (يشتغل حتى لو الكيبورد عربي) */
-    if (c.startsWith('Arrow')) return c.toLowerCase();               /* ArrowUp -> arrowup */
+    if (c.startsWith('Key')) return c.slice(3).toLowerCase();
+    if (c.startsWith('Arrow')) return c.toLowerCase();
     if (c === 'ShiftLeft' || c === 'ShiftRight') return 'shift';
     return (e.key || '').toLowerCase();
   };
@@ -617,7 +599,6 @@ function setupPointer() {
   }));
 }
 
-/* ---------- إنشاء المحرك ---------- */
 function init() {
   if (inited) return;
   cv = $('#gl');
@@ -638,7 +619,6 @@ function resize() {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
 }
-/* انعكاسات (عشان المعادن تبان معدن) من غرفة مبسطة */
 function buildEnv() {
   try {
     const pm = new T.PMREMGenerator(renderer), s = new T.Scene();
@@ -650,7 +630,7 @@ function buildEnv() {
     [-5, 0, 5].forEach(x => [-4, 4].forEach(z => panel(3, 1, x, 4.9, z, Math.PI / 2, 0, 7)));
     [-6, 0, 6].forEach(z => panel(2.5, 3, 12.9, 2, z, 0, -Math.PI / 2, 3.5));
     scene.environment = pm.fromScene(s, 0.03).texture; scene.userData.env = scene.environment; pm.dispose();
-  } catch (e) { /* من غير انعكاسات */ }
+  } catch (e) {  }
 }
 
 function disposeRoot() {
@@ -662,8 +642,6 @@ function disposeRoot() {
   scene.remove(E.root);
 }
 
-/* ================= بناء الغرفة ================= */
-/* خامة خفيفة للأسطح المطفية في الغرفة (نفس اللون، من غير حسابات PBR التقيلة)؛ المعادن واللامع يفضلوا Standard */
 function roomMat(color, o) {
   o = o || {};
   if ((o.metalness || 0) >= 0.2 || (o.roughness !== undefined && o.roughness < 0.45) || o.transparent) return E.std(color, o);
@@ -692,7 +670,6 @@ function buildRoom() {
   wall(8, 0, -3.5, 0); wall(8, 0, 3.5, Math.PI); wall(7, -4, 0, Math.PI / 2); wall(7, 4, 0, -Math.PI / 2);
   box(8, 0.05, 7, std(0xf4f4f1, { roughness: 1 }), 0, 3.2, 0, E.root, false, false);
 
-  /* إضاءة: لمبات سقف + شمس من الشبابيك */
   const lightMat = std(0xffffff, { emissive: 0xfff3dc, emissiveIntensity: 1.6 });
   [-2.2, 2.2].forEach(x => [-1.8, 0, 1.8].forEach(z => box(1.2, 0.04, 0.3, lightMat, x, 3.16, z, E.root, false, false)));
   E.root.add(new T.HemisphereLight(0xdfe9f2, 0x8d8a85, 0.35));
@@ -705,7 +682,6 @@ function buildRoom() {
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
   E.root.add(sun); E.root.add(sun.target);
 
-  /* شبابيك على الحيطة اليمين */
   const frame = std(0xf0f0ec, { roughness: 0.6 }), glass = new T.MeshBasicMaterial({ color: 0xcfe7ff });
   [-2, 0, 2].forEach(z => {
     box(0.06, 1.45, 1.55, frame, 3.95, 1.8, z, E.root, false, false);
@@ -713,13 +689,11 @@ function buildRoom() {
     box(0.03, 1.3, 0.04, frame, 3.9, 1.8, z, E.root, false, false); box(0.03, 0.04, 1.4, frame, 3.9, 1.8, z, E.root, false, false);
     box(0.18, 0.04, 1.65, frame, 3.9, 1.06, z, E.root, false, false);
   });
-  /* باب الحيطة اللي ورا */
   const wood = std(0x9a6b3f, { roughness: 0.6 });
   box(1.05, 2.1, 0.07, wood, -2.6, 1.05, 3.46, E.root, false, false);
   box(0.04, 0.04, 0.12, std(0xb8bcc0, { metalness: 1, roughness: 0.3 }), -2.2, 1.05, 3.4, E.root, false, false);
   box(0.4, 0.5, 0.01, std(0xd9e8f2, { roughness: 0.2 }), -2.6, 1.6, 3.42, E.root, false, false);
 
-  /* سبورة بيضاء */
   const boardCv = document.createElement('canvas'); boardCv.width = 1024; boardCv.height = 400;
   const boardTex = new T.CanvasTexture(boardCv); boardTex.encoding = T.sRGBEncoding; boardTex.anisotropy = 2;
   E.paintBoard = () => {
@@ -738,7 +712,6 @@ function buildRoom() {
   box(3.0, 1.18, 0.02, new T.MeshStandardMaterial({ map: boardTex, roughness: 0.25 }), 0, 1.9, -3.465, E.root, false, false);
   box(2.4, 0.04, 0.08, std(0xb9c0c5, { metalness: 0.8, roughness: 0.35 }), 0, 1.3, -3.44, E.root, false, false);
 
-  /* دكة (ترابيزة جانبية) */
   const epoxy = std(0x23282b, { roughness: 0.28, metalness: 0.05 }), cab = std(0xd7d5cd, { roughness: 0.7 }), door = std(0xc9c7be, { roughness: 0.7 });
   const bench = (x0, x1, z0, z1, doorsAlong) => {
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -751,9 +724,8 @@ function buildRoom() {
     }
     E.colliders.push({ x0: x0, x1: x1, z0: z0, z1: z1 });
   };
-  bench(-4, -3.25, -2.7, 2.7, 'z');       // دكة الشمال
-  bench(-3.2, 3.2, -3.5, -2.85, 'x');     // دكة السبورة
-  /* رف زجاجات فوق دكة الشمال */
+  bench(-4, -3.25, -2.7, 2.7, 'z');
+  bench(-3.2, 3.2, -3.5, -2.85, 'x');
   box(0.26, 0.04, 4.6, std(0xb78a5a, { roughness: 0.6 }), -3.86, 1.75, 0, E.root, false, true);
   const cols = [0x3f8f5a, 0x4f9bd0, 0xd9a43a, 0xb9506a, 0x7a6bb0];
   for (let i = 0; i < 12; i++) {
@@ -762,12 +734,10 @@ function buildRoom() {
     bot.position.set(-3.86, 1.87, z); E.root.add(bot);
     E.cyl(0.016, 0.02, 0.07, std(0x222222), -3.86, 2.0, z, E.root, 10);
   }
-  /* دولاب طويل */
   box(0.6, 2.0, 0.55, std(0xaeb6bb, { roughness: 0.5, metalness: 0.3 }), 3.55, 1.0, -3.2);
   box(0.5, 1.1, 0.02, new T.MeshStandardMaterial({ color: 0xcfe3ee, transparent: true, opacity: 0.35, roughness: 0.1 }), 3.55, 1.45, -2.92, E.root, false, false);
   E.colliders.push({ x0: 3.25, x1: 3.85, z0: -3.5, z1: -2.9 });
 
-  /* ترابيزة الطالب (خشب) */
   const woodTex = E.tex(512, 256, (c, w, h) => {
     c.fillStyle = '#c99d66'; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 160; i++) { c.strokeStyle = 'rgba(' + (90 + Math.random() * 40) + ',60,30,' + Math.random() * 0.25 + ')'; c.lineWidth = 1 + Math.random() * 2; const y = Math.random() * h; c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(w * 0.3, y + Math.random() * 8 - 4, w * 0.6, y + Math.random() * 8 - 4, w, y + Math.random() * 6 - 3); c.stroke(); }
@@ -777,7 +747,6 @@ function buildRoom() {
   [[-0.94, 0.1], [0.94, 0.1], [-0.94, 0.9], [0.94, 0.9]].forEach(p => box(0.06, 0.855, 0.06, leg, p[0], 0.4275, p[1]));
   box(1.9, 0.08, 0.04, leg, 0, 0.78, 0.08); box(1.9, 0.08, 0.04, leg, 0, 0.78, 0.92);
   E.colliders.push({ x0: -1.0, x1: 1.0, z0: 0.05, z1: 0.95 });
-  /* كراسي عالية */
   [-0.75, 0.85].forEach(x => {
     E.cyl(0.18, 0.18, 0.04, std(0x2c5f7c, { roughness: 0.6 }), x, 0.62, 1.45);
     E.cyl(0.02, 0.02, 0.6, leg, x, 0.31, 1.45, E.root, 8); E.cyl(0.2, 0.2, 0.02, leg, x, 0.01, 1.45);
@@ -786,7 +755,6 @@ function buildRoom() {
   if (window.LAB_DECOR) window.LAB_DECOR(E, T, std);
 }
 
-/* ================= تشغيل ================= */
 function clearAll() {
   hideUndo(); E.keepAwake(false);
   disposeRoot(); E.root = new T.Group(); scene.add(E.root);
@@ -812,7 +780,6 @@ function build(sec) {
 let PR_MAX = Math.min(window.devicePixelRatio || 1, 1.25), PR_MIN = 0.5;
 let curPR = PR_MAX, fN = 0, accMs = 0, accN = 0, lastRender = 0;
 let statEl = null, statN = 0, statT = 0, lite = false, gpuName = '';
-/* ---------- إعدادات الجودة والتحكم (بتتحفظ في المتصفح) ---------- */
 const S = Object.assign({ q: 'auto', shadows: true, fps: 60, sens: 1, invY: false, fov: 62, sound: true }, (() => { try { return JSON.parse(store.get('lab_set') || '{}'); } catch (e) { return {}; } })());
 const saveS = () => store.set('lab_set', JSON.stringify(S));
 const LV = { low: { sh: 0, env: 0, tone: 0, pl: 0, pr: 1 }, mid: { sh: 1, env: 1, tone: 1, pl: 1, pr: 1.25 }, high: { sh: 1, env: 1, tone: 1, pl: 1, pr: 1.75 } };
@@ -927,20 +894,19 @@ function frame(ts) {
   try { step(ts); } catch (e) { console.error(e); running = false; cancelAnimationFrame(raf); E.keepAwake(false); showFail(); }
 }
 function step(ts) {
-  if (ts - lastRender < (S.fps === 30 ? 31 : S.fps === 0 ? 0 : 15)) return;            /* سقف 60 فريم حتى على شاشات 120Hz */
+  if (ts - lastRender < (S.fps === 30 ? 31 : S.fps === 0 ? 0 : 15)) return;
   const t0 = performance.now();
-  const real = Math.max(0, (ts - last) / 1000 || 0), dt = Math.min(0.05, real); last = ts;   /* real = للمحاكاة ، dt = للحركة */ lastRender = ts;
+  const real = Math.max(0, (ts - last) / 1000 || 0), dt = Math.min(0.05, real); last = ts;    lastRender = ts;
   updatePlayer(dt);
   for (let i = E.ticks.length - 1; i >= 0; i--) if (E.ticks[i](dt, ts / 1000, real) === true) E.ticks.splice(i, 1);
-  if (fN++ % 6 === 0 || E.shadowDirty) { renderer.shadowMap.needsUpdate = true; E.shadowDirty = false; }  /* الظل مرة كل 3 فريمات */
+  if (fN++ % 6 === 0 || E.shadowDirty) { renderer.shadowMap.needsUpdate = true; E.shadowDirty = false; }
   renderer.render(scene, camera);
   flushHover();
   if (statEl) { statN++; if (ts - statT > 500) { const i = renderer.info.render; statEl.textContent = gpuName + ' | ' + (lite ? 'LITE | ' : '') + Math.round(statN * 1000 / (ts - statT)) + ' fps | calls ' + i.calls + ' | tris ' + i.triangles + ' | res ' + curPR.toFixed(2); statN = 0; statT = ts; } }
-  /* دقة تلقائية: لو الجهاز بيتعب تنزل الدقة شوية، ولو مرتاح ترجّعها */
-  const gap = ts - (renderer._prevTs || ts); renderer._prevTs = ts; if (gap < 1000) { accMs += gap; accN++; }   /* الرجوع من تاب تانية مش بطء */
+  const gap = ts - (renderer._prevTs || ts); renderer._prevTs = ts; if (gap < 1000) { accMs += gap; accN++; }
   if (accN >= 45) {
     const avg = accMs / accN; accMs = 0; accN = 0;
-    if (avg > 45 && curPR <= PR_MIN + 0.01 && !lite && S.q === 'auto') liteMode(true);          /* طوارئ: تحت ~22 فريم وأقل دقة */
+    if (avg > 45 && curPR <= PR_MIN + 0.01 && !lite && S.q === 'auto') liteMode(true);
     if (avg > 24 && curPR > PR_MIN) setPR(Math.max(PR_MIN, curPR - 0.25));
     else if (avg < 18.5 && curPR < PR_MAX) setPR(Math.min(PR_MAX, curPR + 0.25));
   }
@@ -965,7 +931,7 @@ E.start = sec => {
   if (!T) { ld.textContent = U().nogl; return; }
   try { init(); } catch (e) { showFail(U().nogl); return; }
   resize();
-  const here = () => curSec === sec && !$('#lab').hidden;      /* الطالب لسه في نفس التجربة */
+  const here = () => curSec === sec && !$('#lab').hidden;
   loadSection(sec).then(() => setTimeout(() => {
     if (!here()) return;
     try { build(sec); } catch (e) { console.error(e); running = false; showFail(); }
@@ -973,7 +939,6 @@ E.start = sec => {
 };
 E.stop = () => { E.keepAwake(false); hideUndo(); if (E.releaseMouse) E.releaseMouse(); running = false; cancelAnimationFrame(raf); E.keys = {}; };
 
-/* ================= ملء الشاشة + تدوير للعرض ================= */
 function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
 function enterFull() {
   const el = document.documentElement;
@@ -982,7 +947,7 @@ function enterFull() {
     if (TOUCH && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
   };
   if (fsEl()) { done(); return; }
-  if (!rq) { done(); return; }                    /* iPhone: مفيش fullscreen للصفحات، هنكتفي برسالة التدوير */
+  if (!rq) { done(); return; }
   try {
     const p = rq.call(el, { navigationUI: 'hide' });
     if (p && p.then) p.then(done, () => {}); else done();
@@ -1011,7 +976,6 @@ document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement && navigator.keyboard && navigator.keyboard.lock)
     navigator.keyboard.lock(['Escape']).catch(() => {});
 });
-/* ================= التوجيه ================= */
 function route() {
   const id = location.hash.replace(/^#\/?/, '');
   const sec = window.LAB_SECTIONS.find(s => s.id === id && s.ready);

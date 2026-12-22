@@ -1,17 +1,12 @@
-/* كشكول الطالب: ترابيزة صغيرة على الشمال عليها الكشكول (صفحة جدول + صفحة لكل جراف)
-   وشاشة التصحيح وقت الخروج من المعمل.
-   الدرجة بتتحسب من قانون الفيزياء، مش من أرقام أي كشكول.
-   كل تجربة بتعرّف E.nb = { rows(), set(rows) }، وهنا في SPEC شكل جدولها وجرافاتها. */
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
   const L = (lab, o) => lab.lang() === 'en' ? o.en : o.ar;
 
-  /* ---------- وصف كل تجربة ---------- */
   const SPEC = {
     pendulum: {
-      need: 6,                                               /* عدد القراءات المطلوبة */
-      tol: 0.02,                                             /* سماحية 2% (رد فعل الإيد على الساعة) */
+      need: 6,
+      tol: 0.02,
       head: { ar: ['L (سم)', 'L + r (سم)', 't₁₀ (ث)', 'T (ث)', 'T² (ث²)'], en: ['L (cm)', 'L + r (cm)', 't₁₀ (s)', 'T (s)', 'T² (s²)'] },
       sort: (a, b) => a.L - b.L,
       cells: r => [r.L, (r.L + r.r).toFixed(1), r.t.toFixed(2), (r.t / r.N).toFixed(2), Math.pow(r.t / r.N, 2).toFixed(2)],
@@ -23,7 +18,6 @@
           return L(lab, { ar: 'الميل = ' + f.m.toFixed(4) + ' ث²/سم  ←  g = ' + g.toFixed(2) + ' م/ث²', en: 'Slope = ' + f.m.toFixed(4) + ' s²/cm  →  g = ' + g.toFixed(2) + ' m/s²' }); }
       }],
       key: r => r.L.toFixed(1),
-      /* القيمة الصح من القانون: t = N × 2π√(L/g) */
       truth: r => ({ got: r.t, want: r.N * 2 * Math.PI * Math.sqrt((r.L + r.r) / 100 / 9.81), abs: 0 }),
       what: { ar: 'زمن الذبذبات', en: 'time of the oscillations' },
       label: r => 'L = ' + r.L,
@@ -31,7 +25,7 @@
     },
     capacitor: {
       need: 12,
-      tol: 0.04,                                             /* سماحية 4% (تفاوت المكثف والمقاومة) */
+      tol: 0.04,
       head: { ar: ['t (ث)', 'V (فولت)', 'ln V'], en: ['t (s)', 'V (volt)', 'ln V'] },
       sort: (a, b) => a.t - b.t,
       cells: r => [r.t, r.V.toFixed(2), Math.log(r.V).toFixed(2)],
@@ -57,7 +51,6 @@
         result: (f, lab) => f.m < 0 ? L(lab, { ar: 'الميل = ' + f.m.toFixed(4) + '  ←  τ = ' + (-1 / f.m).toFixed(1) + ' ث', en: 'Slope = ' + f.m.toFixed(4) + '  →  τ = ' + (-1 / f.m).toFixed(1) + ' s' }) : ''
       }],
       key: r => String(Math.round(r.t)),
-      /* V = V0 · e^(−t/RC) و RC = 100 ث ، و V0 = 5.26 */
       truth: r => ({ got: r.V, want: 5.26 * Math.exp(-r.t / 100), abs: 0.03 }),
       what: { ar: 'الجهد', en: 'voltage' },
       label: r => 't = ' + r.t,
@@ -68,7 +61,6 @@
   let lab = null, id = '', runPick = null;
 
   function allRows() { return lab.nb ? lab.nb.rows() : []; }
-  /* المكثف ليه محاولات (كل ما تشحن وتفرّغ من جديد) */
   const runsOf = rows => [...new Set(rows.map(r => r.run || 0))].sort((a, b) => a - b);
   function curRows() {
     const rows = allRows(), runs = runsOf(rows);
@@ -76,21 +68,18 @@
     return rows.filter(r => (r.run || 0) === run && (id !== 'capacitor' || r.V > 0)).sort(SPEC[id].sort);
   }
 
-  /* ---------- التصحيح ---------- */
   function grade(rows) {
     const s = SPEC[id], last = {};
-    rows.forEach(r => { last[s.key(r)] = r; });               /* القراءة المكررة تتحسب مرة واحدة */
+    rows.forEach(r => { last[s.key(r)] = r; });
     const list = Object.keys(last).map(k => last[k]).sort(s.sort).map(r => {
       const v = s.truth(r), diff = Math.abs(v.got - v.want), rel = diff / v.want;
       const ok = rel <= s.tol || diff <= v.abs;
-      /* جوه السماحية = 100، وبعدها كل 1% زيادة بتخصم 5 درجات من القراءة */
       return { r: r, got: v.got, want: v.want, err: rel * 100, score: ok ? 100 : Math.max(0, 100 - (rel - s.tol) * 500) };
     });
     const best = list.map(x => x.score).sort((a, b) => b - a).slice(0, s.need);
     return { list: list, done: Math.min(list.length, s.need), pct: Math.floor(best.reduce((a, v) => a + v, 0) / s.need) };
   }
 
-  /* ---------- الرسم على ورق مربعات ---------- */
   function fit(pts) {
     const n = pts.length; if (n < 2) return null;
     const mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
@@ -145,7 +134,6 @@
     lab.undo(() => { lab.nb.set(old.concat(allRows().filter(r => !old.includes(r)))); open(0); });
   }
 
-  /* ---------- الكشكول نفسه ---------- */
   function open(page) {
     if (!SPEC[id] || !lab.nb) return;
     const s = SPEC[id], rows = curRows(), runs = runsOf(allRows()), root = el('div', 'nbook');
@@ -172,7 +160,6 @@
     lab.modal(L(lab, { ar: 'كشكولي', en: 'My notebook' }), root);
   }
 
-  /* ---------- شاشة النتيجة: كشكولك جنب كشكول الدكتور ---------- */
   function finish() {
     const s = SPEC[id], rows = curRows(), g = grade(rows), root = el('div', 'nbook');
     const msg = g.pct >= 85 ? { ar: 'برافو، كسبت! 🎉', en: 'Well done, you won! 🎉' }
@@ -203,7 +190,6 @@
     $('.mbox').classList.add('wide'); $('.mbox').scrollTop = 0;
   }
 
-  /* ---------- الترابيزة والكشكول في المعمل ---------- */
   const POS = { x: -1.24, z: 0.62 };
   function build(engine, section) {
     lab = engine; id = section; runPick = null;
@@ -225,7 +211,6 @@
     lab.addPickable({ mesh: book, name: { ar: 'كشكولي (الجدول والجراف)', en: 'My notebook (table and graphs)' }, dist: 4, click: () => open(0) });
   }
 
-  /* زرار «الرئيسية»: لو فيه قراءات، اعرض النتيجة الأول */
   document.addEventListener('click', e => {
     if (!e.target.closest('#backBtn') || !lab || !lab.nb || !SPEC[id] || !curRows().length) return;
     e.preventDefault(); e.stopPropagation(); finish();
@@ -246,7 +231,6 @@
     '.nbtwo>section{min-width:0}' +
     '@media (max-width:720px){.nbtwo{grid-template-columns:1fr}}';
   document.head.appendChild(css);
-  /* المودال العادي يرجع لحجمه */
   document.addEventListener('DOMContentLoaded', () => {
     const t = $('#mTitle'); if (t) new MutationObserver(() => $('.mbox').classList.remove('wide')).observe(t, { childList: true });
   });

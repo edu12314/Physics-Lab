@@ -1,16 +1,11 @@
-/* تجربة المكثف (تفريغ RC)
-   الجزء الأول (بيانات): نصوص وأدوات وخطوات وقراءات ورقة المعمل - عدّل فيها براحتك.
-   الجزء التاني create(E): بيبني الجهاز 3D (لوحة القطع + جهاز التدريب + الملتيميتر) ويشغّل الخطوات والمحاكاة. */
 window.LAB_DATA = window.LAB_DATA || {};
 window.LAB_DATA.capacitor = {
 
   title: { ar: 'المكثف (تفريغ RC)', en: 'Capacitor (RC discharge)' },
   formula: 'V = V₀ · e^(−t / RC)',
   board: { ar: 'ln V = ln V₀ − t / RC   ،   τ = RC', en: 'ln V = ln V₀ − t / RC   ,   τ = RC' },
-  /* وقفة الطالب قدام الترابيزة (بتغيّر وقفة «ترابيزتي» للتجربة دي بس) */
   table: { x: 0.02, z: 1.3, yaw: 0, pitch: -0.78 },
-  zoom: 17,   /* قد إيه الموبايل يقرّب وهو قاعد */
-  /* أزرار تقريب على كل جهاز (بتظهر جنب أزرار التنقل) */
+  zoom: 17,
   stations: [
     { id: 'setView', label: { ar: 'لوحة القطع', en: 'Components' }, pos: { x: -0.62, z: 1.02, yaw: 0, pitch: -1.0 } },
     { id: 'kitView', label: { ar: 'جهاز التدريب', en: 'Training kit' }, pos: { x: 0.33, z: 1.02, yaw: 0, pitch: -1.0 } },
@@ -56,7 +51,6 @@ window.LAB_DATA.capacitor = {
     ]
   },
 
-  /* الأدوات: needed = مطلوبة، غير كده = مش مطلوبة (للتشتيت) */
   items: {
     cap:   { needed: true, station: 'table', color: '#2b2b2b', name: { ar: 'مكثف 100µF 25V', en: '100µF 25V capacitor' },
              where: { ar: 'على لوحة القطع (Plug-in Components Set) اللي على شمال الجهاز، في الصف البعيد: «100uF 25V».', en: 'On the Plug-in Components Set at the left of the kit, far row: "100uF 25V".' } },
@@ -86,7 +80,6 @@ window.LAB_DATA.capacitor = {
              wrong: { ar: 'الديود مش داخل في تجربة تفريغ المكثف.', en: 'A diode is not part of the capacitor discharge experiment.' } }
   },
 
-  /* خطوات التركيب. الجهاز (لوحة القطع وجهاز التدريب والملتيميتر) موجودين أصلًا على ترابيزتك */
   steps: [
     { item: 'cap',
       title: { ar: 'ركّب المكثف 100µF على المربع 12', en: 'Plug the 100µF capacitor into square 12' },
@@ -122,7 +115,6 @@ window.LAB_DATA.capacitor = {
 
   experiment: { R: 1e6, Cn: 100e-6, Vs: 5.26, tau: 100, step: 15, tmax: 165, tauCharge: 0.35 },
 
-  /* قراءات ورقة المعمل (V بالفولت ، ln V زي ما مكتوبة في الورقة) */
   reference: {
     headers: { ar: ['t (ث)', 'V (فولت)', 'ln V'], en: ['t (s)', 'V (volt)', 'ln V'] },
     rows: [[0, 5.26, 1.7], [15, 4.52, 1.5], [30, 3.87, 1.4], [45, 3.36, 1.2], [60, 2.84, 1.04], [75, 2.49, 0.91],
@@ -131,7 +123,6 @@ window.LAB_DATA.capacitor = {
     image: 'Data/capacitor/doctor-notebook.jpg'
   },
 
-  /* ============================================================ */
   create(E) {
     const D = this, T = E.THREE, tr = E.tr, std = E.std, ex = D.experiment;
     const guided = E.mode === 'guided', hitK = guided ? 1.7 : 1;
@@ -214,7 +205,6 @@ window.LAB_DATA.capacitor = {
     };
     const X = () => XS[E.lang()];
 
-    /* ---------------- الحالة ---------------- */
     const RNG = [
       { id: 'off', lab: 'OFF' },
       { id: '200m', lab: 'DCV 200m', dec: 1, max: 199.9, k: 1000, unit: 'mV' },
@@ -236,7 +226,6 @@ window.LAB_DATA.capacitor = {
     const saveRows = () => { try { localStorage.setItem('lab_rows_capacitor', JSON.stringify(S.rows)); } catch (e) {} };
     const curRows = () => S.rows.filter(r => r.run === S.run).sort((a, b) => a.t - b.t);
 
-    /* ---------------- أدوات رسم ---------------- */
     const rr = (c, x, y, w, h, r) => {
       c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
       c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
@@ -245,7 +234,6 @@ window.LAB_DATA.capacitor = {
     const lamb = o => new T.MeshLambertMaterial(o);
     const FONT = 'Segoe UI, Tahoma, Arial, sans-serif';
 
-    /* رموز الدوائر الكهربية داخل مستطيل (حوالين المركز cx,cy) */
     function sym(c, k, cx, cy, w, h, col) {
       c.strokeStyle = col; c.fillStyle = col; c.lineWidth = Math.max(1.8, h * 0.06); c.lineCap = 'round'; c.lineJoin = 'round';
       const hw = w / 2, hh = h / 2;
@@ -276,14 +264,13 @@ window.LAB_DATA.capacitor = {
       }
     }
 
-    /* كتلة قطعة (مكعب كريمي عليه الرمز والقيمة) */
     function drawBlock(c, spec, x, y, w, h) {
       const p = spec.split(':'), k = p[0], a = p[1] || '', b = p[2] || '';
       const g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#f8f4e6'); g.addColorStop(1, '#e2d9bc');
       c.fillStyle = g; rr(c, x + 2, y + 2, w - 4, h - 4, h * 0.13); c.fill(); c.strokeStyle = '#b3a782'; c.lineWidth = 1.5; c.stroke();
       const col = '#14171a';
       if (k === 'wire') { sym(c, 'wire', x + w / 2, y + h / 2, w * 0.82, h * 0.5, col); return; }
-      if (k === 'ecap') {                                       /* مكثف إلكتروليتي على كارت أخضر */
+      if (k === 'ecap') {
         c.fillStyle = '#2f4a2e'; rr(c, x + w * 0.2, y + h * 0.14, w * 0.6, h * 0.72, 4); c.fill();
         const rg = c.createRadialGradient(x + w * 0.46, y + h * 0.44, 2, x + w / 2, y + h / 2, h * 0.34); rg.addColorStop(0, '#6a6a6a'); rg.addColorStop(1, '#151515');
         c.fillStyle = rg; c.beginPath(); c.arc(x + w / 2, y + h / 2, h * 0.3, 0, 7); c.fill();
@@ -291,7 +278,7 @@ window.LAB_DATA.capacitor = {
         c.fillStyle = '#b89a4a'; c.fillRect(x + w * 0.24, y + h * 0.3, 5, 5); c.fillRect(x + w * 0.24, y + h * 0.62, 5, 5); return;
       }
       const tc = (k === 'npn' || k === 'pnp' || k === 'fet');
-      if (tc) {                                                 /* ستيكر أزرق + اسم الترانزستور */
+      if (tc) {
         c.fillStyle = '#2a63b0'; rr(c, x + w * 0.07, y + h * 0.1, w * 0.16, h * 0.34, 4); c.fill();
         c.fillStyle = '#fff'; c.font = '700 ' + Math.round(h * 0.2) + 'px ' + FONT; c.textAlign = 'center'; c.fillText('A', x + w * 0.15, y + h * 0.34);
       }
@@ -304,7 +291,6 @@ window.LAB_DATA.capacitor = {
       sym(c, k, x + w * (tc ? 0.5 : 0.5), y + h * 0.62, w * (tc ? 0.5 : 0.6), h * 0.42, col);
     }
 
-    /* شاشة LCD سباعية القطع */
     const SEGS = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', 'O': 'abcdef', 'L': 'def', ' ': '' };
     function drawLCD(c, w, h, txt, unit, on) {
       c.fillStyle = '#b4c1a2'; c.fillRect(0, 0, w, h);
@@ -329,7 +315,6 @@ window.LAB_DATA.capacitor = {
       }
     }
 
-    /* ---------------- دمج أجزاء صغيرة في Mesh واحد (ألوان على الرؤوس) ---------------- */
     const mergedMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 });
     const _m4 = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _s = new T.Vector3(1, 1, 1), _p = new T.Vector3(), _c = new T.Color();
     function mergeParts(parts, mat) {
@@ -360,7 +345,6 @@ window.LAB_DATA.capacitor = {
     const steel = std(0xc9ced2, { metalness: 1, roughness: 0.22 }), chrome = std(0xe2e6e9, { metalness: 1, roughness: 0.12 });
     const plastic = c => std(c, { roughness: 0.45 });
 
-    /* =============== لوحة القطع (Plug-in Components Set) =============== */
     const COLS = 9, ROWS = 10;
     const G = [
       ['npn:BD135:NPN', 'res:10kΩ:1W', 'dio:1N4007', 'ind:10uH:1W', 'cap:100uF:25V', 'cap:10uF:25V', 'res:470Ω:1W', 'res:100Ω:1W', 'res:220Ω:1W'],
@@ -405,7 +389,6 @@ window.LAB_DATA.capacitor = {
     const setG = new T.Group(); setG.add(setSlab);
     setG.position.set(SET.x, TOP + (SET.D / 2) * KS * Math.sin(SET.tilt) + 0.002, SET.z); setG.rotation.x = SET.tilt; setG.scale.setScalar(KS); E.root.add(setG);
 
-    /* كل الكتل الثابتة في Mesh واحد (أطلس خامات + هندسة مدموجة) */
     const CW = 144, CH = 84, AW = COLS * CW, AH = ROWS * CH + 8;
     const atlasTex = mkTex(AW, AH, (c, w, h) => {
       c.fillStyle = '#ece4cb'; c.fillRect(0, 0, w, h);
@@ -418,7 +401,7 @@ window.LAB_DATA.capacitor = {
         const q = cellXZ(r, cc), g = new T.BoxGeometry(BW, BH, BD); g.translate(q.x, SET.th + BH / 2, q.z);
         const uv = g.attributes.uv.array, u0 = cc * CW / AW, u1 = (cc + 1) * CW / AW, v0 = 1 - r * CH / AH, v1 = 1 - (r + 1) * CH / AH, vs = 1 - (ROWS * CH + 4) / AH;
         for (let i = 0; i < 24; i++) { uv[i * 2] = 0.5; uv[i * 2 + 1] = vs; }
-        uv[16] = u0; uv[17] = v0; uv[18] = u1; uv[19] = v0; uv[20] = u0; uv[21] = v1; uv[22] = u1; uv[23] = v1;      /* وش الكتلة (py) = رؤوس 8..11 */
+        uv[16] = u0; uv[17] = v0; uv[18] = u1; uv[19] = v0; uv[20] = u0; uv[21] = v1; uv[22] = u1; uv[23] = v1;
         const a = g.attributes.position.array, n = g.attributes.normal.array, ix = g.index.array;
         for (let i = 0; i < a.length; i++) { pos.push(a[i]); nor.push(n[i]); } for (let i = 0; i < uv.length; i++) uvs.push(uv[i]);
         for (let i = 0; i < ix.length; i++) idx.push(ix[i] + off); off += a.length / 3; g.dispose();
@@ -428,7 +411,6 @@ window.LAB_DATA.capacitor = {
       geo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2)); geo.setIndex(idx);
       const m = new T.Mesh(geo, lamb({ map: atlasTex })); m.castShadow = true; m.receiveShadow = true; setG.add(m);
     })();
-    /* الكتل اللي تتلمس (مطلوبة + تشتيت): Mesh لكل واحدة بخامتها */
     const blockMeshes = {};
     function makeBlock(spec) {
       const tx = mkTex(288, 168, (c, w, h) => { c.fillStyle = '#ece4cb'; c.fillRect(0, 0, w, h); drawBlock(c, spec, 0, 0, w, h); });
@@ -440,7 +422,6 @@ window.LAB_DATA.capacitor = {
       const m = makeBlock(G[rc[0]][rc[1]]); m.position.set(q.x, SET.th + BH / 2, q.z); setG.add(m); blockMeshes[id] = m;
     });
 
-    /* =============== جهاز التدريب (Plug-in & Instruments Training Kit) =============== */
     const KIT = { x: 0.33, z: 0.50, W: 0.62, D: 0.40, tilt: 0.20, th: 0.018 };
     const SP = 0.052, SGX = -0.07, SGZ = -0.095;
     const sqC = n => { const r = Math.floor((n - 1) / 7), c = (n - 1) % 7; return { x: SGX + (c + 0.5) * SP, z: SGZ + r * SP }; };
@@ -458,7 +439,6 @@ window.LAB_DATA.capacitor = {
         c.fillStyle = '#0b0c0d'; c.beginPath(); c.arc(kx(x), kz(z), mm(0.0016), 0, 7); c.fill();
         if (label) { c.fillStyle = '#2a3038'; c.font = '700 ' + Math.round(mm(0.0062)) + 'px ' + FONT; c.textAlign = 'center'; c.fillText(label, kx(x), kz(z) + mm(dy || 0.0145)); }
       };
-      /* العنوان */
       c.textAlign = 'left'; c.fillStyle = '#144a95'; c.font = 'italic 800 ' + Math.round(mm(0.033)) + 'px ' + FONT; c.fillText('Arabia', kx(-0.292), kz(-0.168));
       c.font = 'italic 600 ' + Math.round(mm(0.0068)) + 'px ' + FONT; c.fillText('Arabia for science&technology', kx(-0.288), kz(-0.157));
       c.font = '800 ' + Math.round(mm(0.0108)) + 'px ' + FONT; c.fillText('PLUG-IN & INSTRUMENTS TRAINING KIT', kx(-0.178), kz(-0.1625));
@@ -466,14 +446,13 @@ window.LAB_DATA.capacitor = {
       c.fillStyle = '#144a95'; c.textAlign = 'center'; c.font = '800 ' + Math.round(mm(0.0085)) + 'px ' + FONT; c.fillText('Contact Info:', kx(0.245), kz(-0.1765));
       c.font = '600 ' + Math.round(mm(0.0052)) + 'px ' + FONT;
       ['01233312660 - 01099973559', '01117293405 - 01065101051', 'info@arabia4science.com'].forEach((t, i) => c.fillText(t, kx(0.245), kz(-0.1665 + i * 0.0062)));
-      /* أقسام الأجهزة */
       const sec = (x0, z0, x1, z1, title) => {
         c.strokeStyle = '#5d7a99'; c.lineWidth = 3; rr(c, kx(x0), kz(z0), mm(x1 - x0), mm(z1 - z0), mm(0.007)); c.stroke();
         c.fillStyle = '#26323f'; c.textAlign = 'left'; c.font = '800 ' + Math.round(mm(0.0058)) + 'px ' + FONT; c.fillText(title, kx(x0 + 0.006), kz(z0 + 0.0095));
       };
       sec(-0.302, -0.126, -0.082, -0.064, 'DC POWER SUPPLY'); sec(-0.302, -0.057, -0.082, -0.004, 'FIXED DC VOLTAGE');
       sec(-0.302, 0.003, -0.082, 0.063, 'POTENTIOMETERS'); sec(-0.302, 0.07, -0.082, 0.192, 'FUNCTION GENERATOR');
-      c.fillStyle = '#101214'; rr(c, kx(-0.296), kz(-0.11), mm(0.075), mm(0.026), mm(0.003)); c.fill();         /* شاشة المصدر */
+      c.fillStyle = '#101214'; rr(c, kx(-0.296), kz(-0.11), mm(0.075), mm(0.026), mm(0.003)); c.fill();
       c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(kx(-0.296), kz(-0.11), mm(0.075), mm(0.011));
       c.fillStyle = 'rgba(255,60,40,.25)'; c.font = '700 ' + Math.round(mm(0.013)) + 'px monospace'; c.textAlign = 'center'; c.fillText('0.0.0', kx(-0.2585), kz(-0.0905));
       [[-0.27, 'RED', '+5V'], [-0.235, 'BLK', 'GND'], [-0.2, 'RED', '+12V'], [-0.165, 'BLK', '-12V']].forEach(a => jack(a[0], -0.027, a[1] === 'RED' ? '#c62828' : '#1b1d1f', a[2], 0.0145));
@@ -485,7 +464,6 @@ window.LAB_DATA.capacitor = {
       [[-0.12, -0.095, 0.0135], [-0.213, 0.034, 0.011], [-0.113, 0.034, 0.011], [-0.262, 0.112, 0.012], [-0.198, 0.136, 0.012], [-0.13, 0.112, 0.012]].forEach(k => {
         c.strokeStyle = '#7b8791'; c.lineWidth = 2; c.beginPath(); c.arc(kx(k[0]), kz(k[1]), mm(k[2] + 0.005), 0, 7); c.stroke();
       });
-      /* المربعات المرقمة وفيشاتها */
       for (let n = 1; n <= 42; n++) {
         const q = sqC(n), s = 0.0165;
         c.strokeStyle = '#4f86bf'; c.lineWidth = 4; rr(c, kx(q.x - s), kz(q.z - s), mm(2 * s), mm(2 * s), mm(0.003)); c.stroke();
@@ -499,7 +477,6 @@ window.LAB_DATA.capacitor = {
     kitSlab.position.y = KIT.th / 2; kitSlab.castShadow = true; kitSlab.receiveShadow = true;
     const kitG = new T.Group(); kitG.add(kitSlab);
     kitG.position.set(KIT.x, TOP + (KIT.D / 2) * KS * Math.sin(KIT.tilt) + 0.004, KIT.z); kitG.rotation.x = KIT.tilt; kitG.scale.setScalar(KS); E.root.add(kitG);
-    /* مقابض (Potentiometers + Function generator + مصدر) في Mesh واحد */
     (function () {
       const parts = [];
       [[-0.12, -0.095, 0.0125, 0.016], [-0.213, 0.034, 0.0095, 0.013], [-0.113, 0.034, 0.0095, 0.013], [-0.262, 0.112, 0.011, 0.014], [-0.198, 0.136, 0.011, 0.014], [-0.13, 0.112, 0.011, 0.014]].forEach((k, i) => {
@@ -508,19 +485,17 @@ window.LAB_DATA.capacitor = {
         const a = [0.6, -0.9, 1.4, -0.4, 0.2, 1.0][i];
         parts.push({ geo: BOXG(0.0016, 0.0018, k[2] * 0.7), color: 0xf2f2f2, pos: [k[0] + Math.sin(a) * k[2] * 0.45, KIT.th + k[3] + 0.0021, k[1] - Math.cos(a) * k[2] * 0.45], rot: [0, a, 0] });
       });
-      parts.push({ geo: BOXG(0.022, 0.012, 0.016), color: 0x9a1f1a, pos: [-0.19, KIT.th + 0.006, -0.097], rot: [0, 0, 0] });     /* زرار تشغيل أحمر */
+      parts.push({ geo: BOXG(0.022, 0.012, 0.016), color: 0x9a1f1a, pos: [-0.19, KIT.th + 0.006, -0.097], rot: [0, 0, 0] });
       kitG.add(mergeParts(parts));
     })();
     const pwrSw = new T.Mesh(new T.BoxGeometry(0.016, 0.004, 0.012), std(0xd22b22, { roughness: 0.4 })); pwrSw.position.set(-0.19, KIT.th + 0.0135, -0.097); pwrSw.rotation.x = 0.18; kitG.add(pwrSw);
     const pwrLed = new T.Mesh(new T.SphereGeometry(0.0036, 12, 8), new T.MeshBasicMaterial({ color: 0x4a1410 })); pwrLed.position.set(-0.162, KIT.th + 0.003, -0.097); kitG.add(pwrLed);
 
-    /* القطع المركّبة على الجهاز (بتظهر في الخطوات) */
     const capInst = makeBlock(G[0][4]), resInst = makeBlock(G[9][6]);
     const q12 = jackXZ(12, 'TL'), q19 = jackXZ(19, 'TL');
     capInst.position.set(sqC(12).x, KIT.th + BH / 2 + 0.004, q12.z); resInst.position.set(sqC(19).x, KIT.th + BH / 2 + 0.004, q19.z);
     capInst.visible = false; resInst.visible = false; kitG.add(capInst); kitG.add(resInst);
 
-    /* =============== الملتيميتر (UNI-T) =============== */
     const MET = { x: 0.88, z: 0.62, yaw: -0.22, W: 0.084, L: 0.18 };
     const DX = 0, DZ = 0.012;
     const metK = 400 / MET.W;
@@ -548,7 +523,7 @@ window.LAB_DATA.capacitor = {
       });
     });
     const metO = new T.Group(); metO.position.set(MET.x, TOP, MET.z); metO.rotation.y = MET.yaw; metO.scale.setScalar(MS); E.root.add(metO);
-    const metG = new T.Group(); const tilt = window.matchMedia('(pointer:coarse)').matches ? 1.15 : 0.46;   /* موبايل: الملتيميتر واقف */
+    const metG = new T.Group(); const tilt = window.matchMedia('(pointer:coarse)').matches ? 1.15 : 0.46;
     metG.position.y = MET.L / 2 * Math.sin(tilt) + 0.018 * Math.cos(tilt); metG.rotation.x = tilt; metO.add(metG);
     const holster = new T.Mesh(new T.BoxGeometry(MET.W + 0.01, 0.036, MET.L + 0.01), std(0x1b1c1e, { roughness: 0.9 })); holster.castShadow = true; holster.receiveShadow = true; metG.add(holster);
     const bodyM = new T.Mesh(new T.BoxGeometry(MET.W, 0.034, MET.L), [lamb({ color: 0xb42318 }), lamb({ color: 0xb42318 }), lamb({ map: metTop }), lamb({ color: 0x911a12 }), lamb({ color: 0xb42318 }), lamb({ color: 0xb42318 })]);
@@ -566,7 +541,6 @@ window.LAB_DATA.capacitor = {
     function setDial(i) { dialG.rotation.y = -DIAL_A(i); }
     setDial(S.rng);
 
-    /* =============== ساعة الإيقاف =============== */
     function makeStopwatch() {
       const g = new T.Group();
       const faceTex = E.tex(256, 256, (c, w, h) => {
@@ -585,11 +559,10 @@ window.LAB_DATA.capacitor = {
     }
     const swM = makeStopwatch(); swM.scale.setScalar(1.3); swM.position.set(0.86, TOP, 0.88); swM.visible = false; E.root.add(swM);
 
-    /* =============== أدوات على دكة الشمال =============== */
     const loose = {};
     function reg(id, group, hit, dist, keepVisibleWhenInert) {
       const meta = D.items[id];
-      if (guided && !meta.needed) { if (!keepVisibleWhenInert) group.visible = false; return; }   /* الإرشادي: من غير أدوات تشتيت */
+      if (guided && !meta.needed) { if (!keepVisibleWhenInert) group.visible = false; return; }
       const pk = E.addPickable({ mesh: hit, name: meta.name, dist: dist || (guided ? 8 : 3.2), click() { onPick(id); } });
       loose[id] = { group: group, pk: pk };
     }
@@ -598,7 +571,7 @@ window.LAB_DATA.capacitor = {
       for (let i = 0; i <= n; i++) { const a = i / 12 * 2 * PI, r = r0 + (r1 - r0) * i / n; pts.push(V(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r)); }
       return pts;
     };
-    { // سلكين التوصيل القصيرين (في صينية زرقا)
+    {
       const g = new T.Group(); g.position.set(-3.62, TOP, 1.9); E.root.add(g);
       const tc = 0x4a8fb8, parts = [
         { geo: BOXG(0.11, 0.008, 0.07), color: tc, pos: [0, 0.004, 0] }, { geo: BOXG(0.11, 0.02, 0.006), color: tc, pos: [0, 0.01, 0.032] }, { geo: BOXG(0.11, 0.02, 0.006), color: tc, pos: [0, 0.01, -0.032] },
@@ -610,7 +583,7 @@ window.LAB_DATA.capacitor = {
       });
       g.add(mergeParts(parts)); reg('jumpers', g, mkHit(g, 0.12, 0.05, 0.08, 0, 0.02, 0), 3.2);
     }
-    { // سلكين المصدر (ملفوفين)
+    {
       const g = new T.Group(); g.position.set(-3.62, TOP, 1.1); E.root.add(g);
       const parts = [];
       [[RED, 0.034], [BLK, -0.034]].forEach(w => {
@@ -620,7 +593,7 @@ window.LAB_DATA.capacitor = {
       });
       g.add(mergeParts(parts)); reg('leads', g, mkHit(g, 0.14, 0.04, 0.14, 0, 0.015, 0), 3.2);
     }
-    { // سلكين الملتيميتر (مع أقلام القياس)
+    {
       const g = new T.Group(); g.position.set(-3.62, TOP, 0.3); E.root.add(g);
       const parts = [];
       [[RED, 0.03, 1], [BLK, -0.03, -1]].forEach(w => {
@@ -632,11 +605,11 @@ window.LAB_DATA.capacitor = {
       });
       g.add(mergeParts(parts)); reg('probes', g, mkHit(g, 0.24, 0.04, 0.1, 0, 0.015, 0), 3.2);
     }
-    { // ساعة إيقاف
+    {
       const g = makeStopwatch(); g.position.set(-3.62, TOP, -0.6); g.rotation.y = 0.5; E.root.add(g);
       reg('stopwatch', g, mkHit(g, 0.09, 0.05, 0.09, 0, 0.02, 0), 3.2);
     }
-    { // بطارية 9V (تشتيت)
+    {
       const g = new T.Group(); g.position.set(-3.6, TOP, -1.4); g.rotation.y = 0.4; E.root.add(g);
       g.add(mergeParts([
         { geo: BOXG(0.026, 0.016, 0.048), color: 0x2f6f3a, pos: [0, 0.008, 0] }, { geo: BOXG(0.0262, 0.0165, 0.014), color: 0xc9a24a, pos: [0, 0.008, 0.012] },
@@ -644,21 +617,19 @@ window.LAB_DATA.capacitor = {
       ]));
       reg('battery', g, mkHit(g, 0.05, 0.04, 0.07, 0, 0.012, 0), 3.2);
     }
-    { // لمبة صغيرة (تشتيت)
+    {
       const g = new T.Group(); g.position.set(-3.6, TOP, -2.1); E.root.add(g);
       g.add(mergeParts([{ geo: CYLG(0.012, 0.014, 0.02, 16), color: 0xb9b9b9, pos: [0, 0.01, 0] }, { geo: CYLG(0.006, 0.006, 0.01, 10), color: 0x888888, pos: [0, 0.025, 0] }]));
       const gl = new T.Mesh(new T.SphereGeometry(0.019, 20, 14), new T.MeshStandardMaterial({ color: 0xfff2c6, transparent: true, opacity: 0.4, roughness: 0.1 })); gl.position.y = 0.044; g.add(gl);
       reg('bulb', g, mkHit(g, 0.05, 0.07, 0.05, 0, 0.035, 0), 3.2);
     }
 
-    /* =============== كتل لوحة القطع (تتلمس) =============== */
     Object.keys(INTER).forEach(k => {
       const rc = k.split(',').map(Number), q = cellXZ(rc[0], rc[1]), id = INTER[k], m = blockMeshes[id];
       const hit = mkHit(setG, BW + 0.004, 0.03, BD + 0.004, q.x, SET.th + 0.012, q.z);
       reg(id, m, hit, guided ? 8 : 3.2, true);
     });
 
-    /* =============== أسلاك الدايرة (بتظهر في الخطوات) =============== */
     E.root.updateMatrixWorld(true);
     const kitQ = kitG.getWorldQuaternion(new T.Quaternion()), kitUp = V(0, 1, 0).applyQuaternion(kitQ);
     const metUp = V(0, 1, 0).applyQuaternion(metG.getWorldQuaternion(new T.Quaternion()));
@@ -693,7 +664,6 @@ window.LAB_DATA.capacitor = {
       E.tween(0.7, k => list.forEach(w => w.tube.geometry.setDrawRange(0, Math.floor(w.total * k / 6) * 6)));
     }
 
-    /* =============== علامات القطع المطلوبة (الإرشادي) =============== */
     const beacons = {}, tmpV = new T.Vector3();
     if (guided) Object.keys(loose).forEach(id => {
       const big = false, mat = new T.MeshBasicMaterial({ color: 0x4cd964, transparent: true, opacity: 0.95, depthTest: false });
@@ -714,7 +684,6 @@ window.LAB_DATA.capacitor = {
       });
     }
 
-    /* =============== التقاط وتركيب =============== */
     function onPick(id) {
       const meta = D.items[id];
       if (!meta.needed) { E.toast(tr(meta.wrong), 'bad'); return; }
@@ -750,7 +719,7 @@ window.LAB_DATA.capacitor = {
     function useStep(i) {
       if (S.step !== i) return;
       const st = D.steps[i], x = X(), meta = D.items[st.item], nm = tr(meta.name);
-      if (guided && E.inv.find(q => q.id === st.item)) E.hold(st.item);        /* الإرشادي: القطعة الصح بتتمسك لوحدها */
+      if (guided && E.inv.find(q => q.id === st.item)) E.hold(st.item);
       const held = E.getHeld();
       if (held !== st.item) {
         if (guided) { E.toast(fmt(x.needFind, { n: nm }) + ' ' + tr(meta.where), 'bad'); return; }
@@ -764,20 +733,17 @@ window.LAB_DATA.capacitor = {
     }
     function updateHotspots() { hs.forEach((h, i) => { const on = i === S.step; h.ring.visible = on; h.pk.on = on; }); }
 
-    /* زرار تشغيل المصدر (على الجهاز) ومؤشر الملتيميتر: بيتضغطوا من المشهد */
     const swHit = new T.Mesh(new T.BoxGeometry(0.04 * hitK, 0.03, 0.03 * hitK), new T.MeshBasicMaterial({ visible: false })); swHit.position.set(-0.19, KIT.th + 0.012, -0.097); kitG.add(swHit);
     E.addPickable({ mesh: swHit, name: { ar: XS.ar.swTip, en: XS.en.swTip }, dist: guided ? 8 : 3.4, click() { if (S.step >= 6) toggleSupply(); else E.toast(tr({ ar: 'كمّل التركيب الأول.', en: 'Finish the assembly first.' }), 'bad'); } });
     const dialHit = new T.Mesh(new T.CylinderGeometry(0.03 * hitK, 0.03 * hitK, 0.02, 12), new T.MeshBasicMaterial({ visible: false })); dialHit.position.set(0, 0.02, 0); dialG.add(dialHit);
     E.addPickable({ mesh: dialHit, name: { ar: XS.ar.dialTip, en: XS.en.dialTip }, dist: guided ? 8 : 3.4, click() { setRange((S.rng + 1) % RNG.length); } });
 
-    /* موبايل: دوسة على الملتيميتر تقرّبك منه، وبعدها تقدر تلف المؤشر */
     let metFocus = null;
     if (window.matchMedia('(pointer:coarse)').matches) {
       const h = new T.Mesh(new T.BoxGeometry(MET.W + 0.05, 0.08, MET.L + 0.03), new T.MeshBasicMaterial({ visible: false })); metG.add(h);
       metFocus = E.addPickable({ mesh: h, name: null, dist: 8, click() { E.goTo('meterView'); E.zoom = 1.9; } });
     }
 
-    /* =============== عرض الملتيميتر والمحاكاة =============== */
     function meterDisp() {
       const r = RNG[S.rng];
       if (r.id === 'off') return { txt: '', val: null, on: false, unit: '' };
@@ -800,7 +766,6 @@ window.LAB_DATA.capacitor = {
     function simTick(dt) {
       noiseT -= dt; if (noiseT <= 0) { noiseT = 0.5; S.noise = rnd(-0.006, 0.006); }
       if (S.step < 6 || S.pause) return;
-      /* لو الوقت قفز (تاب مخفية) نقف عند لحظة القراءة بالظبط */
       if (S.clock.on && S.auto && S.markT !== null) dt = Math.min(dt, Math.max(0, S.markT - S.clock.t));
       if (S.supply) S.Vc += (S.V0 - S.Vc) * (1 - Math.exp(-dt / ex.tauCharge));
       else if (S.Vc > 0.0005) S.Vc *= Math.exp(-dt / S.tau);
@@ -850,7 +815,6 @@ window.LAB_DATA.capacitor = {
       updateReadouts(true);
     }
 
-    /* =============== لوحة التجربة =============== */
     function buildPanel() {
       const x = X(), n = document.createElement('div');
       let chips = ''; if (guided) { for (let t = 0; t <= ex.tmax; t += ex.step) chips += '<button type="button" class="lchip" data-t="' + t + '" tabindex="-1">' + t + '</button>'; }
@@ -896,7 +860,6 @@ window.LAB_DATA.capacitor = {
       if (el.chips) el.chips.querySelectorAll('.lchip').forEach(b => { const t = +b.dataset.t; b.classList.toggle('done', has(t)); b.classList.toggle('cur', S.markT === t); });
     }
 
-    /* =============== قايمة المطلوب وشريط الخطوة =============== */
     function refreshCheck() {
       const x = X(), n = document.createElement('div');
       const needed = Object.keys(D.items).filter(k => D.items[k].needed), usedIds = D.steps.slice(0, S.step).map(s => s.item);
@@ -932,13 +895,11 @@ window.LAB_DATA.capacitor = {
       n.querySelector('.sbbtns').appendChild(b); E.setStepBar(n);
     }
 
-    /* =============== النظري والنتايج =============== */
     function showTheory() {
       const x = X(), li = a => '<ul>' + a.map(s => '<li>' + s + '</li>').join('') + '</ul>';
       E.modal(x.theoryB, '<h3>' + x.goal + '</h3><p>' + tr(D.goal) + '</p><h3>' + x.theory + '</h3>' + tr(D.theory).map(p => '<p>' + p + '</p>').join('') +
         '<div class="formula">' + D.formula + '   ⇒   ln V = ln V₀ − t / RC</div><h3>' + x.prec + '</h3>' + li(tr(D.precautions)));
     }
-    /* =============== حلقة التحديث =============== */
     E.ticks.push((dt, t, real) => {
       if (metFocus) metFocus.on = S.step >= 6 && !E.at('meterView');
       simTick(real); E.keepAwake(S.step >= 6 && (S.supply || S.clock.on)); if (guided) updateBeacons(t);
@@ -951,7 +912,6 @@ window.LAB_DATA.capacitor = {
     pwrLed.material.color.setHex(0x4a1410);
     if (S.step === 0) E.toast({ ar: 'أنت في معمل الفيزياء. لوحة القطع على شمالك وجهاز التدريب قدامك، دوّر على باقي الأدوات على دكة الشمال.', en: 'You are in the physics lab. The components set is on your left and the training kit in front of you; find the rest of the equipment on the left bench.' }[E.lang()], 'good');
 
-    /* استرجاع التركيب المحفوظ */
     const saved = Math.min(E.loadStep(), D.steps.length);
     for (let i = 0; i < saved; i++) {
       const id = D.steps[i].item, o = loose[id];

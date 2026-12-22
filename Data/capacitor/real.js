@@ -1,4 +1,3 @@
-/* تجربة المكثف زي جهاز المعمل: بيقرا capacitor.js ويعدّل عليه قبل التشغيل */
 (function () {
   const x = new XMLHttpRequest();
   x.open('GET', 'Data/capacitor/capacitor.js', false); x.send();

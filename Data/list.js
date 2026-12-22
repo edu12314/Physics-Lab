@@ -1,9 +1,3 @@
-/* قائمة السيكشنز (التجارب).
-   لإضافة تجربة جديدة:
-   1) اعمل فولدر جديد جوه Data (زي Data/pendulum)
-   2) اعمل فيه ملف بيانات زي pendulum.js
-   3) غيّر ready إلى true وحط مسار الملف في file
-*/
 window.LAB_SECTIONS = [
   { id: 'pendulum', ready: true,  file: 'Data/pendulum/pendulum.js',
     title: { ar: 'البندول البسيط', en: 'Simple Pendulum' },

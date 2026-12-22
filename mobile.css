@@ -1,4 +1,3 @@
-/* تظبيط الموبايل */
 @media (pointer:coarse){
   #gear{top:max(6px,env(safe-area-inset-top)) !important;bottom:auto !important;right:120px !important;width:44px !important;height:44px !important}
   #check{right:max(8px,env(safe-area-inset-right));left:auto;width:min(240px,40vw);max-height:calc(100dvh - 64px)}
@@ -7,7 +6,6 @@
   #check .clist{gap:4px;font-size:.8rem}
   #check .stepbox{margin-top:8px;padding:6px 8px;font-size:.8rem}
 
-  /* لوحة التجربة على اليمين بعيد عن الأنالوج */
   #panel{right:max(8px,env(safe-area-inset-right));left:auto;top:calc(env(safe-area-inset-top,0px) + 102px);bottom:max(8px,env(safe-area-inset-bottom));width:min(270px,42vw);max-height:none}
   #panel.closed{bottom:auto;width:auto}
   #panel .panelbody{min-height:0;flex:1;padding:2px 8px 8px}
@@ -21,7 +19,6 @@
   #panel .lchips{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}
   #panel .lchip{flex:none}
 
-  /* كارت الخطوة في الركن اليمين تحت */
   .dock{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;width:min(250px,34vw)}
   .stepbar{padding:6px 8px}
   .stepbar:not(.min) .sbtxt{max-height:18dvh;font-size:.8rem}
@@ -31,16 +28,13 @@
   .dock .sbbtns{margin-top:6px}
   .dock .sbbtns .btn{min-height:40px;font-size:.85rem;padding:4px 8px}
 
-  /* الأنالوج */
   .joy{background:rgba(28,34,48,.28);border:2px solid rgba(28,34,48,.55)}
   .joy i{background:rgba(243,238,225,.95);border:2px solid rgba(28,34,48,.6)}
   .hud:has(#check:not(.closed)) .joy{display:none}
 
-  /* علامة + ملهاش لازمة باللمس */
   .xhair{display:none}
 }
 
-/* شريط الساعة بدل لوحة التجربة في الموبايل */
 .tbar{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:20;pointer-events:auto;
   display:flex;flex-direction:column;align-items:center;gap:4px;max-width:calc(100vw - 16px)}
 .tbar [hidden]{display:none !important}
@@ -54,7 +48,6 @@
 .tbar .len{direction:ltr}
 .tbar .len input{width:min(220px,34vw);height:32px}
 .tbar output{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
-/* البندول طويل وفي النص: أزراره في عمود على الشمال عشان ميتغطاش */
 .tbar .trow.len,.tbar .trow.run{position:fixed;left:max(8px,env(safe-area-inset-left));width:184px;flex-wrap:wrap;white-space:normal}
 .tbar .trow.len{top:64px;gap:2px}
 .tbar .trow.run{top:150px}
