@@ -1,23 +1,16 @@
-/* =====================================================================
-   معمل الفيزياء الافتراضي — الستايل
-   الفكرة: ورقة معمل (lab notebook). ورق كريمي + حبر + قلم أحمر وهايلايتر.
-   الصفحة الرئيسية = ورقة رسم بياني، والنوتات جوه المعمل = ورق مثبّت على المشهد.
-   ===================================================================== */
-
-/* الخطوط: لو مفيش نت بيرجع للخطوط الافتراضية من غير ما يبوّظ حاجة */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap");
 
 :root{
-  --paper:#f3eee1;      /* ورق */
-  --paper2:#e9e2cf;     /* ورق أغمق شوية */
-  --paper3:#fbf8f0;     /* ورق فاتح (حقول، جداول) */
-  --ink:#1c2230;        /* حبر */
-  --ink2:#4a5263;       /* حبر باهت */
+  --paper:#f3eee1;      
+  --paper2:#e9e2cf;     
+  --paper3:#fbf8f0;     
+  --ink:#1c2230;        
+  --ink2:#4a5263;       
   --rule:rgba(28,34,48,.22);
-  --red:#c0301b;        /* قلم أحمر */
-  --blue:#1f4e8c;       /* قلم أزرق */
+  --red:#c0301b;        
+  --blue:#1f4e8c;       
   --green:#2b7a4b;
-  --hl:#ffe98a;         /* هايلايتر */
+  --hl:#ffe98a;         
   --shadow:2px 3px 0 rgba(20,24,34,.38);
 
   --sans:"IBM Plex Sans Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
@@ -42,8 +35,6 @@ a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .view[hidden],[hidden]{display:none !important}
 ::selection{background:var(--hl);color:var(--ink)}
-
-/* ---------- الزراير (الشكل الموحّد) ---------- */
 .pill,.btn,.stations button,.navbar button,.lchip,.mopt,.small{
   font-family:var(--sans);
   background:var(--paper);color:var(--ink);
@@ -576,7 +567,7 @@ body.touch .lab{height:100dvh}
 .standbtn{display:none;position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));min-height:48px;font-weight:700;pointer-events:auto;z-index:14}
 .lab.focus .standbtn{display:inline-flex;align-items:center}
 .lab.focus .joy{display:none}
-/* ---- ملف التجربة ---- */
+
 .xov{position:fixed;inset:0;z-index:200;background:rgba(10,14,22,.75);display:grid;place-items:center;padding:8px}
 .xov[hidden]{display:none}
 .xbox{width:min(640px,100%);height:min(560px,94dvh);display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-radius:6px;overflow:hidden}
@@ -604,4 +595,16 @@ body.touch .lab{height:100dvh}
   #panel .lchips{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}
   #panel .lchip{flex:none}
   .hud:has(#check:not(.closed)) .joy{display:none}
+}
+
+@media (pointer:coarse){
+  .dock{width:min(260px,36vw)}
+  .stepbar{padding:6px 8px}
+  .stepbar:not(.min) .sbtxt{max-height:18dvh;font-size:.8rem}
+  .sbtitle{font-size:.86rem}
+  .sbbtns{margin-top:6px}
+  #check{width:min(240px,40vw);max-height:calc(100dvh - 64px)}
+  #check .checkbody{padding:8px 10px}
+  #check .clist{gap:4px;font-size:.8rem}
+  #check .stepbox{margin-top:8px;padding:6px 8px;font-size:.8rem}
 }
