@@ -1,7 +1,9 @@
 (function () {
-  const REAL = { R1: 99.6, R2: 100.2, R3: 100.2 }, IDS = ['R1', 'R2', 'R3'];
-  const KINDS = ['kvl', 'kcl', 'par'];
+  const IDS = ['R1', 'R2', 'R3'], KINDS = ['kvl', 'kcl', 'par'], TOL = { R1: 0.996, R2: 1.002, R3: 1.002 };
+  const STOCK = [47, 68, 100, 100, 100, 150, 220, 220, 330, 330, 470, 560, 680, 820, 1000, 1500];
   const NAME = { kvl: { ar: 'KVL توالي', en: 'KVL series' }, kcl: { ar: 'KCL مختلط', en: 'KCL mixed' }, par: { ar: '3 توازي', en: '3 parallel' } };
+  const ohms = n => n >= 1000 ? n / 1000 + 'kΩ' : n + 'Ω';
+  const real = n => ({ R1: n.R1 * TOL.R1, R2: n.R2 * TOL.R2, R3: n.R3 * TOL.R3 });
   const parts = k => k === 'kvl' ? IDS.concat('Vt') : IDS;
   function solve(k, E, R) {
     const p = (a, b) => a * b / (a + b), V = {}, I = {};
@@ -10,22 +12,28 @@
     else { IDS.forEach(n => { V[n] = E; I[n] = E / R[n]; }); I.Vt = IDS.reduce((a, n) => a + I[n], 0); }
     V.Vt = E; return { V: V, I: I };
   }
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let rows = [];
   const P = '#panel.expPanel:has(.kir)', css = document.createElement('style');
   css.textContent = P + '{top:auto;bottom:64px;width:min(320px,calc(100vw - 20px));max-height:calc(100dvh - 130px)}' + P + '.closed{width:auto}' +
     '.kir{display:grid;gap:8px;padding-top:4px}.kir p{font-size:.82rem;line-height:1.5}.kir div{display:flex;gap:4px}.kir .btn{flex:1;padding:4px 6px}.kir .btn.sel{background:var(--ink);color:var(--paper)}' +
     '.kir input{width:100%;min-width:0;padding:4px;text-align:center;border:1.5px solid var(--ink);background:var(--paper3)}' +
-    '@media (pointer:coarse){' + P + '{bottom:8px;width:min(280px,44vw);max-height:calc(100dvh - 64px)}}';
+    '.kpick{position:fixed;inset:0;z-index:40;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px))}.kpick[hidden]{display:none}' +
+    '.kpick p{text-align:center;font-weight:700}.kpg{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;align-content:start}' +
+    '.kpg button{min-height:84px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:10px;background:var(--paper3);color:var(--ink);font:700 1.3rem sans-serif}' +
+    '.kpg i{display:block;width:80px;height:26px;background:#e6dfc6;border:2px solid #555;box-shadow:-14px 0 0 -10px #888,14px 0 0 -10px #888}.kpg button.sel{background:var(--ink);color:var(--paper)}' +
+    '.kpf{display:flex;gap:8px}.kpf button{flex:1;padding:10px}';
   document.head.appendChild(css);
 
   window.LAB_NOTEBOOK.spec.kirchhoff = {
     need: 10, tol: 0.04,
     head: { ar: ['الدايرة', 'المقاومة', 'V (فولت)', 'I (A)'], en: ['Circuit', 'Resistor', 'V (volt)', 'I (A)'] },
     sort: (a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || parts(a.kind).indexOf(a.part) - parts(b.kind).indexOf(b.part),
-    cells: r => [NAME[r.kind].en, r.part === 'Vt' ? 'Supply Vt' : r.part + ' = 100Ω', r.V.toFixed(2), r.part === 'Vt' ? '—' : r.I.toFixed(3)],
+    cells: r => [NAME[r.kind].en, r.part === 'Vt' ? 'Supply Vt' : r.part + ' = ' + ohms(r.R[r.part]), r.V.toFixed(2), r.part === 'Vt' ? '—' : r.I.toFixed(3)],
     graphs: [],
     key: r => r.kind + r.part,
-    truth: r => ({ got: r.V, want: solve(r.kind, r.E, REAL).V[r.part], abs: 0.05 }),
+    truth: r => ({ got: r.V, want: solve(r.kind, r.E, real(r.R)).V[r.part], abs: 0.05 }),
     what: { ar: 'الجهد', en: 'voltage' },
     label: r => r.kind.toUpperCase() + ' ' + r.part,
     doctor: ['Data/kirchhoff/doctor-notebook.svg']
@@ -35,7 +43,7 @@
     title: { ar: 'قانونا كيرشوف', en: "Kirchhoff's laws" }, formula: 'ΣV = 0 , ΣI = 0',
     board: { ar: 'KVL: Vt = V₁+V₂+V₃   ،   KCL: I₃ = I₁+I₂', en: 'KVL: Vt = V1+V2+V3   ,   KCL: I3 = I1+I2' },
     table: { x: 0.05, z: 1.3, yaw: 0, pitch: -0.72 }, zoom: 16,
-    tut1: { ar: 'هتركب 3 مقاومات 100Ω على الكيت: توالي، وبعدين اتنين توازي مع واحدة توالي، وبعدين التلاتة توازي، وتقيس V و I.', en: 'Plug three 100Ω resistors into the kit: series, then mixed, then all parallel, and measure V and I.' },
+    tut1: { ar: 'هتختار 3 مقاومات من العلبة وتوصلهم توالي، وبعدين مختلط، وبعدين توازي، وتقيس V و I.', en: 'Choose three resistors from the box, connect them in series, mixed and parallel, and measure V and I.' },
     goal: { ar: 'تحقيق قانوني كيرشوف للجهد والتيار.', en: "Verify Kirchhoff's voltage and current laws." },
     theory: { ar: ['KVL: مجموع فروق الجهد في أي مسار مغلق = صفر، يعني Vt = V₁+V₂+V₃.', 'KCL: مجموع التيارات الداخلة لنقطة = مجموع الخارجة، يعني I₃ = I₁+I₂.', 'في التوازي الجهد ثابت والتيار بيتقسم. في التوالي التيار ثابت والجهد بيتقسم.', 'I = V / R'],
       en: ['KVL: voltages around a closed loop sum to zero: Vt = V1+V2+V3.', 'KCL: current into a node equals current out: I3 = I1+I2.', 'Parallel: same voltage, current splits. Series: same current, voltage splits.', 'I = V / R'] },
@@ -43,8 +51,9 @@
     create(E) {
       const D = this, T = E.THREE, std = E.std, TOP = 0.9, guided = E.mode === 'guided', L = o => E.tr(o);
       const S = { kind: 'kvl', placed: {}, red: false, black: false, on: false, set: 5, part: null, mode: 'V' };
-      try { rows = JSON.parse(localStorage.getItem('lab_rows_kirchhoff') || '[]'); } catch (e) { rows = []; }
-      const save = () => { try { localStorage.setItem('lab_rows_kirchhoff', JSON.stringify(rows)); } catch (e) {} };
+      let VAL = get('lab_kir_R', { R1: 100, R2: 220, R3: 330 });
+      rows = get('lab_rows_kirchhoff', []).filter(r => r.R);
+      const save = () => put('lab_rows_kirchhoff', rows);
       const built = () => IDS.every(k => S.placed[k]) && S.red && S.black;
       const live = () => S.on && built();
       const supply = () => S.on ? S.set * 1.018 : 0;
@@ -55,9 +64,10 @@
       const add = (p, x, y, z) => [p[0] + x, p[1] + y, p[2] + z];
       const metal = std(0xd5d8dc, { metalness: 0.85, roughness: 0.28 }), black = std(0x141518, { roughness: 0.55 }), white = std(0xe9e9e4, { roughness: 0.5 }), cream = std(0xe6dfc6, { roughness: 0.8 }), red = std(0xc62a22, { roughness: 0.45 });
       const face = (w, h, tw, th, draw, x, y, z, flat, par) => { const t = E.tex(tw, th, draw); t.anisotropy = 8; const m = M(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: 0.6 }), x, y, z, par); if (flat) m.rotation.x = -Math.PI / 2; return m; };
-      const screen = (w, h, x, y, z, par, flat) => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 220; const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; const m = M(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t }), x, y, z, par); if (flat) m.rotation.x = -Math.PI / 2;
-        return (a, b, bg, fg) => { const c = cv.getContext('2d'); c.fillStyle = bg; c.fillRect(0, 0, 512, 220); c.textAlign = 'center'; c.font = '700 96px monospace'; c.fillStyle = fg[0]; c.fillText(a, 256, 98); c.font = '700 72px monospace'; c.fillStyle = fg[1]; c.fillText(b, 256, 196); t.needsUpdate = true; }; };
-      const pick = (mesh, ar, en, click) => E.addPickable({ mesh: mesh, name: { ar: ar, en: en }, dist: 3, click: () => { click(); update(); } });
+      const plane = (w, h, cw, ch, x, y, z, par, flat) => { const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.anisotropy = 8; const m = M(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t }), x, y, z, par); if (flat) m.rotation.x = -Math.PI / 2; return draw => { draw(cv.getContext('2d')); t.needsUpdate = true; }; };
+      const screen = (w, h, x, y, z, par, flat) => { const paint = plane(w, h, 512, 220, x, y, z, par, flat);
+        return (a, b, bg, fg) => paint(c => { c.fillStyle = bg; c.fillRect(0, 0, 512, 220); c.textAlign = 'center'; c.font = '700 96px monospace'; c.fillStyle = fg[0]; c.fillText(a, 256, 98); c.font = '700 72px monospace'; c.fillStyle = fg[1]; c.fillText(b, 256, 196); }); };
+      const pick = (mesh, ar, en, click) => { const name = { ar: ar, en: en }; E.addPickable({ mesh: mesh, name: name, dist: 3, click: () => { click(); update(); } }); return name; };
       const locked = () => { if (S.on) E.toast(L({ ar: 'اقفل الباور الأول.', en: 'Switch the power off first.' }), 'bad'); return S.on; };
 
       const CX = 0.02, CZ = 0.56, Y = TOP + 0.062;
@@ -88,10 +98,49 @@
       IDS.forEach((k, i) => {
         const home = [-0.22 + i * 0.1, TOP + 0.02, 0.84], g = box(0.056, 0.032, 0.03, cream, home[0], home[1], home[2]);
         [-0.022, 0.022].forEach(x => { box(0.01, 0.002, 0.03, white, x, 0.017, 0, g); E.cyl(0.0028, 0.0028, 0.022, metal, x, -0.022, 0, g); });
-        face(0.046, 0.022, 230, 110, c => { c.fillStyle = '#e6dfc6'; c.fillRect(0, 0, 230, 110); c.strokeStyle = c.fillStyle = '#222'; c.lineWidth = 5; c.beginPath(); c.moveTo(5, 35); c.lineTo(60, 35); for (let j = 0; j < 7; j++) c.lineTo(70 + j * 15, j % 2 ? 48 : 22); c.lineTo(170, 35); c.lineTo(225, 35); c.stroke(); c.font = '700 34px sans-serif'; c.textAlign = 'center'; c.fillText(k + ' 100Ω 5W', 115, 95); }, 0, 0.0172, 0, true, g);
-        blocks[k] = { m: g, home: home };
-        pick(g, 'المقاومة ' + k + ' = 100Ω', 'Resistor ' + k + ' = 100Ω', () => { if (S.on) { S.part = k; return; } S.placed[k] = !S.placed[k]; S.part = null; });
+        const label = plane(0.046, 0.026, 230, 130, 0, 0.0172, 0, g, true);
+        blocks[k] = { m: g, home: home, label: label };
+        blocks[k].name = pick(g, k + ' = 100Ω', 'Resistor ' + k + ' = 100Ω', () => { if (S.on) { S.part = k; return; } S.placed[k] = !S.placed[k]; S.part = null; });
       });
+      const relabel = () => IDS.forEach(k => {
+        const b = blocks[k], v = ohms(VAL[k]);
+        b.label(c => { c.fillStyle = '#e6dfc6'; c.fillRect(0, 0, 230, 130); c.fillStyle = '#111'; c.textAlign = 'center'; c.font = '700 34px sans-serif'; c.fillText(k, 115, 40); c.font = '700 62px sans-serif'; c.fillText(v, 115, 108); });
+        b.name.ar = 'المقاومة ' + k + ' = ' + v; b.name.en = 'Resistor ' + k + ' = ' + v;
+      });
+      relabel();
+
+      box(0.2, 0.03, 0.3, std(0x2f4f7a), -0.47, TOP + 0.015, 0.55);
+      const tray = [];
+      for (let i = 0; i < 16; i++) tray.push(box(0.036, 0.022, 0.022, cream, -0.53 + (i % 3) * 0.058, TOP + 0.042, 0.44 + Math.floor(i / 3) * 0.044));
+      face(0.19, 0.05, 380, 100, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 380, 100); c.fillStyle = '#111'; c.textAlign = 'center'; c.font = '700 52px sans-serif'; c.fillText('المقاومات', 190, 68); }, -0.47, TOP + 0.032, 0.675, true);
+
+      document.querySelectorAll('.kpick,[data-a="choose"]').forEach(n => n.remove());
+      const ov = document.createElement('div'); ov.className = 'kpick'; ov.hidden = true; ov.dir = 'rtl';
+      ov.innerHTML = '<p></p><div class="kpg">' + STOCK.map((v, i) => '<button type="button" data-i="' + i + '"><i></i>' + ohms(v) + '</button>').join('') + '</div><div class="kpf"><button type="button" class="btn main" data-a="ok">ركّبهم</button><button type="button" class="btn" data-a="x">رجوع</button></div>';
+      document.body.appendChild(ov);
+      let chosen = [];
+      const mark = () => {
+        ov.querySelectorAll('[data-i]').forEach(b => b.classList.toggle('sel', chosen.indexOf(+b.dataset.i) >= 0));
+        ov.querySelector('p').textContent = 'اختار 3 مقاومات: ' + IDS.map((k, i) => k + ' = ' + (i < chosen.length ? ohms(STOCK[chosen[i]]) : '؟')).join('  ،  ') + (rows.length ? ' (تغييرهم بيمسح القراءات)' : '');
+      };
+      const choose = () => { if (locked()) return; chosen = []; mark(); ov.hidden = false; };
+      ov.onclick = e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.i) { const i = +b.dataset.i, at = chosen.indexOf(i); if (at >= 0) chosen.splice(at, 1); else if (chosen.length < 3) chosen.push(i); return mark(); }
+        if (b.dataset.a === 'ok') {
+          if (chosen.length < 3) return mark();
+          const next = { R1: STOCK[chosen[0]], R2: STOCK[chosen[1]], R3: STOCK[chosen[2]] };
+          if (IDS.some(k => next[k] !== VAL[k])) { rows = []; save(); }
+          VAL = next; put('lab_kir_R', VAL); relabel();
+          IDS.forEach(k => { S.placed[k] = true; });
+          update();
+        }
+        ov.hidden = true;
+      };
+      window.addEventListener('hashchange', () => { ov.hidden = true; });
+      tray.forEach(m => pick(m, 'علبة المقاومات', 'Resistor box', choose));
+      const bar = document.querySelector('.kgb div');
+      if (bar) { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'choose'; b.textContent = 'المقاومات'; b.addEventListener('click', choose); bar.prepend(b); }
 
       const POS = { kvl: { R1: [0, 2], R2: [1, 2], R3: [2, 2] }, kcl: { R3: [0, 2], R1: [1, 2], R2: [1, 3] }, par: { R1: [1, 2], R2: [1, 3], R3: [1, 4] } };
       const ENDS = { kvl: ['R1a', 'R3b'], kcl: ['R3a', 'R1b'], par: ['R1a', 'R1b'] };
@@ -138,7 +187,7 @@
       body.innerHTML = '<div class="kir"><div dir="ltr">' + KINDS.map(k => '<button type="button" class="btn" data-kind="' + k + '"></button>').join('') + '</div><p data-k="hint"></p><div dir="ltr">' + IDS.concat('Vt').map(k => '<button type="button" class="btn" data-part="' + k + '">' + (k === 'Vt' ? 'Vt (الكل)' : k) + '</button>').join('') +
         '</div><div dir="ltr"><input data-k="v" inputmode="decimal" placeholder="V" aria-label="V"><input data-k="i" inputmode="decimal" placeholder="I (A)" aria-label="I"><button type="button" class="btn main" data-a="rec"></button></div><p data-k="sum" dir="ltr"></p></div>';
       const q = k => body.querySelector('[data-k="' + k + '"]'), rec = body.querySelector('[data-a="rec"]');
-      const get = p => rows.find(r => r.kind === S.kind && r.part === p);
+      const row = p => rows.find(r => r.kind === S.kind && r.part === p);
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.kind && b.dataset.kind !== S.kind) { Object.assign(S, { kind: b.dataset.kind, placed: {}, red: false, black: false, on: false, part: null }); q('v').value = q('i').value = ''; }
@@ -148,19 +197,19 @@
           if (!live() || !S.part) return E.toast(L({ ar: 'كمّل الدايرة وشغّل الباور واختار هتقيس إيه.', en: 'Complete the circuit, switch on and choose what to measure.' }), 'bad');
           if (!(V > 0) || (S.part !== 'Vt' && !(I > 0))) return E.toast(L({ ar: 'اكتب القراءة (V و A).', en: 'Type the readings (V and A).' }), 'bad');
           rows = rows.filter(r => !(r.kind === S.kind && r.part === S.part));
-          rows.push({ kind: S.kind, part: S.part, V: V, I: I || 0, E: supply() }); save(); q('v').value = q('i').value = '';
+          rows.push({ kind: S.kind, part: S.part, V: V, I: I || 0, E: supply(), R: VAL }); save(); q('v').value = q('i').value = '';
           E.toast(L({ ar: 'اتسجلت في الكشكول.', en: 'Saved in your notebook.' }));
         }
         update();
       };
       function hint() {
-        if (!IDS.every(k => S.placed[k])) return { ar: 'دوس على R1 و R2 و R3 اللي على الترابيزة عشان تركبهم.', en: 'Click R1, R2 and R3 on the table to plug them in.' };
+        if (!IDS.every(k => S.placed[k])) return { ar: 'اختار 3 مقاومات من العلبة، أو دوس على اللي على الترابيزة.', en: 'Choose three resistors from the box, or click the ones on the table.' };
         if (!S.black || !S.red) return { ar: 'دوس على الطرف الأحمر والأسود بتوع الباور عشان توصل السلكين.', en: 'Click the red and black supply terminals to connect the leads.' };
         if (!S.on) return { ar: 'اظبط 5 فولت وشغّل الباور.', en: 'Set 5 V and switch on.' };
         return { ar: 'دوس على مقاومة تقيسها لوحدها، أو Vt تقيس الكل. دوس على الملتيميتر يبدّل V و A.', en: 'Click a resistor to measure it alone, or Vt for all. Click the multimeter to switch V / A.' };
       }
       function sums() {
-        const v = p => get(p) && get(p).V, i = p => get(p) && get(p).I, f = (x, n) => x.toFixed(n);
+        const v = p => row(p) && row(p).V, i = p => row(p) && row(p).I, f = (x, n) => x.toFixed(n);
         if (S.kind === 'kvl') return IDS.every(v) && v('Vt') ? 'V1+V2+V3 = ' + f(v('R1') + v('R2') + v('R3'), 2) + ' V  |  Vt = ' + f(v('Vt'), 2) + ' V' : '';
         if (!IDS.every(i)) return '';
         if (S.kind === 'kcl') return 'I1+I2 = ' + f(i('R1') + i('R2'), 3) + ' A  |  I3 = ' + f(i('R3'), 3) + ' A';
@@ -171,7 +220,7 @@
         if (built() && !S.part) S.part = 'R1';
         if (S.kind !== 'kvl' && S.part === 'Vt') S.part = 'R1';
         rewire();
-        const s = solve(S.kind, supply(), REAL), on = live() && S.part;
+        const s = solve(S.kind, supply(), real(VAL)), on = live() && S.part;
         psu(S.on ? supply().toFixed(2) + 'V' : '', S.on ? (live() ? s.I.Vt.toFixed(3) : '0.000') + 'A' : '', '#0b1210', ['#ff4a3d', '#4aa8ff']);
         meter(on ? s[S.mode][S.part].toFixed(S.mode === 'V' ? 2 : 3) : (S.mode === 'V' ? '0.00' : '0.000'), 'DC ' + S.mode, '#9fb59a', ['#111', '#111']);
         q('hint').textContent = guided ? L(hint()) : '';
