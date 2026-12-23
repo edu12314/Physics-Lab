@@ -1,0 +1,40 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>All lab laws</title><style>*{box-sizing:border-box;margin:0;padding:0}
+body{background:#eef2f7;color:#14213d;font:15.5px/1.75 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+main{max-width:800px;margin:auto;padding:12px}
+nav{position:sticky;top:0;z-index:9;display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;background:#eef2f7}
+nav a,nav button,.go{font:inherit;font-weight:700;border:0;border-radius:99px;padding:8px 16px;background:#fff;color:#14213d;text-decoration:none;box-shadow:0 1px 4px #14213d22;cursor:pointer}
+nav button{background:#e4572e;color:#fff;margin-inline-start:auto}
+header{border-radius:16px;padding:26px 22px;color:#fff;background-color:#14213d;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:22px 22px}
+header h1{font-size:1.6rem;line-height:1.5}
+section{--c:#1d6fb8;background:#fff;border-radius:16px;margin-top:16px;padding:18px;border-top:8px solid var(--c)}
+section:nth-of-type(5n+2){--c:#7b4bb7}section:nth-of-type(5n+3){--c:#12806a}section:nth-of-type(5n+4){--c:#c2571a}section:nth-of-type(5n){--c:#b8325f}
+h2{font-size:1.3rem;color:var(--c);margin-bottom:10px}
+h3{font-size:1.02rem;margin:18px 0 6px;padding-bottom:3px;border-bottom:2px solid #e3e8f0;color:var(--c)}
+ol,ul{padding-inline-start:6px}li{margin:3px 0;list-style:none}
+.go{display:inline-block;background:var(--c,#1d6fb8);color:#fff;font-size:.9rem}
+.f{direction:ltr;text-align:center;font:700 1rem/1.6 ui-monospace,"DejaVu Sans Mono",monospace;background:#f3f6fb;border:1.5px solid #d5deea;border-radius:10px;padding:8px;margin:8px 0}
+.q{background:#f6f8fc;border-radius:10px;padding:8px 12px;margin:8px 0}.q b{display:block;color:var(--c)}
+.pdf nav,.pdf .go{display:none}.pdf section{border-radius:0}</style></head><body><main>
+<nav><a href="index.html">Lab</a><a href="summary-en.html">Exam summary</a><a href="laws.html">عربي</a><button id="dl" data-busy="Preparing…" data-file="laws-en.pdf">Download PDF</button></nav>
+<header><h1>All lab laws</h1></header>
+<section><h2>Simple pendulum</h2><a class="go" href="index.html#/pendulum">Open experiment</a><div class="f">T = t / N</div><div class="f">T = 2π √(L / g)</div><div class="f">T² = (4π² / g) L</div><div class="f">g = 4π² / slope</div><div class="f">f = 1 / T</div></section><section><h2>Capacitor</h2><a class="go" href="index.html#/capacitor">Open experiment</a><div class="f">Q = C V</div><div class="f">τ = R C</div><div class="f">V = V0 e^(-t/RC)   (discharge)</div><div class="f">V = V0 (1 - e^(-t/RC))   (charge)</div><div class="f">ln V = ln V0 - t/RC</div><div class="f">slope = -1/RC</div><div class="f">E = ½ C V²</div></section><section><h2>Viscosity</h2><a class="go" href="index.html#/viscosity">Open experiment</a><div class="f">F = 6 π η r w</div><div class="f">W = (4/3) π r³ ρ1 g</div><div class="f">Fb = (4/3) π r³ ρ2 g</div><div class="f">W = Fb + F</div><div class="f">η = (2g/9)(ρ1 - ρ2) r² / w</div><div class="f">w = distance / t</div></section><section><h2>Ohm’s law</h2><a class="go" href="index.html#/ohm">Open experiment</a><div class="f">V = I R</div><div class="f">Rs = R1 + R2 + ...</div><div class="f">1/Rp = 1/R1 + 1/R2 + ...</div><div class="f">P = V I = I² R = V² / R</div><div class="f">R = ρ L / A</div></section><section><h2>Kirchhoff</h2><a class="go" href="index.html#/kirchhoff">Open experiment</a><div class="f">ΣI in = ΣI out</div><div class="f">ΣV (closed loop) = 0</div><div class="f">series: same I , V = V1 + V2 + V3</div><div class="f">parallel: same V , I = I1 + I2 + I3</div></section><section><h2>General</h2><div class="f">slope = (y2 - y1) / (x2 - x1)</div><div class="f">error % = |exp - theory| / theory x 100</div></section><section><h2>Thermal expansion</h2><p>Not in this lab. <a href="https://www.youtube.com/results?search_query=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D8%A7%D9%84%D8%AA%D9%85%D8%AF%D8%AF+%D8%A7%D9%84%D8%AD%D8%B1%D8%A7%D8%B1%D9%8A+%D9%85%D8%B9%D9%85%D9%84+%D9%81%D9%8A%D8%B2%D9%8A%D8%A7%D8%A1">Search YouTube for an explanation</a></p></section>
+</main><script src="lib/html2canvas.min.js"></script><script src="lib/jspdf.umd.min.js"></script><script>document.querySelectorAll('li').forEach(li=>li.prepend(li.parentNode.tagName==='OL'?[...li.parentNode.children].indexOf(li)+1+'. ':'• '));
+const btn=document.getElementById('dl');
+btn.onclick=async()=>{const t=btn.textContent;btn.disabled=true;btn.textContent=btn.dataset.busy;
+try{await document.fonts.ready;const pdf=new jspdf.jsPDF('p','mm','a4'),W=190,H=277;let y=10;
+for(const el of document.querySelectorAll('main>header,main>section')){
+document.body.classList.add('pdf');
+const top=el.getBoundingClientRect().top,cuts=[...el.querySelectorAll('h3,li,.q,.f,p')].map(n=>(n.matches('h3')?n.getBoundingClientRect().top:n.getBoundingClientRect().bottom)-top);
+const cssW=el.offsetWidth,cssH=el.offsetHeight,c=await html2canvas(el,{scale:2,backgroundColor:'#fff'});
+document.body.classList.remove('pdf');
+const k=W/cssW;let from=0;
+if(cssH*k>H-(y-10)&&y>H/2){pdf.addPage();y=10}
+while(from<cssH-1){const room=(H-(y-10))/k;let to=cssH;
+if(cssH-from>room){const ok=cuts.filter(v=>v>from+40&&v<=from+room);to=ok.length?Math.max(...ok):from+room}
+const s=c.width/cssW,p=document.createElement('canvas');p.width=c.width;p.height=Math.ceil((to-from)*s);
+p.getContext('2d').drawImage(c,0,from*s,c.width,p.height,0,0,c.width,p.height);
+pdf.addImage(p.toDataURL('image/jpeg',.92),'JPEG',10,y,W,(to-from)*k);y+=(to-from)*k;from=to;
+if(from<cssH-1){pdf.addPage();y=10}}
+y+=4}
+pdf.save(btn.dataset.file)}catch(e){window.print()}
+document.body.classList.remove('pdf');btn.disabled=false;btn.textContent=t};</script></body></html>
