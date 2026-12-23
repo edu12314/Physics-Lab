@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" font-family="sans-serif" font-size="20" fill="#1d3f86">
+<rect width="600" height="800" fill="#fbfaf4"/>
+<text x="300" y="32" text-anchor="middle" font-size="24">Section 6 - Kirchhoff’s laws</text>
+<path d="M80 50H520V220H80ZM300 50V220M80 85H520M80 185H520" fill="none" stroke="#222"/>
+<text x="160" y="75">KVL</text><text x="380" y="75">V (V)</text>
+<text x="110" y="115">R1 = 100 Ω</text><text x="340" y="115">V1 = 1.69</text>
+<text x="110" y="145">R2 = 100 Ω</text><text x="340" y="145">V2 = 1.7</text>
+<text x="110" y="175">R3 = 100 Ω</text><text x="340" y="175">V3 = 1.7</text>
+<text x="110" y="210">Supply Vt</text><text x="340" y="210">5.09</text>
+<g fill="none" stroke="#222" stroke-width="2"><path d="M120 320V260H170M230 260H270M330 260H370M430 260H480V370H120V332M100 320H140M108 332H132"/><path d="M170 250h60v20h-60zM270 250h60v20h-60zM370 250h60v20h-60z"/><path d="M160 260v40h80v-40M260 260v40h80v-40M360 260v40h80v-40"/></g>
+<g text-anchor="middle"><text x="200" y="244">R1</text><text x="300" y="244">R2</text><text x="400" y="244">R3</text><text x="200" y="320">V1</text><text x="300" y="320">V2</text><text x="400" y="320">V3</text></g>
+<path d="M50 400H550V570H50ZM230 400V570M390 400V570M50 435H550M50 535H550" fill="none" stroke="#222"/>
+<text x="70" y="425">KCL: Resistor</text><text x="285" y="425">V (V)</text><text x="450" y="425">I (A)</text>
+<text x="80" y="465">R1 = 100</text><text x="260" y="465">V1 = 1.7</text><text x="420" y="465">I1 = 0.017</text>
+<text x="80" y="495">R2 = 100</text><text x="260" y="495">V2 = 1.7</text><text x="420" y="495">I2 = 0.017</text>
+<text x="80" y="525">R3 = 100</text><text x="260" y="525">V3 = 3.39</text><text x="420" y="525">I3 = 0.034</text>
+<text x="60" y="560" font-size="18">R1, R2 parallel</text><text x="270" y="560">V1 = V2</text><text x="410" y="560">I1 + I2 = I3</text>
+<g fill="none" stroke="#222" stroke-width="2"><path d="M120 690V620H170M250 620H480V750H120V702M100 690H140M108 702H132M300 620V750M460 620V750M380 620V750"/><path d="M170 610h80v20h-80zM290 660h20v50h-20zM450 660h20v50h-20z"/><path d="M160 620v45h100v-45"/></g>
+<g text-anchor="middle"><text x="210" y="604">R3</text><text x="210" y="688">V</text><text x="332" y="692">R1</text><text x="380" y="780">V1 = V2</text><text x="432" y="692">R2</text></g>
+</svg>
