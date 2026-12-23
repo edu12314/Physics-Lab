@@ -6,6 +6,7 @@ window.LAB_DATA.capacitor = {
   board: { ar: 'ln V = ln V₀ − t / RC   ،   τ = RC', en: 'ln V = ln V₀ − t / RC   ,   τ = RC' },
   table: { x: 0.02, z: 1.3, yaw: 0, pitch: -0.78 },
   zoom: 17,
+  seat: step => step >= 6 ? { x: 0.45, z: 1.28, pitch: -0.6, fov: 54 } : { z: 1.3, pitch: -0.56, fov: 62 },
   stations: [
     { id: 'setView', label: { ar: 'لوحة القطع', en: 'Components' }, pos: { x: -0.62, z: 1.02, yaw: 0, pitch: -1.0 } },
     { id: 'kitView', label: { ar: 'جهاز التدريب', en: 'Training kit' }, pos: { x: 0.33, z: 1.02, yaw: 0, pitch: -1.0 } },
@@ -886,10 +887,8 @@ window.LAB_DATA.capacitor = {
       if (!found) {
         b.textContent = x.goBtn;
         b.onclick = () => {
-          if (meta.station !== 'benchL') return E.goTo('table');
           const g = loose[st.item] ? loose[st.item].group.position : null;
-          if (!g) return E.goTo('benchL');
-          E.goTo({ x: -2.3, z: g.z, yaw: PI / 2, pitch: -0.55 });
+          E.fetchPart(b, meta.station !== 'benchL' ? 'table' : g ? { x: -2.3, z: g.z, yaw: PI / 2, pitch: -0.55 } : 'benchL', loose[st.item]);
         };
       } else { b.textContent = x.useBtn; b.onclick = () => { E.goTo('table'); useStep(S.step); }; }
       n.querySelector('.sbbtns').appendChild(b); E.setStepBar(n);

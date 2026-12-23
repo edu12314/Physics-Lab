@@ -42,7 +42,7 @@
   window.LAB_DATA.kirchhoff = {
     title: { ar: 'قانونا كيرشوف', en: "Kirchhoff's laws" }, formula: 'ΣV = 0 , ΣI = 0',
     board: { ar: 'KVL: Vt = V₁+V₂+V₃   ،   KCL: I₃ = I₁+I₂', en: 'KVL: Vt = V1+V2+V3   ,   KCL: I3 = I1+I2' },
-    table: { x: 0.05, z: 1.3, yaw: 0, pitch: -0.72 }, zoom: 16,
+    table: { x: 0.05, z: 1.3, yaw: 0, pitch: -0.72 }, zoom: 16, seat: { z: 1.32, pitch: -0.48, fov: 48 },
     tut1: { ar: 'هتختار 3 مقاومات من العلبة وتوصلهم توالي، وبعدين مختلط، وبعدين توازي، وتقيس V و I.', en: 'Choose three resistors from the box, connect them in series, mixed and parallel, and measure V and I.' },
     goal: { ar: 'تحقيق قانوني كيرشوف للجهد والتيار.', en: "Verify Kirchhoff's voltage and current laws." },
     theory: { ar: ['KVL: مجموع فروق الجهد في أي مسار مغلق = صفر، يعني Vt = V₁+V₂+V₃.', 'KCL: مجموع التيارات الداخلة لنقطة = مجموع الخارجة، يعني I₃ = I₁+I₂.', 'في التوازي الجهد ثابت والتيار بيتقسم. في التوالي التيار ثابت والجهد بيتقسم.', 'I = V / R'],

@@ -16,6 +16,7 @@ window.LAB_DATA.viscosity = {
   board: { ar: 'r² (رأسي) مع w (أفقي)', en: 'r² (y axis) against w (x axis)' },
   table: { x: 0.15, z: 1.55, yaw: 0, pitch: -0.3 },
   zoom: 4,
+  seat: { z: 1.65, pitch: -0.14, fov: 56 },
   tut1: {
     ar: 'هتقيس قطر 3 كور بالمايكروميتر، وترمي كل كورة في أنبوبة الجلسرين، وتقيس زمن نزولها بين العلامتين (30 سم)، وبعدين ترسم r² مع w وتحسب اللزوجة η.',
     en: 'Measure 3 balls with the micrometer, drop each into the glycerin tube, time its fall between the two marks (30 cm), then plot r² against w and find the viscosity η.'
@@ -197,7 +198,7 @@ window.LAB_DATA.viscosity = {
       b.onclick = () => {
         if (found) { E.goTo('table'); useStep(S.step); return; }
         const p = loose[st.item].group.position;
-        E.goTo(meta.station === 'benchB' ? { x: p.x, z: -2.0, yaw: 0, pitch: -0.55 } : { x: -2.3, z: p.z, yaw: Math.PI / 2, pitch: -0.55 });
+        E.fetchPart(b, meta.station === 'benchB' ? { x: p.x, z: -2.0, yaw: 0, pitch: -0.55 } : { x: -2.3, z: p.z, yaw: Math.PI / 2, pitch: -0.55 }, loose[st.item]);
       };
       n.querySelector('.sbbtns').appendChild(b); E.setStepBar(n);
     }

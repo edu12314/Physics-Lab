@@ -18,6 +18,7 @@
         (cap ? btn('bRec', T('سجّل', 'Record'), 'go') : btn('bS3', T('صفّر', 'Reset')) + btn('bAdd', T('سجّل', 'Record'), 'go')) +
         btn('more', '⋯') +
       '</div>' +
+      (cap ? '<div class="trow">' + btn('meter', '') + '</div>' : '') +
       (cap ? '<div class="trow man">' + btn('bS1', T('ابدأ', 'Start')) + btn('bS2', T('وقّف', 'Stop')) + btn('bS3', T('صفّر', 'Reset')) + '</div>'
         : '<div class="trow len"><span>L</span><input type="range" data-r="Lr" step="0.5" aria-label="L"><output></output></div>' +
           '<div class="trow run">' + btn('a-', '−') + '<output class="ang"></output>' + btn('a+', '+') + btn('bRel', T('اسحب وسيب', 'Release'), 'go') + btn('bStop', T('وقّف الكرة', 'Stop bob')) + '</div>') +
@@ -27,7 +28,7 @@
       '</div>';
     const q = s => bar.querySelector(s);
     el = { clock: q('.tclock b'), note: q('.tclock small'), sup: q('[data-a=bSup]'), man: q('.man'), len: q('.len'), run: q('.run'), extra: q('.extra'),
-      range: q('[data-r]'), lOut: q('.len output'), ang: q('.ang'), aut: q('[data-a=Aut]'), spd: q('[data-a=sSpd]'), n: q('[data-a=nOsc]') };
+      meter: q('[data-a=meter]'), range: q('[data-r]'), lOut: q('.len output'), ang: q('.ang'), aut: q('[data-a=Aut]'), spd: q('[data-a=sSpd]'), n: q('[data-a=nOsc]') };
   }
 
   const fire = (node, type) => node.dispatchEvent(new Event(type, { bubbles: true }));
@@ -35,6 +36,7 @@
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;
     if (a === 'more') more = !more;
+    else if (a === 'meter') { const E = window.LabEngine; if (E.at('meterView')) E.goTo('table'); else { E.goTo('meterView'); E.zoom = 1.7; } }
     else if (a === 'a-' || a === 'a+') { const r = P('Ar'); r.value = +r.value + (a === 'a+' ? 1 : -1); fire(r, 'input'); }
     else if (a === 'sSpd') { const s = P('sSpd'); s.selectedIndex = (s.selectedIndex + 1) % s.options.length; fire(s, 'change'); }
     else if (a === 'nOsc') { const n = P('Nin'); n.value = +n.value >= 30 ? 5 : +n.value + 5; }
@@ -56,6 +58,7 @@
     if (cap) {
       set(el.clock, P('clk').textContent); set(el.note, P('stat').textContent);
       set(el.sup, P('bSup').textContent);
+      set(el.meter, window.LabEngine.at('meterView') ? T('🪑 ارجع اقعد', '🪑 Back to my seat') : T('🔍 اقرا الملتيميتر', '🔍 Read the multimeter'));
       el.man.hidden = P('Aut').checked;
     } else {
       const running = !P('pRun').hidden;

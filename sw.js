@@ -1,8 +1,8 @@
-const CACHE = 'physics-lab-v22';
+const CACHE = 'physics-lab-v23';
 const FILES = ['./', 'index.html', 'style.css', 'mobile.css', 'main.js', 'keys.js', 'bar.js', 'lib/three.min.js', 'Data/list.js', 'Data/decor.js', 'Data/notebook.js', 'Data/extras.js',
   'Data/pendulum/pendulum.js', 'Data/pendulum/doctor-graph.jpg', 'Data/pendulum/doctor-table.jpg',
   'Data/capacitor/capacitor.js', 'Data/capacitor/real.js', 'Data/capacitor/doctor-notebook.jpg', 'Data/ohm/ohm.js', 'Data/ohm/doctor-notebook.jpg',
-  'Data/viscosity/viscosity.js', 'Data/viscosity/doctor-paper.jpg', 'Data/kirchhoff/kirchhoff.js',
+  'Data/viscosity/viscosity.js', 'Data/viscosity/doctor-paper.jpg', 'Data/kirchhoff/kirchhoff.js', 'Data/kirchhoff/guide.js',
   'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

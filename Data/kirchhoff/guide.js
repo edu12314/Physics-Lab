@@ -1,6 +1,6 @@
 (function () {
   let def, E = null, picks = {}, flag = {}, set = 5, last = '', lastKind = 'kvl';
-  const IDS = ['R1', 'R2', 'R3'], TOL = { R1: 0.996, R2: 1.002, R3: 1.002 }, NAMES = { kvl: 'KVL', kcl: 'KCL', par: 'توازي' };
+  const en = () => document.documentElement.lang === 'en', T = (a, b) => en() ? b : a, IDS = ['R1', 'R2', 'R3'], TOL = { R1: 0.996, R2: 1.002, R3: 1.002 }, NAMES = { kvl: 'KVL', kcl: 'KCL', par: 'توازي' };
   Object.defineProperty(window.LAB_DATA, 'kirchhoff', { configurable: true, enumerable: true, get: () => def, set: v => {
     const create = v.create;
     v.create = function (engine) {
@@ -49,6 +49,7 @@
   }
   function switchTo(kind) { q('[data-kind="' + kind + '"]').click(); }
 
+  const name = k => k === 'par' ? T(NAMES.par, 'Parallel') : NAMES[k];
   function paint() {
     if (!E || !E.setStepBar || !location.hash.includes('kirchhoff') || !q('[data-kind]')) return;
     const sel = q('[data-kind].sel'), kind = sel ? sel.dataset.kind : 'kvl';
@@ -59,39 +60,39 @@
     const missing = IDS.find(k => picks[resName(k)] && picks[resName(k)].mesh.position.y < 0.95);
     let title, text, label, act, extra = null;
     if (missing) {
-      title = 'ركّب المقاومة ' + missing; text = 'دوس الزرار، أو اختار قيم تانية من العلبة.';
-      label = 'ركّب ' + missing; act = () => { if (flag.on) press('Power switch'); press(resName(missing)); };
-      extra = ['اختار القيم', () => { if (flag.on) press('Power switch'); press('Resistor box'); }];
+      title = T('ركّب المقاومة ', 'Plug in resistor ') + missing; text = T('دوس الزرار، أو اختار قيم تانية من العلبة.', 'Tap the button, or choose other values from the box.');
+      label = T('ركّب ', 'Plug ') + missing; act = () => { if (flag.on) press('Power switch'); press(resName(missing)); };
+      extra = [T('اختار القيم', 'Values'), () => { if (flag.on) press('Power switch'); press('Resistor box'); }];
     } else if (!flag['Red lead (+)'] || !flag['Black lead (−)']) {
-      const lead = !flag['Red lead (+)'] ? 'Red lead (+)' : 'Black lead (−)', nm = lead[0] === 'R' ? 'الأحمر' : 'الأسود';
-      title = 'وصّل السلك ' + nm; text = 'من أطراف الباور للمقاومات.';
-      label = 'وصّل ' + nm; act = () => { if (flag.on) press('Power switch'); press(lead); };
+      const lead = !flag['Red lead (+)'] ? 'Red lead (+)' : 'Black lead (−)', nm = lead[0] === 'R' ? T('الأحمر', 'red') : T('الأسود', 'black');
+      title = T('وصّل السلك ' + nm, 'Connect the ' + nm + ' lead'); text = T('من أطراف الباور للمقاومات.', 'From the supply terminals to the resistors.');
+      label = T('وصّل ', 'Connect ') + nm; act = () => { if (flag.on) press('Power switch'); press(lead); };
     } else if (!flag.on) {
-      title = 'شغّل الباور'; text = 'الجهد ' + set + ' فولت.'; label = 'شغّل'; act = () => press('Power switch');
+      title = T('شغّل الباور', 'Switch the power on'); text = T('الجهد ' + set + ' فولت.', 'Supply: ' + set + ' V.'); label = T('شغّل', 'Switch on'); act = () => press('Power switch');
     } else {
       const part = need(kind).find(p => !has(kind, p));
       if (part) {
-        title = 'قيس ' + (part === 'Vt' ? 'الكل (Vt)' : part); text = 'اقرا الملتيميتر وسجّل. V/A بيقلب بين الجهد والتيار.';
-        label = 'سجّل ' + part; act = () => record(kind, part);
+        title = T('قيس ', 'Measure ') + (part === 'Vt' ? T('الكل (Vt)', 'total (Vt)') : part); text = T('اقرا الملتيميتر وسجّل. V/A بيقلب بين الجهد والتيار.', 'Read the multimeter and record. V/A switches voltage and current.');
+        label = T('سجّل ', 'Record ') + part; act = () => record(kind, part);
         extra = ['V / A', () => press('Multimeter (V / A)')];
         if (q('[data-part="' + part + '"]') && !q('[data-part="' + part + '"]').classList.contains('sel')) q('[data-part="' + part + '"]').click();
       } else {
         const other = ['kvl', 'kcl', 'par'].find(k => need(k).some(p => !has(k, p)));
-        title = other ? 'خلصت ' + NAMES[kind] : 'خلصت التجربة';
-        text = other ? 'انقل على التوصيلة اللي بعدها.' : 'افتح كشكولك.';
-        label = other ? NAMES[other] : 'كشكولي'; act = () => other ? switchTo(other) : window.LAB_NOTEBOOK.open();
+        title = other ? T('خلصت ', 'Done: ') + name(kind) : T('خلصت التجربة', 'Experiment complete');
+        text = other ? T('انقل على التوصيلة اللي بعدها.', 'Move to the next connection.') : T('افتح كشكولك.', 'Open your notebook.');
+        label = other ? name(other) : T('كشكولي', 'Notebook'); act = () => other ? switchTo(other) : window.LAB_NOTEBOOK.open();
       }
     }
-    const key = [title, label, kind].join('|');
+    const key = [title, label, kind, en()].join('|');
     if (key === last) return;
     last = key;
     const n = document.createElement('div');
-    n.innerHTML = '<div class="sbhead"><span class="sbn">' + NAMES[kind] + '</span><b class="sbtitle">' + title + '</b></div><div class="sbtxt">' + text + '</div><div class="sbbtns" style="flex-wrap:wrap"></div>';
+    n.innerHTML = '<div class="sbhead"><span class="sbn">' + name(kind) + '</span><b class="sbtitle">' + title + '</b></div><div class="sbtxt">' + text + '</div><div class="sbbtns" style="flex-wrap:wrap"></div>';
     const box = n.querySelector('.sbbtns');
     const add = (t, fn, main) => { const b = document.createElement('button'); b.type = 'button'; b.className = main ? 'btn main' : 'btn'; b.textContent = t; b.onclick = () => { fn(); last = ''; paint(); }; box.appendChild(b); };
     add(label, act, true);
     if (extra) add(extra[0], extra[1]);
-    Object.keys(NAMES).filter(k => k !== kind).forEach(k => add(NAMES[k], () => switchTo(k)));
+    Object.keys(NAMES).filter(k => k !== kind && name(k) !== label).forEach(k => add(name(k), () => switchTo(k)));
     E.setStepBar(n);
   }
   setInterval(paint, 400);

@@ -4,6 +4,7 @@ window.LAB_DATA.pendulum = {
   title: { ar: 'البندول البسيط', en: 'Simple Pendulum' },
   formula: 'T = 2π √(L / g)',
   zoom: 0,
+  seat: { z: 1.65, pitch: -0.02, fov: 56 },
   table: window.matchMedia('(pointer:coarse)').matches ? { pitch: -0.02 } : {},
   board: { ar: 'T² = (4π² / g) · L', en: 'T² = (4π² / g) · L' },
 
@@ -236,7 +237,7 @@ window.LAB_DATA.pendulum = {
     const pend = new T.Group(); pend.position.copy(P); E.root.add(pend);
     const tg = new T.CylinderGeometry(0.0011, 0.0011, 1, 6); tg.translate(0, -0.5, 0);
     const thread = new T.Mesh(tg, threadMat); thread.castShadow = true; thread.visible = false; pend.add(thread);
-    const bob = E.sphere(window.matchMedia('(pointer:coarse)').matches ? 0.018 : 0.009, steel, 0, 0, 0, pend); bob.visible = false;
+    const bob = E.sphere(window.matchMedia('(pointer:coarse)').matches ? 0.024 : 0.009, steel, 0, 0, 0, pend); bob.visible = false;
 
     function rulerTexture() {
       return E.tex(2048, 64, (c, w, h) => {
@@ -562,8 +563,7 @@ window.LAB_DATA.pendulum = {
         b.textContent = x.goBtn;
         b.onclick = () => {
           const g = loose[st.item] ? loose[st.item].group.position : null;
-          if (!g) return E.goTo(meta.station || 'benchL');
-          E.goTo(meta.station === 'benchB' ? { x: g.x, z: -2.0, yaw: 0, pitch: -0.55 } : { x: -2.3, z: g.z, yaw: Math.PI / 2, pitch: -0.55 });
+          E.fetchPart(b, !g ? meta.station || 'benchL' : meta.station === 'benchB' ? { x: g.x, z: -2.0, yaw: 0, pitch: -0.55 } : { x: -2.3, z: g.z, yaw: Math.PI / 2, pitch: -0.55 }, loose[st.item]);
         };
       }
       else { b.textContent = x.useBtn; b.onclick = () => { E.goTo('table'); useStep(S.step); }; }

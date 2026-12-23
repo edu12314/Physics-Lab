@@ -205,6 +205,15 @@ E.setPanel = (node, title) => {
 };
 E.showPanel = v => { $('#panel').hidden = !v; };
 
+E.fetchPart = (btn, pose, part) => {
+  if (btn.dataset.at && part) { part.pk.click(); return; }
+  E.goTo(pose);
+  if (!part) return;
+  if (typeof pose === 'object') E.zoom = 1.7;
+  btn.dataset.at = '1';
+  btn.textContent = lang === 'ar' ? '✋ خد القطعة' : '✋ Pick it up';
+  E.toast(lang === 'ar' ? 'دي القطعة اللي حواليها الدايرة. دوس عليها أو على «خد القطعة».' : 'This is the ringed part. Tap it, or tap "Pick it up".', 'good');
+};
 E.addInv = item => {
   if (!E.inv.find(i => i.id === item.id)) { E.inv.push(item); E.bagPulse = true; }
   if (TOUCH) { E.held = item.id; if (E.mod && E.mod.onHold) E.mod.onHold(item.id); }
@@ -382,7 +391,7 @@ function showTutorial() {
 }
 function renderHudText() {
   const u = U();
-  $('#rotateTxt').textContent = lang === 'ar' ? 'لف الموبايل بالعرض عشان تكمل' : 'Rotate your phone to landscape to continue'; $('#backBtn').textContent = u.back; $('#standBtn').textContent = lang === 'ar' ? '🪑 قوم من على الكرسي' : '🪑 Stand up'; $('#checkHead').textContent = u.tasks; $('#ctrlHint').textContent = u.hint;
+  $('#rotateTxt').textContent = lang === 'ar' ? 'لف الموبايل بالعرض عشان تكمل' : 'Rotate your phone to landscape to continue'; $('#backBtn').textContent = u.back; paintSeat(); $('#checkHead').textContent = u.tasks; $('#ctrlHint').textContent = u.hint;
   $('#mClose').setAttribute('aria-label', u.close);
   $('#labLang').textContent = lang === 'ar' ? 'EN' : 'عربي';
   if (E.D) { $('#labTitle').textContent = tr(E.D.title); document.title = u.brand + ' | ' + tr(E.D.title); }
@@ -393,7 +402,7 @@ function renderHudText() {
 $('#checkHead').onclick = () => { if (!$('#check').classList.toggle('closed') && small()) $('#panel').classList.add('closed'); };
 $('#panelHead').onclick = () => { if (!$('#panel').classList.toggle('closed') && small()) $('#check').classList.add('closed'); };
 
-const sit = { on: false, k: 0, tilt: 0, chair: null };
+const sit = { on: false, k: 0, tilt: 0, dx: 0, dz: 0, fov: 0, chair: null };
 const small = () => window.matchMedia('(pointer:coarse), (max-width:860px)').matches;
 const ramp = (a, b, k) => { const x = Math.max(0, Math.min(1, (k - a) / (b - a))); return x * x * (3 - 2 * x); };
 function makeChair() {
@@ -405,21 +414,44 @@ function makeChair() {
   box(0.42, 0.16, 0.03, 0, 0.87, 0.19, pad);
   return g;
 }
-E.sit = () => {
+const SEAT = { z: 1.14, pitch: -0.7, fov: 50 };
+function sitDown() {
   const t = STATIONS.table;
   if (sit.on || (!mv && Math.hypot(player.x - t.x, player.z - t.z) > 1)) return;
-  if (!mv) E.goTo('table'); Math.min(0, -0.35 - (mv ? mv.tp : player.pitch));
+  if (!mv) E.goTo('table');
+  if (sit.on) return;
+  const to = mv ? { x: mv.tx, z: mv.tz, p: mv.tp } : { x: player.x, z: player.z, p: player.pitch };
+  const own = E.D && (typeof E.D.seat === 'function' ? E.D.seat(E.loadStep()) : E.D.seat);
+  const seat = Math.hypot(to.x - t.x, to.z - t.z) < 0.05 ? Object.assign({ x: to.x }, SEAT, own) : null;
+  sit.on = true;
+  sit.dx = seat ? seat.x - to.x : 0;
+  sit.dz = seat ? to.z - seat.z : 0;
+  sit.tilt = seat ? seat.pitch - to.p : Math.min(0, -0.35 - to.p);
+  sit.fov = seat ? seat.fov : S.fov - (TOUCH ? (E.D && E.D.zoom != null ? E.D.zoom : 8) : 5);
   if (!sit.chair || sit.chair.parent !== E.root) { sit.chair = makeChair(); E.root.add(sit.chair); }
   $('#lab').classList.add('focus');
-};
-E.stand = () => { sit.on = false; $('#lab').classList.remove('focus'); };
-$('#standBtn').onclick = () => E.stand();
+  paintSeat();
+}
+E.sit = sitDown;
+E.stand = () => { sit.on = false; $('#lab').classList.remove('focus'); paintSeat(); };
+function paintSeat() {
+  const ar = lang === 'ar';
+  $('#standBtn').textContent = sit.on ? (ar ? '🚶 قوم' : '🚶 Stand up') : (ar ? '🪑 اقعد' : '🪑 Sit');
+  $('#zoomLbl').textContent = ar ? 'تقريب' : 'Zoom';
+  $('#zoomIn').setAttribute('aria-label', ar ? 'قرّب' : 'Zoom in');
+  $('#zoomOut').setAttribute('aria-label', ar ? 'ابعد' : 'Zoom out');
+}
+const setZoom = z => { E.zoom = Math.max(1, Math.min(2.6, z)); };
+$('#zoomIn').onclick = () => setZoom(E.zoom * 1.3);
+$('#zoomOut').onclick = () => setZoom(E.zoom / 1.3);
+$('#gl').addEventListener('wheel', e => { e.preventDefault(); setZoom(E.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)); }, { passive: false });
+$('#standBtn').onclick = () => { if (sit.on) E.stand(); else { E.goTo('table'); } };
 function placeCamera(dt) {
   const calm = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   if (calm) sit.k = +sit.on;
   else if (!sit.on) sit.k = Math.max(0, sit.k - dt / 1.3);
   else if (!mv) sit.k = Math.min(1, sit.k + dt / 2);
-  const k = sit.k, t = STATIONS.table;
+  const k = sit.k, t = STATIONS.table, fz = t.z - sit.dz, fx = t.x + sit.dx;
   const pull = ramp(0, 0.4, k), down = ramp(0.4, 0.88, k);
   const look = Math.sin(Math.PI * ramp(0, 0.55, k));
   const lean = Math.sin(Math.PI * down);
@@ -427,14 +459,14 @@ function placeCamera(dt) {
   if (sit.chair) {
     const side = (1 - pull) * 0.7, c = Math.cos(t.yaw), n = Math.sin(t.yaw);
     sit.chair.visible = k > 0;
-    sit.chair.position.set(t.x + c * side + n * 0.14, 0, t.z - n * side + c * 0.14);
+    sit.chair.position.set(fx + c * side + n * 0.14, 0, fz - n * side + c * 0.14);
     sit.chair.rotation.y = t.yaw;
     if (k > 0 && k < 1) E.shadowDirty = true;
   }
   const fwd = 0.08 * lean + 0.04 * down;
-  camera.position.set(player.x - Math.sin(player.yaw) * fwd, player.eye - 0.34 * down + 0.015 * settle, player.z - Math.cos(player.yaw) * fwd);
+  camera.position.set(player.x - Math.sin(player.yaw) * fwd + sit.dx * down, player.eye - 0.34 * down + 0.015 * settle, player.z - Math.cos(player.yaw) * fwd - sit.dz * down);
   camera.rotation.set(player.pitch + sit.tilt * down - 0.3 * look - 0.16 * lean, player.yaw - 0.45 * look, 0, 'YXZ');
-  const fov = (S.fov - (TOUCH ? (E.D && E.D.zoom != null ? E.D.zoom : 8) : 5) * down) / E.zoom;
+  const fov = (S.fov + ((sit.fov || S.fov) - S.fov) * down) / E.zoom;
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
 E.goTo = (name, instant) => {
@@ -443,9 +475,10 @@ E.goTo = (name, instant) => {
   if (instant) sit.k = 0;
   vel.x = vel.z = 0;
   const s = typeof name === 'object' ? name : STATIONS[name]; if (!s) return;
-  if (instant) { Object.assign(player, { x: s.x, z: s.z, yaw: s.yaw, pitch: s.pitch }); mv = null; return; }
+  if (instant) { Object.assign(player, { x: s.x, z: s.z, yaw: s.yaw, pitch: s.pitch }); mv = null; if (name === 'table') sitDown(); return; }
   let dy = ((s.yaw - player.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
   mv = { fx: player.x, fz: player.z, fy: player.yaw, fp: player.pitch, tx: s.x, tz: s.z, ty: player.yaw + dy, tp: s.pitch, t: 0, dur: 0.9 };
+  if (name === 'table') sitDown();
 };
 function collide(p) {
   const R = 0.28;
@@ -581,6 +614,7 @@ function setupPointer() {
   window.addEventListener('keydown', e => {
     if (!running || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     const n = keyName(e); E.keys[n] = true;
+    if (sit.on && (n === 'w' || n === 'a' || n === 's' || n === 'd')) E.stand();
     if (n.startsWith('arrow') || n === ' ') e.preventDefault();
   });
   window.addEventListener('keyup', e => { E.keys[keyName(e)] = false; });

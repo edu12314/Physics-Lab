@@ -530,8 +530,16 @@ body.touch .lab{height:100dvh}
   .hud:has(.expPanel:not([hidden]):not(.closed)) .dock{display:none}
 }
 
-.standbtn{display:none;position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));min-height:48px;font-weight:700;pointer-events:auto;z-index:14}
-.lab.focus .standbtn{display:inline-flex;align-items:center}
+.seatbar{position:absolute;right:66px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;pointer-events:auto;z-index:14;white-space:nowrap}
+.seatbar button{min-height:44px;font-weight:700}
+.hud:has(.expPanel:not([hidden]):not(.closed)) .check.closed{display:none}
+.hud:has(#stepBar:not([hidden])) #panel.closed:has(.ohm){display:none !important}
+.zoomer{display:flex;align-items:center;gap:6px;padding:0 4px;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper)}
+.zoomer button{min-width:44px;font-size:1.4rem;border:0;box-shadow:none;background:transparent}
+.zoomer span{font-size:.8rem;font-weight:700}
+.hud:has(.check:not(.closed)) .seatbar,.hud:has(.expPanel:not([hidden]):not(.closed)) .seatbar{display:none}
+@media (pointer:coarse){.seatbar{right:auto;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));gap:6px}.zoomer span{display:none}.lab:not(.focus) .seatbar{bottom:136px}}
+@media (pointer:coarse) and (max-height:340px){.tbar .trow.len{top:56px}.tbar .trow.run{top:128px}.tbar .trow.run button{min-height:34px}}
 .lab.focus .joy{display:none}
 
 .xov{position:fixed;inset:0;z-index:200;background:rgba(10,14,22,.75);display:grid;place-items:center;padding:8px}

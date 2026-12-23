@@ -40,7 +40,7 @@
   window.LAB_DATA.ohm = {
     title: { ar: 'قانون أوم', en: "Ohm's law" }, formula: 'V = I · R',
     board: { ar: 'توالي: R₁+R₂   ،   توازي: R₁R₂/(R₁+R₂)', en: 'Series: R₁+R₂   ,   Parallel: R₁R₂/(R₁+R₂)' },
-    table: { x: 0.05, z: 1.3, yaw: 0, pitch: -0.72 }, zoom: 16,
+    table: { x: 0.05, z: 1.3, yaw: 0, pitch: -0.72 }, zoom: 16, seat: { z: 1.34, pitch: -0.48, fov: 46 },
     tut1: { ar: 'هتوصّل مقاومة (وبعدين مقاومتين توالي وتوازي) بالباور سبلاي، تغيّر الجهد 2، 4، 6، 8، 10 فولت، تقرا التيار من الشاشة وترسم V مع I.', en: 'Connect a resistor (then two in series and in parallel) to the power supply, set 2, 4, 6, 8, 10 V, read the current and plot V against I.' },
     goal: { ar: 'تحقيق قانون أوم وإيجاد المقاومة المكافئة للتوالي والتوازي.', en: "Verify Ohm's law and find the series and parallel equivalent resistance." },
     theory: { ar: ['التيار المار في موصل يتناسب طرديًا مع فرق الجهد بين طرفيه عند ثبوت درجة الحرارة: V = I·R.', 'رسم V مع I خط مستقيم يمر بنقطة الأصل وميله R. حوّل التيار من mA لأمبير.', 'التوالي: التيار له طريق واحد فالمقاومة تكبر والتيار يقل. التوازي: الجهد واحد على المقاومتين والتيار له طريقين فيزيد والمقاومة المكافئة تقل.', 'نسبة الخطأ = |العملي − النظري| ÷ النظري × 100. العملي من ميل الخط، والنظري من القانون.', 'توالي: R = R₁ + R₂. توازي: R = R₁R₂ / (R₁ + R₂).'],
@@ -164,7 +164,7 @@
       const q = k => body.querySelector('[data-k="' + k + '"]');
       const act = a => body.querySelector('[data-a="' + a + '"]');
       const panel = document.querySelector('#panel');
-      const tell = () => { if (guided && panel.classList.contains('closed')) E.toast(L(hint())); };
+      const tell = () => {};
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
         const a = b.dataset.a, kind = b.dataset.kind;
@@ -215,7 +215,33 @@
         const n = k => rows.filter(r => r.kind === k).length;
         body.querySelectorAll('[data-kind]').forEach(b => { const k = b.dataset.kind; b.classList.toggle('sel', k === S.kind); b.innerHTML = (k === 'Rs' || k === 'Rp' ? L(NAME[k]) : k) + '<small>' + n(k) + '/5</small>'; });
         document.querySelector('#checkContent').innerHTML = '<ul class="clist">' + KINDS.map(k => '<li class="' + (n(k) >= 5 ? 'done' : '') + '">' + L(NAME[k]) + ' (' + n(k) + '/5)</li>').join('') + '</ul>';
+        guideBar();
         E.shadowDirty = true;
+      }
+      const VOLTS = [2, 4, 6, 8, 10];
+      const press = en => { const p = E.pickables.find(x => x.name && x.name.en === en); if (p) p.click(); };
+      function guideBar() {
+        if (!guided) return;
+        const count = k => rows.filter(r => r.kind === k).length;
+        const miss = need().find(k => !S.placed[k]), lead = !S.black ? 'black' : !S.red ? 'red' : '';
+        let title, label, fn;
+        if (miss) { title = L({ ar: 'ركّب المقاومة ', en: 'Plug in ' }) + miss; label = L({ ar: 'ركّب ', en: 'Plug ' }) + miss; fn = () => { S.on = false; press('Resistor ' + miss + ' = ' + NOM[miss] + 'Ω'); }; }
+        else if (lead) { const red = lead === 'red'; title = L(red ? { ar: 'وصّل السلك الأحمر', en: 'Connect the red lead' } : { ar: 'وصّل السلك الأسود', en: 'Connect the black lead' }); label = L({ ar: 'وصّل السلك', en: 'Connect' }); fn = () => { S.on = false; press(red ? 'Red lead (+)' : 'Black lead (−)'); }; }
+        else if (!S.on) { title = L({ ar: 'شغّل الباور', en: 'Switch the power on' }); label = L({ ar: 'شغّل', en: 'Switch on' }); fn = () => { S.on = true; update(); }; }
+        else if (count(S.kind) < 5) {
+          const v = VOLTS.find(x => !rows.some(r => r.kind === S.kind && Math.round(r.V) === x)) || 2;
+          if (S.set !== v) { title = L({ ar: 'ارفع الجهد لـ ', en: 'Set the supply to ' }) + v + ' V'; label = L({ ar: 'اظبط ', en: 'Set ' }) + v + ' V'; fn = () => { S.set = v; S.off = rnd(0.06); update(); }; }
+          else { title = L({ ar: 'اقرا الشاشة وسجّل', en: 'Read the display and record' }); label = L({ ar: 'سجّل القراءة', en: 'Record' }); fn = () => { q('v').value = volts().toFixed(2); q('i').value = (amps() * 1000).toFixed(1); act('rec').click(); }; }
+        } else {
+          const other = KINDS.find(k => count(k) < 5);
+          title = other ? L({ ar: 'خلصت ', en: 'Done: ' }) + L(NAME[S.kind]) : L({ ar: 'خلصت التجربة', en: 'Experiment complete' });
+          label = other ? L(NAME[other]) : L({ ar: 'كشكولي', en: 'Notebook' });
+          fn = () => other ? body.querySelector('[data-kind="' + other + '"]').click() : window.LAB_NOTEBOOK.open();
+        }
+        const n = document.createElement('div');
+        n.innerHTML = '<div class="sbhead"><span class="sbn">' + L(NAME[S.kind]) + ' ' + Math.min(5, count(S.kind)) + '/5</span><b class="sbtitle">' + title + '</b></div><div class="sbbtns"></div>';
+        [[label, fn, 'btn main'], [L({ ar: 'اللوحة', en: 'Panel' }), () => head.click(), 'btn']].forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.className = a[2]; b.textContent = a[0]; b.onclick = a[1]; n.querySelector('.sbbtns').appendChild(b); });
+        E.setStepBar(n);
       }
       function onLang() {
         head.textContent = L({ ar: 'لوحة التجربة', en: 'Experiment panel' });
