@@ -86,7 +86,40 @@
     let sxy = 0, sxx = 0; pts.forEach(p => { sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) * (p[0] - mx); });
     return sxx ? { m: sxy / sxx, b: my - sxy / sxx * mx } : null;
   }
+  function sheet(g, rows) {
+    const cv = document.createElement('canvas'); cv.className = 'nbg'; cv.width = 1000; cv.height = 1420;
+    const c = cv.getContext('2d'), ml = 100, mt = 70, w = 850, h = 940;
+    const X = v => ml + v / g.xmax * w, Y = v => mt + h - v / g.ymax * h;
+    c.direction = 'ltr'; c.fillStyle = '#fbfaf4'; c.fillRect(0, 0, 1000, 1420);
+    const line = (x1, y1, x2, y2, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+    for (let i = 0; i <= 110; i++) line(ml + i / 110 * w, mt, ml + i / 110 * w, mt + h, i % 10 ? '#f3d9bd' : '#dca878', 1);
+    for (let i = 0; i <= 100; i++) line(ml, mt + h - i / 100 * h, ml + w, mt + h - i / 100 * h, i % 5 ? '#f3d9bd' : '#dca878', 1);
+    line(ml, mt - 25, ml, mt + h, '#33363d', 3); line(ml, mt + h, ml + w + 25, mt + h, '#33363d', 3);
+    const hand = n => n + 'px "Segoe Print", "Comic Sans MS", cursive';
+    c.fillStyle = '#33363d'; c.font = hand(22); c.textAlign = 'center';
+    for (let v = 0; v <= g.xmax; v += g.xstep) c.fillText(v, X(v), mt + h + 30);
+    c.textAlign = 'right'; for (let i = 1; i <= g.ymax / g.ystep; i++) c.fillText(i * g.ystep, ml - 10, Y(i * g.ystep) + 7);
+    c.fillText(g.x, ml + w, mt + h + 64); c.textAlign = 'left'; c.fillText(g.y, 20, 34);
+    const fits = [];
+    let ty = mt + h + 115;
+    g.series.forEach((s, n) => {
+      const pts = rows.filter(s.only).map(g.point);
+      pts.forEach(p => { c.strokeStyle = s.col; c.lineWidth = 2; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 9, 0, 7); c.stroke(); c.fillStyle = s.col; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 3, 0, 7); c.fill(); });
+      if (pts.length < 2) return;
+      const m = pts.reduce((a, p) => a + p[0] * p[1], 0) / pts.reduce((a, p) => a + p[0] * p[0], 0);
+      fits.push({ tag: s.tag, m: m });
+      const top = Math.min(g.xmax, g.ymax / m);
+      line(X(0), Y(0), X(top), Y(m * top), s.col, 2.5);
+      const v1 = 3 + n * 0.5, v2 = v1 + 4, i1 = v1 / m, i2 = v2 / m;
+      c.setLineDash([8, 6]); line(X(i1), Y(v1), X(i2), Y(v1), s.col, 2); line(X(i2), Y(v1), X(i2), Y(v2), s.col, 2); c.setLineDash([]);
+      c.fillStyle = s.col; c.textAlign = 'center'; c.font = hand(24); c.fillText(s.tag, X(top) - 4, Y(m * top) - 14);
+      c.textAlign = 'left'; c.font = hand(25);
+      c.fillText(s.tag + ' = ΔV / ΔI = (' + v2 + ' − ' + v1 + ') / ((' + i2.toFixed(1) + ' − ' + i1.toFixed(1) + ') × 10⁻³) = ' + (m * 1000).toFixed(1) + ' Ω', 40, ty); ty += 55;
+    });
+    return { canvas: cv, text: fits.length ? g.result(fits, lab) : L(lab, { ar: 'سجّل قراءتين على الأقل لكل توصيلة.', en: 'Record at least two readings per circuit.' }) };
+  }
   function paper(g, rows) {
+    if (g.series) return sheet(g, rows);
     const cv = document.createElement('canvas'); cv.className = 'nbg'; cv.width = 1200; cv.height = 800;
     const c = cv.getContext('2d'), ml = 90, mr = 30, mt = 40, mb = 80, w = 1200 - ml - mr, h = 800 - mt - mb;
     const pts = (g.only ? rows.filter(g.only) : rows).map(g.point);
