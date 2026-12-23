@@ -1,6 +1,6 @@
 {
-  "name": "معمل الفيزياء الافتراضي",
-  "short_name": "معمل الفيزياء",
+  "name": "Physics Laboratory",
+  "short_name": "Phy Lab",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
