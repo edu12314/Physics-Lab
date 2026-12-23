@@ -10,13 +10,13 @@ window.LAB_DATA = window.LAB_DATA || {};
 })();
 window.LAB_DATA.viscosity = {
   title: { ar: 'اللزوجة (قانون ستوكس)', en: "Viscosity (Stokes' law)" },
-  formula: 'η = (2g / 9) (ρ₁ − ρ₂) · r² / v',
-  board: { ar: 'r² (رأسي) مع v (أفقي)', en: 'r² (y axis) against v (x axis)' },
+  formula: 'η = (2g / 9) (ρ₁ − ρ₂) · r² / w',
+  board: { ar: 'r² (رأسي) مع w (أفقي)', en: 'r² (y axis) against w (x axis)' },
   table: { x: 0.15, z: 1.55, yaw: 0, pitch: -0.3 },
   zoom: 4,
   tut1: {
-    ar: 'هتقيس قطر 3 كور بالمايكروميتر، وترمي كل كورة في أنبوبة الجلسرين، وتقيس زمن نزولها بين العلامتين (30 سم)، وبعدين ترسم r² مع v وتحسب اللزوجة η.',
-    en: 'Measure 3 balls with the micrometer, drop each into the glycerin tube, time its fall between the two marks (30 cm), then plot r² against v and find the viscosity η.'
+    ar: 'هتقيس قطر 3 كور بالمايكروميتر، وترمي كل كورة في أنبوبة الجلسرين، وتقيس زمن نزولها بين العلامتين (30 سم)، وبعدين ترسم r² مع w وتحسب اللزوجة η.',
+    en: 'Measure 3 balls with the micrometer, drop each into the glycerin tube, time its fall between the two marks (30 cm), then plot r² against w and find the viscosity η.'
   },
   goal: {
     ar: 'إيجاد معامل لزوجة الجلسرين من السرعة الحدّية لكور بأقطار مختلفة.',
@@ -24,17 +24,17 @@ window.LAB_DATA.viscosity = {
   },
   theory: {
     ar: [
-      'لما كورة تقع في سائل بيأثر عليها وزنها لتحت، وقوة الطفو وقوة اللزوجة (قانون ستوكس F = 6πηrv) لفوق.',
-      'لما القوى تتزن بتنزل الكورة بسرعة ثابتة اسمها السرعة الحدّية v.',
-      'ومنها: η = (2g / 9) (ρ₁ − ρ₂) · r² / v ، حيث g = 980 cm/s² و ρ₁ = 7.8 g/cm³ للكورة و ρ₂ = 1.26 g/cm³ للجلسرين.',
-      'العلاقة بين r² و v خط مستقيم ميله r² / v.',
+      'لما كورة تقع في سائل بيأثر عليها وزنها لتحت، وقوة الطفو وقوة اللزوجة (قانون ستوكس F = 6πηrw) لفوق.',
+      'لما القوى تتزن بتنزل الكورة بسرعة ثابتة اسمها السرعة الحدّية w.',
+      'ومنها: η = (2g / 9) (ρ₁ − ρ₂) · r² / w ، حيث g = 980 cm/s² و ρ₁ = 7.8 g/cm³ للكورة و ρ₂ = 1.26 g/cm³ للجلسرين.',
+      'العلاقة بين r² و w خط مستقيم ميله r² / w.',
       'لزوجة الجلسرين بتتغير مع الحرارة: كل ما الجو يبرد اللزوجة تزيد والكورة تاخد وقت أطول.'
     ],
     en: [
-      "A falling ball feels its weight downwards, and buoyancy and viscous drag (Stokes' law F = 6πηrv) upwards.",
-      'When the forces balance it falls at a constant terminal velocity v.',
-      'So η = (2g / 9) (ρ₁ − ρ₂) · r² / v, with g = 980 cm/s², ρ₁ = 7.8 g/cm³ (ball) and ρ₂ = 1.26 g/cm³ (glycerin).',
-      'r² against v is a straight line with slope r² / v.',
+      "A falling ball feels its weight downwards, and buoyancy and viscous drag (Stokes' law F = 6πηrw) upwards.",
+      'When the forces balance it falls at a constant terminal velocity w.',
+      'So η = (2g / 9) (ρ₁ − ρ₂) · r² / w, with g = 980 cm/s², ρ₁ = 7.8 g/cm³ (ball) and ρ₂ = 1.26 g/cm³ (glycerin).',
+      'r² against w is a straight line with slope r² / w.',
       'The viscosity of glycerin depends on temperature: the colder it is, the higher η and the longer the fall.'
     ]
   },

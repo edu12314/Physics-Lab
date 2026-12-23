@@ -26,15 +26,14 @@
     viscosity: {
       need: 3,
       tol: 0.06,
-      head: { ar: ['d (مم)', 'r (سم)', 'r² (سم²)', 'S (سم)', 't (ث)', 'v (سم/ث)'], en: ['d (mm)', 'r (cm)', 'r² (cm²)', 'S (cm)', 't (s)', 'v (cm/s)'] },
+      head: { ar: ['r (cm)', 'r² (cm²)', 't (s)', 'w (cm/s)'], en: ['r (cm)', 'r² (cm²)', 't (s)', 'w (cm/s)'] },
       sort: (a, b) => a.ball - b.ball,
-      cells: r => [r.d.toFixed(2), (r.d / 20).toFixed(4), Math.pow(r.d / 20, 2).toFixed(4), r.s, r.t.toFixed(2), (r.s / r.t).toFixed(2)],
+      cells: r => [(r.d / 20).toFixed(3), Math.pow(r.d / 20, 2).toFixed(3), r.t.toFixed(2), (r.s / r.t).toFixed(2)],
       graphs: [{
-        name: { ar: 'الجراف: r² مع v', en: 'Graph: r² against v' }, x: 'v (cm/s)', y: 'r² (cm²)',
+        name: { ar: 'الجراف: r² مع w', en: 'Graph: r² against w' }, x: 'w (cm/s)', y: 'r² (cm²)',
         xmax: 5, xstep: 0.5, ymax: 0.045, ystep: 0.005,
         point: r => [r.s / r.t, Math.pow(r.d / 20, 2)],
-        result: (f, lab) => { const eta = 2 * 980 * (7.8 - 1.26) * f.m / 9;
-          return L(lab, { ar: 'الميل = ' + f.m.toFixed(5) + '  ←  η = ' + eta.toFixed(1) + ' poise', en: 'Slope = ' + f.m.toFixed(5) + '  →  η = ' + eta.toFixed(1) + ' poise' }); }
+        ask: { slope: true, sym: 'η', unit: 'poise', law: 'η = 2 g (ρ₁ − ρ₂) × slope / 9', of: m => 2 * 980 * (7.8 - 1.26) * m / 9 }
       }],
       key: r => String(r.ball),
       truth: r => ({ got: 2 * 980 * (7.8 - 1.26) * Math.pow(r.d / 20, 2) / (9 * r.s / r.t), want: 13.7, abs: 0 }),
@@ -52,22 +51,19 @@
         name: { ar: 'الجراف الأول: V مع t', en: 'Graph 1: V against t' }, x: 't (s)', y: 'V (volt)',
         xmax: 180, xstep: 15, ymax: 6, ystep: 1, curve: true,
         point: r => [r.t, r.V],
-        result: (f, lab, pts) => {
+        ask: { sym: 'τ', unit: 's', law: '0.37 V₀', read: pts => {
           const tgt = 0.37 * pts[0][1];
           for (let i = 1; i < pts.length; i++) {
             const a = pts[i - 1], b = pts[i];
-            if (a[1] > tgt && b[1] <= tgt) {
-              const tau = a[0] + (a[1] - tgt) / (a[1] - b[1]) * (b[0] - a[0]);
-              return '0.37 V₀ = ' + tgt.toFixed(2) + ' V  →  τ = ' + tau.toFixed(1) + ' s';
-            }
+            if (a[1] > tgt && b[1] <= tgt) return a[0] + (a[1] - tgt) / (a[1] - b[1]) * (b[0] - a[0]);
           }
-          return L(lab, { ar: 'كمّل القراءات لحد ما الجهد ينزل عن 0.37 V₀ عشان τ تظهر.', en: 'Keep recording until V falls below 0.37 V₀ to get τ.' });
-        }
+          return NaN;
+        } }
       }, {
         name: { ar: 'الجراف التاني: ln V مع t', en: 'Graph 2: ln V against t' }, x: 't (s)', y: 'ln V',
         xmax: 180, xstep: 15, ymax: 1.8, ystep: 0.2,
         point: r => [r.t, Math.log(r.V)],
-        result: (f, lab) => f.m < 0 ? L(lab, { ar: 'الميل = ' + f.m.toFixed(4) + '  ←  τ = ' + (-1 / f.m).toFixed(1) + ' ث', en: 'Slope = ' + f.m.toFixed(4) + '  →  τ = ' + (-1 / f.m).toFixed(1) + ' s' }) : ''
+        ask: { slope: true, sym: 'τ', unit: 's', law: 'τ = −1 / slope', of: m => -1 / m }
       }],
       key: r => String(Math.round(r.t)),
       truth: r => ({ got: r.V, want: 5.26 * Math.exp(-r.t / 100), abs: 0.03 }),
@@ -137,7 +133,49 @@
     });
     return { canvas: cv, text: fits.length ? g.result(fits, lab) : L(lab, { ar: 'سجّل قراءتين على الأقل لكل توصيلة.', en: 'Record at least two readings per circuit.' }) };
   }
-  function paper(g, rows) {
+  const num = v => parseFloat(String(v === undefined ? '' : v).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[٫,]/g, '.').replace('−', '-'));
+  const saved = () => { try { return JSON.parse(localStorage.getItem('lab_slope_' + id)) || {}; } catch (e) { return {}; } };
+  const store = (n, a) => { const all = saved(); all[n] = a; try { localStorage.setItem('lab_slope_' + id, JSON.stringify(all)); } catch (e) {} };
+  const near = (v, ref, tol) => Math.abs(v - ref) <= Math.abs(ref) * tol;
+
+  function solve(g, rows, a) {
+    const pts = rows.map(g.point), f = fit(pts), q = g.ask;
+    const want = q.read ? (pts.length > 1 ? q.read(pts) : NaN) : f ? q.of(f.m) : NaN;
+    const m = num(a.m), res = num(a.res);
+    return { f: f, want: want, m: m, res: res, mOk: !!f && near(m, f.m, 0.05), resOk: isFinite(want) && near(res, want, 0.07) };
+  }
+
+  function verdict(g, rows, a, reveal) {
+    const q = g.ask, v = solve(g, rows, a), mark = ok => ok ? ' ✓' : ' ✗', iso = x => '\u2066' + x + '\u2069', out = [];
+    if (!v.f || !isFinite(v.want)) return L(lab, q.read ? { ar: 'كمّل القراءات لحد ما الجهد ينزل عن 0.37 V₀.', en: 'Keep recording until V falls below 0.37 V₀.' } : { ar: 'سجّل قراءتين على الأقل.', en: 'Record at least two readings.' });
+    if (q.slope) {
+      if (isFinite(v.m)) out.push(L(lab, { ar: 'الميل = ', en: 'Slope = ' }) + iso(v.m) + mark(v.mOk) + (reveal && !v.mOk ? ' (' + L(lab, { ar: 'الصح ', en: 'correct ' }) + v.f.m.toPrecision(3) + ')' : ''));
+      else out.push(L(lab, { ar: 'لسه ما حسبتش الميل', en: 'Slope not calculated yet' }) + (reveal ? ' (' + L(lab, { ar: 'الصح ', en: 'correct ' }) + v.f.m.toPrecision(3) + ')' : ''));
+    }
+    if (isFinite(v.res)) out.push(q.sym + ' = ' + v.res + ' ' + q.unit + mark(v.resOk) + (reveal && !v.resOk ? ' (' + L(lab, { ar: 'الصح ', en: 'correct ' }) + v.want.toFixed(1) + ')' : ''));
+    else out.push(L(lab, { ar: 'لسه ما حسبتش ', en: 'Not calculated yet: ' }) + q.sym + (reveal ? ' (' + L(lab, { ar: 'الصح ', en: 'correct ' }) + v.want.toFixed(1) + ' ' + q.unit + ')' : ''));
+    return out.join('  —  ');
+  }
+
+  function worksheet(g, rows, n) {
+    const q = g.ask, a = saved()[n] || {}, box = el('div', 'nbask'), out = el('div', 'gres'), pts = rows.map(g.point);
+    let canvas = paper(g, rows, a).canvas;
+    const field = (k, label) => '<label><span dir="ltr">' + label + '</span><input data-k="' + k + '" type="text" inputmode="decimal" dir="ltr" autocomplete="off"></label>';
+    const help = q.slope ? L(lab, { ar: 'خد نقطتين من على الخط، احسب الميل = <bdi dir="ltr">(y₂ − y₁) ÷ (x₂ − x₁)</bdi>، وبعدين هات ', en: 'Take two points on the line, find slope = (y₂ − y₁) ÷ (x₂ − x₁), then get ' }) + '<bdi dir="ltr">' + q.law + '</bdi>'
+      : L(lab, { ar: 'احسب 0.37 V₀ واقرا من الجراف الزمن اللي الجهد بيوصل فيه للقيمة دي، هو ده τ.', en: 'Work out 0.37 V₀ and read from the graph the time at which V reaches it. That is τ.' }) + (pts.length ? ' <bdi dir="ltr">V₀ = ' + pts[0][1].toFixed(2) + ' V</bdi>' : '');
+    box.innerHTML = '<p>' + help + '</p>' + (q.slope ? '<div class="nbf" dir="ltr">' + field('x1', 'x₁') + field('y1', 'y₁') + field('x2', 'x₂') + field('y2', 'y₂') + '</div>' : '') +
+      '<div class="nbf" dir="ltr">' + (q.slope ? field('m', 'slope') : '') + field('res', q.sym + ' (' + q.unit + ')') + '</div>';
+    box.querySelectorAll('input').forEach(i => {
+      i.value = a[i.dataset.k] || '';
+      i.oninput = () => { a[i.dataset.k] = i.value.trim(); store(n, a); out.textContent = ''; };
+    });
+    const check = el('button', 'btn', L(lab, { ar: 'اتأكد من الحساب', en: 'Check my work' })); check.type = 'button';
+    check.onclick = () => { const next = paper(g, rows, a).canvas; canvas.replaceWith(next); canvas = next; out.textContent = verdict(g, rows, a, false); };
+    box.append(check, out);
+    return [canvas, box];
+  }
+
+  function paper(g, rows, mine) {
     if (g.series) return sheet(g, rows);
     const cv = document.createElement('canvas'); cv.className = 'nbg'; cv.width = 1200; cv.height = 800;
     const c = cv.getContext('2d'), ml = 90, mr = 30, mt = 40, mb = 80, w = 1200 - ml - mr, h = 800 - mt - mb;
@@ -163,8 +201,15 @@
       c.strokeStyle = '#1f4f8f'; c.lineWidth = 3; c.beginPath();
       pts.forEach((p, i) => { if (i) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); }); c.stroke();
     } else if (f) line(X(0), Y(f.b), X(xmax), Y(f.m * xmax + f.b), '#1f4f8f', 3);
+    const P = mine ? ['x1', 'y1', 'x2', 'y2'].map(k => num(mine[k])) : [];
+    if (P.length && P.every(isFinite)) {
+      c.strokeStyle = c.fillStyle = '#b0321f'; c.lineWidth = 2; c.setLineDash([8, 6]); c.beginPath();
+      c.moveTo(X(P[0]), Y(P[1])); c.lineTo(X(P[2]), Y(P[1])); c.lineTo(X(P[2]), Y(P[3])); c.stroke(); c.setLineDash([]);
+      [[P[0], P[1]], [P[2], P[3]]].forEach(p => { c.beginPath(); c.arc(X(p[0]), Y(p[1]), 7, 0, 7); c.fill(); });
+    }
     c.restore();
     pts.forEach(p => { c.strokeStyle = '#1c2230'; c.lineWidth = 3; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 10, 0, 7); c.stroke(); c.fillStyle = '#1c2230'; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 3, 0, 7); c.fill(); });
+    if (g.ask) return { canvas: cv, text: '' };
     return { canvas: cv, text: f ? g.result(f, lab, pts) : L(lab, { ar: 'سجّل قراءتين على الأقل.', en: 'Record at least two readings.' }) };
   }
 
@@ -199,14 +244,15 @@
       sel.value = rows.length ? rows[0].run : runs[runs.length - 1];
       sel.onchange = () => { runPick = +sel.value; open(page); }; body.appendChild(sel);
     }
-    const drawing = page > 0 ? paper(s.graphs[page - 1], rows) : null;
-    if (!drawing) {
+    const gr = page > 0 ? s.graphs[page - 1] : null;
+    if (!gr) {
       body.appendChild(table(rows, r => change(allRows().filter(x => x !== r))));
       if (rows.length) {
         const clr = el('button', 'btn', L(lab, { ar: 'امسح الصفحة', en: 'Clear page' })); clr.type = 'button';
         clr.onclick = () => change(allRows().filter(r => rows.indexOf(r) < 0)); body.appendChild(clr);
       }
-    } else body.append(drawing.canvas, el('div', 'gres', drawing.text));
+    } else if (gr.ask) body.append(...worksheet(gr, rows, page - 1));
+    else { const d = paper(gr, rows); body.append(d.canvas, el('div', 'gres', d.text)); }
     const fin = el('button', 'btn main nbfin', L(lab, { ar: 'خلصت، صحّحلي', en: 'Done, mark my work' })); fin.type = 'button';
     fin.onclick = finish; root.appendChild(fin);
     lab.modal(L(lab, { ar: 'كشكولي', en: 'My notebook' }), root);
@@ -229,7 +275,7 @@
     const two = el('div', 'nbtwo'), mine = el('section'), doc = el('section');
     mine.appendChild(el('h3', '', L(lab, { ar: 'كشكولك', en: 'Your notebook' })));
     mine.appendChild(table(rows));
-    s.graphs.forEach(gr => { const d = paper(gr, rows); mine.append(el('h4', '', L(lab, gr.name)), d.canvas, el('p', '', d.text)); });
+    s.graphs.forEach((gr, n) => { const a = saved()[n] || {}, d = paper(gr, rows, a), note = el('p'); note.textContent = gr.ask ? verdict(gr, rows, a, true) : d.text; mine.append(el('h4', '', L(lab, gr.name)), d.canvas, note); });
     doc.appendChild(el('h3', '', L(lab, { ar: 'كشكول الدكتور', en: "The doctor's notebook" })));
     s.doctor.forEach(src => { const i = el('img'); i.src = src; i.alt = ''; doc.appendChild(i); });
     two.append(mine, doc); root.appendChild(two);
@@ -276,6 +322,8 @@
     '.mbodytxt .nbook canvas.nbg{width:100%;height:auto;aspect-ratio:3/2}' +
     '.mbodytxt .nbt td{height:2.3em}' +
     '.nbfin{margin-top:8px}' +
+    '.nbask p{margin:0 0 8px}.nbf{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px;margin-bottom:8px}' +
+    '.nbf label{display:grid;gap:2px;text-align:center}.nbf input{width:100%;min-width:0;padding:6px;text-align:center;border:1.5px solid var(--ink);background:var(--paper3)}' +
     '.nbscore{display:grid;justify-items:center;gap:2px;text-align:center;padding:12px;border:1.5px solid var(--ink);background:var(--paper3);margin-bottom:10px}' +
     '.nbscore b{font-size:3rem;line-height:1.1;color:var(--red)}.nbscore.win b{color:#1d7a3f}.nbscore span{font-weight:700;font-size:1.15rem}' +
     '.mbodytxt tr.bad td{color:var(--red);font-weight:700}' +
