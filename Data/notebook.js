@@ -25,18 +25,18 @@
     },
     viscosity: {
       need: 3,
-      tol: 0.06,
+      tol: 0.08,
       head: { ar: ['r (cm)', 'r² (cm²)', 't (s)', 'w (cm/s)'], en: ['r (cm)', 'r² (cm²)', 't (s)', 'w (cm/s)'] },
       sort: (a, b) => a.ball - b.ball,
       cells: r => [(r.d / 20).toFixed(3), Math.pow(r.d / 20, 2).toFixed(3), r.t.toFixed(2), (r.s / r.t).toFixed(2)],
       graphs: [{
         name: { ar: 'الجراف: r² مع w', en: 'Graph: r² against w' }, x: 'w (cm/s)', y: 'r² (cm²)',
-        xmax: 5, xstep: 0.5, ymax: 0.045, ystep: 0.005,
+        xmax: 12, xstep: 1, ymax: 0.11, ystep: 0.01,
         point: r => [r.s / r.t, Math.pow(r.d / 20, 2)],
-        ask: { slope: true, sym: 'η', unit: 'poise', law: 'η = 2 g (ρ₁ − ρ₂) × slope / 9', of: m => 2 * 980 * (7.8 - 1.26) * m / 9 }
+        ask: { slope: true, sym: 'η', unit: 'poise', law: 'η = 2 g (ρ₁ − ρ₂) × slope / 9', of: m => 2 * 980 * (7.7 - 1.26) * m / 9 }
       }],
       key: r => String(r.ball),
-      truth: r => ({ got: 2 * 980 * (7.8 - 1.26) * Math.pow(r.d / 20, 2) / (9 * r.s / r.t), want: 13.7, abs: 0 }),
+      truth: r => ({ got: 2 * 980 * (7.7 - 1.26) * Math.pow(r.d / 20, 2) / (9 * r.s / r.t), want: 13.7, abs: 0 }),
       what: { ar: 'اللزوجة η', en: 'viscosity η' },
       label: r => '#' + r.ball,
       doctor: ['Data/viscosity/doctor-paper.jpg']

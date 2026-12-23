@@ -6,6 +6,8 @@ window.LAB_DATA = window.LAB_DATA || {};
     P + ':not(.closed){top:auto;bottom:64px;width:min(290px,calc(100vw - 20px));max-height:calc(100dvh - 130px)}' +
     '@media (pointer:coarse){' + P + ':not([hidden]){display:flex !important}' + P + ':not(.closed){bottom:8px;width:min(270px,42vw);max-height:calc(100dvh - 64px)}' +
     P + ' .btn{min-height:34px}}';
+  css.textContent += '.mbodytxt canvas.mcv{display:block;width:auto;height:auto;max-width:100%;max-height:29dvh;margin:0 auto}' +
+    '@media (orientation:landscape) and (max-height:520px){.mic{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.mbodytxt canvas.mcv{max-height:42dvh}.mic p{margin:4px 0;font-size:.82rem}}';
   document.head.appendChild(css);
 })();
 window.LAB_DATA.viscosity = {
@@ -26,14 +28,14 @@ window.LAB_DATA.viscosity = {
     ar: [
       'لما كورة تقع في سائل بيأثر عليها وزنها لتحت، وقوة الطفو وقوة اللزوجة (قانون ستوكس F = 6πηrw) لفوق.',
       'لما القوى تتزن بتنزل الكورة بسرعة ثابتة اسمها السرعة الحدّية w.',
-      'ومنها: η = (2g / 9) (ρ₁ − ρ₂) · r² / w ، حيث g = 980 cm/s² و ρ₁ = 7.8 g/cm³ للكورة و ρ₂ = 1.26 g/cm³ للجلسرين.',
+      'ومنها: η = (2g / 9) (ρ₁ − ρ₂) · r² / w ، حيث g = 980 cm/s² و ρ₁ = 7.7 g/cm³ للكورة و ρ₂ = 1.26 g/cm³ للجلسرين.',
       'العلاقة بين r² و w خط مستقيم ميله r² / w.',
       'لزوجة الجلسرين بتتغير مع الحرارة: كل ما الجو يبرد اللزوجة تزيد والكورة تاخد وقت أطول.'
     ],
     en: [
       "A falling ball feels its weight downwards, and buoyancy and viscous drag (Stokes' law F = 6πηrw) upwards.",
       'When the forces balance it falls at a constant terminal velocity w.',
-      'So η = (2g / 9) (ρ₁ − ρ₂) · r² / w, with g = 980 cm/s², ρ₁ = 7.8 g/cm³ (ball) and ρ₂ = 1.26 g/cm³ (glycerin).',
+      'So η = (2g / 9) (ρ₁ − ρ₂) · r² / w, with g = 980 cm/s², ρ₁ = 7.7 g/cm³ (ball) and ρ₂ = 1.26 g/cm³ (glycerin).',
       'r² against w is a straight line with slope r² / w.',
       'The viscosity of glycerin depends on temperature: the colder it is, the higher η and the longer the fall.'
     ]
@@ -64,7 +66,7 @@ window.LAB_DATA.viscosity = {
     { item: 'balls', title: { ar: 'حط علبة الكور على الترابيزة', en: 'Put the box of balls on the bench' }, text: { ar: 'فيها 3 كور بأقطار مختلفة.', en: 'It holds 3 balls of different sizes.' }, tip: { ar: 'الدايرة قدامك على الشمال.', en: 'The ring is in front, to the left.' } },
     { item: 'stopwatch', title: { ar: 'حط ساعة الإيقاف على الترابيزة', en: 'Put the stopwatch on the bench' }, text: { ar: 'هتقيس بيها زمن النزول بين العلامتين.', en: 'You will time the fall between the marks.' }, tip: { ar: 'الدايرة على يمين الأنبوبة.', en: 'The ring is right of the tube.' } }
   ],
-  experiment: { balls: [2.38, 3.17, 3.97], eta: 13.7, rho1: 7.8, rho2: 1.26, g: 980, dist: 30 },
+  experiment: { balls: [4.74, 3.9, 6.26], eta: 13.7, rho1: 7.7, rho2: 1.26, g: 980, dist: 30 },
 
   create(E) {
     const D = this, T = E.THREE, tr = E.tr, std = E.std, ex = D.experiment;
@@ -73,7 +75,7 @@ window.LAB_DATA.viscosity = {
     const L = (a, e) => ar() ? a : e;
     const V = (x, y, z) => new T.Vector3(x, y, z);
     const speedOf = d => 2 * Math.pow(d / 20, 2) * ex.g * (ex.rho1 - ex.rho2) / (9 * ex.eta);
-    const S = { step: 0, ball: 0, seen: [false, false, false], typed: ['', '', ''], y: null, time: 0, on: false, auto: guided, speed: 1, rows: [] };
+    const S = { step: 0, ball: 0, seen: [false, false, false], typed: ['', '', ''], turn: [0, 0, 0], taught: false, y: null, time: 0, on: false, auto: guided, speed: 1, rows: [] };
     try { S.rows = JSON.parse(localStorage.getItem('lab_rows_viscosity') || '[]'); } catch (e) { S.rows = []; }
     const saveRows = () => { try { localStorage.setItem('lab_rows_viscosity', JSON.stringify(S.rows)); } catch (e) {} };
 
@@ -200,42 +202,114 @@ window.LAB_DATA.viscosity = {
       n.querySelector('.sbbtns').appendChild(b); E.setStepBar(n);
     }
 
-    function micrometer() {
-      const d = ex.balls[S.ball], sleeve = Math.floor(d * 2 + 1e-9) / 2, th = Math.round((d - sleeve) * 100);
-      const box = document.createElement('div'), cv = document.createElement('canvas');
-      cv.width = 900; cv.height = 380; cv.style.cssText = 'width:100%;height:auto;aspect-ratio:900/380';
-      const c = cv.getContext('2d'), x0 = 90, px = 80, mid = 190, edge = x0 + d * px;
+    const inkC = '#1c2230', redC = '#c0392b';
+    const stroke = (c, x1, y1, x2, y2, w, col) => { c.lineWidth = w; c.strokeStyle = col || inkC; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+    const canvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.className = 'mcv'; return cv; };
+    const parts = v => { const u = Math.round(v * 100), mm = Math.floor(u / 100), half = u % 100 >= 50 ? 0.5 : 0; return { mm: mm, half: half, th: u % 50 }; };
+
+    function drawScale(cv, value, mark) {
+      const c = cv.getContext('2d'), x0 = 70, px = 60, mid = 190, edge = x0 + value * px, p = parts(value);
       c.direction = 'ltr'; c.fillStyle = '#fff'; c.fillRect(0, 0, 900, 380);
-      const line = (a, b, e, f, w, col) => { c.lineWidth = w; c.strokeStyle = col || '#1c2230'; c.beginPath(); c.moveTo(a, b); c.lineTo(e, f); c.stroke(); };
-      c.fillStyle = '#dfe4e8'; c.fillRect(40, 120, edge - 40, 140);
-      line(40, mid, edge, mid, 3);
-      c.fillStyle = '#1c2230'; c.font = '700 28px sans-serif'; c.textAlign = 'center';
-      for (let k = 0; k <= d * 2; k++) {
+      c.fillStyle = '#dfe4e8'; c.fillRect(30, 120, edge - 30, 140);
+      if (mark === 1) { c.fillStyle = '#ffe58a'; c.fillRect(x0 + p.mm * px - 26, 122, 52, 68); }
+      if (mark === 2) { c.fillStyle = '#ffe58a'; c.fillRect(x0 + (p.mm + 0.5) * px - 20, mid, 40, 46); }
+      stroke(c, 30, mid, edge, mid, 3);
+      c.fillStyle = inkC; c.font = '700 28px sans-serif'; c.textAlign = 'center';
+      for (let k = 0; k <= value * 2 + 1e-9; k++) {
         const x = x0 + k / 2 * px;
-        if (k % 2) line(x, mid, x, mid + 28, 3);
-        else { line(x, mid, x, mid - 34, 3); c.fillText(String(k / 2), x, mid - 46); }
+        if (k % 2) stroke(c, x, mid, x, mid + 28, 3);
+        else { stroke(c, x, mid, x, mid - 34, 3); c.fillText(String(k / 2), x, mid - 46); }
       }
-      c.fillStyle = '#b9c2c9'; c.fillRect(edge, 50, 260, 280);
-      line(edge, 50, edge, 330, 4);
-      c.fillStyle = '#1c2230'; c.textAlign = 'left';
+      c.fillStyle = '#b9c2c9'; c.fillRect(edge, 50, 200, 280);
+      if (mark === 3) { c.fillStyle = '#ffe58a'; c.fillRect(edge + 3, mid - 16, 120, 32); }
+      stroke(c, edge, 50, edge, 330, 4);
+      c.fillStyle = inkC; c.textAlign = 'left';
       for (let k = -6; k <= 6; k++) {
-        const v = ((th + k) % 50 + 50) % 50, y = mid + k * 21;
-        line(edge, y, edge + (v % 5 ? 30 : 55), y, 3);
-        if (v % 5 === 0) c.fillText(String(v), edge + 68, y + 10);
+        const v = ((p.th + k) % 50 + 50) % 50, y = mid + k * 21;
+        stroke(c, edge, y, edge + (v % 5 ? 30 : 55), y, 3);
+        if (k === 0 || (v % 5 === 0 && Math.abs(k) > 1)) c.fillText(String(v), edge + 68, y + 10);
       }
-      line(edge - 6, mid, edge + 40, mid, 5, '#c0392b');
-      box.appendChild(cv);
-      const p = document.createElement('div');
-      p.innerHTML = '<p>' + L('اقرا المايكروميتر: الملّي ونصف الملّي من التدريج الثابت، وبعدين رقم الأسطوانة قدام الخط الأحمر × 0.01 ملّي.', 'Read it: millimetres and half millimetres on the sleeve, then the thimble number at the red line × 0.01 mm.') + '</p>' +
-        '<div class="row"><label>' + L('القطر d (ملّي)', 'Diameter d (mm)') + ' <input id="vd" type="number" step="0.01" min="0" dir="ltr" style="width:7em"></label>' +
-        '<button type="button" class="btn main">' + L('تمام', 'OK') + '</button></div>';
-      box.appendChild(p);
-      const inp = p.querySelector('input'); inp.value = S.typed[S.ball];
-      p.querySelector('button').onclick = () => {
-        if (!(+inp.value > 0)) return E.toast(L('اكتب القطر الأول.', 'Type the diameter first.'), 'bad');
-        S.typed[S.ball] = inp.value; S.seen[S.ball] = true; document.querySelector('#modal').hidden = true; updatePanel();
+      stroke(c, edge - 6, mid, edge + 45, mid, 4, redC);
+      c.fillStyle = inkC; c.textAlign = 'center'; c.font = '700 24px sans-serif';
+      c.fillText(L('التدريج الثابت (ملّي)', 'Sleeve (mm)'), 230, 320);
+      c.fillText(L('الأسطوانة', 'Thimble'), Math.min(edge + 100, 800), 362);
+    }
+
+    function drawBody(cv, gap, d) {
+      const c = cv.getContext('2d'), tip = 200 + gap * 30, y = 90;
+      c.direction = 'ltr'; c.fillStyle = '#fff'; c.fillRect(0, 0, 900, 260);
+      c.strokeStyle = '#2f6690'; c.lineWidth = 38; c.lineJoin = 'round'; c.beginPath(); c.moveTo(150, y); c.lineTo(150, 200); c.lineTo(520, 200); c.lineTo(520, y); c.stroke();
+      c.fillStyle = '#8d979f'; c.fillRect(150, y - 12, 50, 24); c.fillRect(tip, y - 12, 540 - tip, 24);
+      c.fillStyle = '#dfe4e8'; c.fillRect(500, y - 22, 140 + gap * 14, 44);
+      c.fillStyle = '#3a4046'; c.fillRect(640 + gap * 14, y - 34, 120, 68);
+      for (let i = 0; i < 9; i++) stroke(c, 650 + gap * 14 + i * 12, y - 34, 650 + gap * 14 + i * 12, y + 34, 2, '#8d979f');
+      const r = d * 15, g = c.createRadialGradient(200 + r - r / 3, y - r / 3, 2, 200 + r, y, r);
+      g.addColorStop(0, '#f4f6f8'); g.addColorStop(1, '#69737c');
+      c.fillStyle = g; c.beginPath(); c.arc(200 + r, y, r, 0, 7); c.fill();
+      c.fillStyle = inkC; c.font = '700 24px sans-serif'; c.textAlign = 'center';
+      c.fillText(L('الفك الثابت', 'Anvil'), 120, 40); c.fillText(L('الفك المتحرك', 'Spindle'), 400, 40); c.fillText(L('لف من هنا', 'Turn here'), 720, 180);
+    }
+
+    function lesson() {
+      const ex1 = 5.78, box = document.createElement('div'), cv = canvas(900, 380), p = document.createElement('div'), row = document.createElement('div');
+      const texts = [
+        L('<b>1) الملّي الكامل:</b> بص على التدريج الثابت، وخد آخر رقم ظاهر قبل حرف الأسطوانة. هنا <b>5</b>.', '<b>1) Whole millimetres:</b> on the sleeve, take the last number showing before the edge of the thimble. Here it is <b>5</b>.'),
+        L('<b>2) نص الملّي:</b> بص تحت الخط. لو فيه شرطة ظاهرة بعد الـ 5، زوّد <b>0.5</b>. لو مش ظاهرة متزودش حاجة.', '<b>2) Half millimetre:</b> look below the line. If a mark shows after the 5, add <b>0.5</b>. If not, add nothing.'),
+        L('<b>3) الأسطوانة:</b> شوف أنهي رقم قدام الخط الأحمر، واضربه في 0.01. هنا 28 يعني <b>0.28</b>.', '<b>3) Thimble:</b> see which number is at the red line and multiply it by 0.01. Here 28 means <b>0.28</b>.'),
+        L('<b>4) اجمع:</b> d = 5 + 0.5 + 0.28 = <b>5.78 ملّي</b>. ونصف القطر r = d ÷ 2 = 2.89 ملّي = <b>0.289 سم</b>.', '<b>4) Add:</b> d = 5 + 0.5 + 0.28 = <b>5.78 mm</b>. Radius r = d ÷ 2 = 2.89 mm = <b>0.289 cm</b>.')
+      ];
+      let n = 0;
+      const prev = document.createElement('button'), next = document.createElement('button');
+      prev.type = next.type = 'button'; prev.className = 'btn'; next.className = 'btn main'; row.className = 'row';
+      const show = () => {
+        drawScale(cv, ex1, n + 1); p.innerHTML = '<p>' + texts[n] + '</p>';
+        prev.textContent = L('اللي قبله', 'Back'); prev.disabled = !n;
+        next.textContent = n < 3 ? L('اللي بعده', 'Next') : L('قيس كورتي', 'Measure my ball');
       };
-      E.modal(L('المايكروميتر: الكورة ', 'Micrometer: ball ') + (S.ball + 1), box);
+      prev.onclick = () => { n--; show(); };
+      next.onclick = () => { if (n < 3) { n++; show(); } else measure(); };
+      row.append(prev, next); box.append(cv, p, row); show();
+      E.modal(L('إزاي تقرا المايكروميتر (مثال)', 'How to read the micrometer (example)'), box);
+    }
+
+    function measure() {
+      const i = S.ball, d = ex.balls[i], box = document.createElement('div'), body = canvas(900, 260), scale = canvas(900, 380);
+      box.innerHTML = '<p data-k="say"></p><input data-k="turn" type="range" min="0" max="900" step="1" dir="ltr" style="width:100%" aria-label="turn">' +
+        '<div data-k="read"><p>' + L('اكتب القطر: الملّي + نص الملّي (لو ظاهر) + رقم الأسطوانة × 0.01', 'Type the diameter: mm + half mm (if showing) + thimble number × 0.01') + '</p>' +
+        '<div class="row"><label>' + L('القطر d (ملّي)', 'Diameter d (mm)') + ' <input id="vd" type="text" inputmode="decimal" dir="ltr" autocomplete="off" style="width:7em"></label>' +
+        '<button type="button" class="btn main" data-k="ok">' + L('تمام', 'OK') + '</button></div><p data-k="msg" style="color:#c0392b;font-weight:700"></p></div>' +
+        '<div class="row"><button type="button" class="btn" data-k="how">' + L('اشرحلي إزاي أقرا', 'Show me how to read it') + '</button></div>';
+      const q = k => box.querySelector('[data-k="' + k + '"]'), turn = q('turn'), inp = box.querySelector('#vd');
+      const two = document.createElement('div'), left = document.createElement('div'), right = document.createElement('div');
+      two.className = 'mic'; left.append(body, q('say'), turn); right.append(scale, q('read')); two.append(left, right); box.prepend(two);
+      turn.value = S.turn[i]; inp.value = S.typed[i];
+      const paint = () => {
+        const gap = Math.max(d, 9 - turn.value / 100), held = gap === d;
+        S.turn[i] = +turn.value; drawBody(body, gap, d); drawScale(scale, gap);
+        q('read').hidden = !held;
+        q('say').innerHTML = held ? '<b>' + L('تك تك! الكورة اتمسكت بين الفكين ✓ دلوقتي اقرا التدريج.', 'Click! The ball is held between the jaws ✓ Now read the scale.') + '</b>'
+          : L('الكورة بين الفكين. اسحب الشريط عشان تلف الأسطوانة وتقفل عليها لحد ما تمسكها.', 'The ball is between the jaws. Drag the slider to turn the thimble until it grips the ball.');
+      };
+      turn.oninput = paint; q('how').onclick = lesson;
+      q('ok').onclick = () => {
+        const v = parseFloat(inp.value.replace(/[٠-٩]/g, n => n.charCodeAt(0) - 1632).replace(/[٫,]/g, '.'));
+        if (!(v > 0)) { q('msg').textContent = L('اكتب القطر الأول.', 'Type the diameter first.'); return; }
+        const diff = Math.abs(v - d);
+        if (guided && diff > 0.015) {
+          const a = parts(v), b = parts(d);
+          q('msg').textContent = Math.abs(diff - 0.5) < 0.015 ? L('راجع نص الملّي: الشرطة اللي تحت الخط ظاهرة ولا لأ؟', 'Check the half millimetre: is the mark below the line showing?')
+            : a.mm !== b.mm || a.half !== b.half ? L('راجع التدريج الثابت: الملّي ونص الملّي.', 'Check the sleeve: millimetres and half millimetre.')
+              : L('التدريج الثابت صح. راجع رقم الأسطوانة قدام الخط الأحمر.', 'The sleeve is right. Check the thimble number at the red line.');
+          return;
+        }
+        S.typed[i] = String(v); S.seen[i] = true; document.querySelector('#modal').hidden = true; updatePanel();
+      };
+      paint();
+      E.modal(L('المايكروميتر: الكورة ', 'Micrometer: ball ') + (i + 1), box);
+    }
+
+    function micrometer() {
+      if (guided && !S.taught) { S.taught = true; lesson(); } else measure();
     }
 
     let el = {};
