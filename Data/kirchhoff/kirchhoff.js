@@ -51,7 +51,8 @@
 
       const M = (geo, mat, x, y, z, par) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (par || E.root).add(m); return m; };
       const box = (w, h, d, mat, x, y, z, par) => M(new T.BoxGeometry(w, h, d), mat, x, y, z, par);
-      const tube = (pts, r, mat, par) => M(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], p[2]))), 64, r, 8), mat, 0, 0, 0, par);
+      const V3 = p => new T.Vector3(p[0], p[1], p[2]);
+      const add = (p, x, y, z) => [p[0] + x, p[1] + y, p[2] + z];
       const metal = std(0xd5d8dc, { metalness: 0.85, roughness: 0.28 }), black = std(0x141518, { roughness: 0.55 }), white = std(0xe9e9e4, { roughness: 0.5 }), cream = std(0xe6dfc6, { roughness: 0.8 }), red = std(0xc62a22, { roughness: 0.45 });
       const face = (w, h, tw, th, draw, x, y, z, flat, par) => { const t = E.tex(tw, th, draw); t.anisotropy = 8; const m = M(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: 0.6 }), x, y, z, par); if (flat) m.rotation.x = -Math.PI / 2; return m; };
       const screen = (w, h, x, y, z, par, flat) => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 220; const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; const m = M(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t }), x, y, z, par); if (flat) m.rotation.x = -Math.PI / 2;
@@ -104,28 +105,32 @@
       box(0.022, 0.012, 0.006, std(0xe8b21c), -0.025, 0.147, 0.028, mm); box(0.022, 0.012, 0.006, std(0x2a82c4), 0.025, 0.147, 0.028, mm);
       const dial = E.cyl(0.033, 0.035, 0.014, std(0x2b2d31), 0, 0.093, 0.032, mm); dial.rotation.x = Math.PI / 2; dial.rotation.y = 0.7; box(0.007, 0.005, 0.046, white, 0, 0.009, 0, dial);
       face(0.1, 0.1, 300, 300, c => { c.fillStyle = '#141518'; c.fillRect(0, 0, 300, 300); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 26px sans-serif'; [['OFF', 45, 90], ['V', 70, 40], ['mV', 150, 25], ['Ω', 230, 40], ['A', 260, 100], ['mA', 262, 190], ['Hz', 40, 190]].forEach(t => c.fillText(t[0], t[1], t[2])); }, 0, 0.093, 0.0265, false, mm);
-      [[-0.032, black], [0, red], [0.032, red]].forEach(a => { E.cyl(0.008, 0.008, 0.008, a[1], a[0], 0.032, 0.029, mm).rotation.x = Math.PI / 2; });
+      [[-0.032, red], [0, black], [0.032, red]].forEach(a => { E.cyl(0.008, 0.008, 0.008, a[1], a[0], 0.032, 0.029, mm).rotation.x = Math.PI / 2; });
+      [[0, black], [0.032, red]].forEach(a => { E.cyl(0.0065, 0.0075, 0.032, a[1], a[0], 0.032, 0.047, mm).rotation.x = Math.PI / 2; });
       const swap = () => { S.mode = S.mode === 'V' ? 'A' : 'V'; dial.rotation.y = S.mode === 'V' ? 0.7 : -0.7; };
       pick(dial, 'مفتاح الملتيميتر (V / A)', 'Multimeter dial (V / A)', swap);
       pick(holster, 'الملتيميتر (V / A)', 'Multimeter (V / A)', swap);
 
       const wiring = new T.Group(); E.root.add(wiring);
-      const banana = (p, lift, mat) => { E.cyl(0.0075, 0.009, 0.034, mat, p[0], p[1] + lift + 0.017, p[2], wiring); E.cyl(0.0028, 0.0028, 0.014, metal, p[0], p[1] + lift - 0.005, p[2], wiring); return [p[0], p[1] + lift + 0.034, p[2]]; };
+      const wire = (a, c1, c2, b, mat) => M(new T.TubeGeometry(new T.CubicBezierCurve3(V3(a), V3(c1), V3(c2), V3(b)), 80, 0.0036, 10), mat, 0, 0, 0, wiring);
+      const banana = (p, lift, mat) => { E.cyl(0.0075, 0.0085, 0.03, mat, p[0], p[1] + lift + 0.017, p[2], wiring); E.cyl(0.0028, 0.0028, 0.014, metal, p[0], p[1] + lift - 0.004, p[2], wiring); return [p[0], p[1] + lift + 0.031, p[2]]; };
       function rewire() {
         while (wiring.children.length) { const m = wiring.children.pop(); m.geometry.dispose(); wiring.remove(m); }
+        const ends = ENDS[S.kind], placed = id => S.placed[id.slice(0, 2)];
         NET[S.kind].forEach(w => {
-          if (w.some(id => !S.placed[id.slice(0, 2)])) return;
-          const mat = w[0][2] === 'a' ? red : black, side = w[0][2] === 'a' ? -0.018 : 0.018, a = banana(node(w[0]), 0, mat), b = banana(node(w[1]), 0, mat);
-          tube([a, [a[0] + side, a[1] + 0.025, (a[2] + b[2]) / 2], b], 0.0035, mat, wiring);
+          if (!w.every(placed)) return;
+          const left = w[0][2] === 'a', mat = left ? red : black, dx = left ? -0.035 : 0.035, a = banana(node(w[0]), 0, mat), b = banana(node(w[1]), 0, mat);
+          wire(a, add(a, dx, 0.04, 0), add(b, dx, 0.04, 0), b, mat);
         });
-        const ends = ENDS[S.kind];
-        if (S.red) { const a = banana(plus, 0, red), b = banana(node(ends[0]), 0, red); tube([a, [X(10), TOP + 0.11, Z(300)], [X(-40), TOP + 0.02, Z(640)], [X(170), TOP + 0.075, Z(560)], [X(300), TOP + 0.085, Z(380)], b], 0.0042, red, wiring); }
-        if (S.black) { const a = banana(minus, 0, black), b = banana(node(ends[1]), 0, black); tube([a, [a[0] - 0.01, TOP + 0.21, a[2] - 0.04], [(a[0] + b[0]) / 2, TOP + 0.3, CZ - 0.12], [b[0] + 0.01, TOP + 0.21, b[2] - 0.05], b], 0.0042, black, wiring); }
+        if (S.red) { const a = banana(plus, 0, red), b = banana(node(ends[0]), 0, red); wire(a, add(a, -0.14, 0.09, 0.02), [-0.31, TOP + 0.17, 0.71], b, red); }
+        if (S.black) { const a = banana(minus, 0, black), b = banana(node(ends[1]), 0, black); wire(a, [a[0], TOP + 0.42, a[2] - 0.06], [b[0], TOP + 0.42, b[2] - 0.06], b, black); }
         const two = !S.part ? null : S.part === 'Vt' ? ends : [S.part + 'a', S.part + 'b'];
-        if (!two || two.some(id => !S.placed[id.slice(0, 2)])) return;
-        [[two[0], red, 0], [two[1], black, -0.032]].forEach((p, i) => {
-          const a = banana(node(p[0]), 0.034, p[1]), j = [0.45 + p[2] * 0.94, TOP + 0.03, 0.555 + p[2] * 0.34];
-          tube([a, [a[0] + 0.04, TOP + 0.17 - i * 0.03, a[2] + 0.04], [0.26 + i * 0.04, TOP + 0.09 - i * 0.02, 0.75], [0.4 + i * 0.02, TOP + 0.01, 0.68], j], 0.0035, p[1], wiring);
+        const on = two && two.every(placed);
+        [[black, 0], [red, 0.032]].forEach((p, i) => {
+          const m = [0.429 + 0.94 * p[1], TOP + 0.032, 0.578 + 0.343 * p[1]];
+          if (!on) { const rest = [0.33 + i * 0.07, TOP + 0.002, 0.8], a = banana(rest, 0, p[0]); return wire(a, add(a, 0, 0.05, 0.03), add(m, -0.04, -0.01, 0.12), m, p[0]); }
+          const id = two[i], taken = (S.red && id === ends[0]) || (S.black && id === ends[1]), a = banana(node(id), taken ? 0.031 : 0, p[0]);
+          wire(a, i ? add(a, 0.09, 0.14, 0.03) : add(a, 0.01, 0.08, 0.18), [m[0] - 0.05, TOP + 0.05, m[2] + 0.14 + i * 0.02], m, p[0]);
         });
       }
 
@@ -163,7 +168,8 @@
       }
       function update() {
         IDS.forEach(k => { const b = blocks[k], p = POS[S.kind][k]; if (S.placed[k]) b.m.position.set(X(408 + p[0] * 118), TOP + 0.078, Z(143 + p[1] * 110)); else b.m.position.set(b.home[0], b.home[1], b.home[2]); });
-        if (S.kind !== 'kvl' && S.part === 'Vt') S.part = null;
+        if (built() && !S.part) S.part = 'R1';
+        if (S.kind !== 'kvl' && S.part === 'Vt') S.part = 'R1';
         rewire();
         const s = solve(S.kind, supply(), REAL), on = live() && S.part;
         psu(S.on ? supply().toFixed(2) + 'V' : '', S.on ? (live() ? s.I.Vt.toFixed(3) : '0.000') + 'A' : '', '#0b1210', ['#ff4a3d', '#4aa8ff']);
