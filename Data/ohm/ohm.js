@@ -179,7 +179,7 @@
           else if (S.kind === 'Rp') b.m.position.set(-0.12, TOP + 0.072, k === 'R1' ? 0.52 : 0.58);
           else b.m.position.set(-0.12, TOP + 0.072, 0.55);
         });
-        drawScreen(); drawBoard();
+        drawScreen();
         q('hint').textContent = guided ? L(hint()) : '';
         q('set').textContent = S.set + ' V';
         act('pw').textContent = S.on ? L({ ar: 'اقفل', en: 'Off' }) : L({ ar: 'شغّل', en: 'On' });
