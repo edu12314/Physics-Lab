@@ -12,6 +12,8 @@ window.LAB_SECTIONS = [
     title: { ar: 'قانون أوم', en: "Ohm's law" },
     desc: { ar: 'قياس التيار عند جهود مختلفة لمقاومة واحدة وللتوالي والتوازي، ورسم V–I.', en: 'Measure current against voltage for single, series and parallel resistors and plot V–I.' } },
   { id: 'exp5', ready: false, title: { ar: 'التجربة 5', en: 'Experiment 5' } },
-  { id: 'exp6', ready: false, title: { ar: 'التجربة 6', en: 'Experiment 6' } }
+  { id: 'kirchhoff', ready: true, file: 'Data/kirchhoff/kirchhoff.js',
+    title: { ar: 'قانونا كيرشوف', en: "Kirchhoff's laws" },
+    desc: { ar: '3 مقاومات 100Ω: توالي (KVL)، توازي مع توالي (KCL)، و3 توازي.', en: 'Three 100Ω resistors: series (KVL), mixed (KCL) and all parallel.' } }
 ];
 window.LAB_DATA = window.LAB_DATA || {};
