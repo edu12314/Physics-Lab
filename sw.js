@@ -1,7 +1,8 @@
-const CACHE = 'physics-lab-v16';
+const CACHE = 'physics-lab-v17';
 const FILES = ['./', 'index.html', 'style.css', 'mobile.css', 'main.js', 'keys.js', 'bar.js', 'lib/three.min.js', 'Data/list.js', 'Data/decor.js', 'Data/notebook.js', 'Data/extras.js',
   'Data/pendulum/pendulum.js', 'Data/pendulum/doctor-graph.jpg', 'Data/pendulum/doctor-table.jpg',
-  'Data/capacitor/capacitor.js', 'Data/capacitor/real.js', 'Data/capacitor/doctor-notebook.jpg', 'Data/ohm/ohm.js'];
+  'Data/capacitor/capacitor.js', 'Data/capacitor/real.js', 'Data/capacitor/doctor-notebook.jpg', 'Data/ohm/ohm.js', 'Data/ohm/doctor-notebook.jpg',
+  'Data/viscosity/viscosity.js', 'Data/viscosity/doctor-paper.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

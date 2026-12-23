@@ -23,6 +23,25 @@
       label: r => 'L = ' + r.L,
       doctor: ['Data/pendulum/doctor-table.jpg', 'Data/pendulum/doctor-graph.jpg']
     },
+    viscosity: {
+      need: 3,
+      tol: 0.06,
+      head: { ar: ['d (مم)', 'r (سم)', 'r² (سم²)', 'S (سم)', 't (ث)', 'v (سم/ث)'], en: ['d (mm)', 'r (cm)', 'r² (cm²)', 'S (cm)', 't (s)', 'v (cm/s)'] },
+      sort: (a, b) => a.ball - b.ball,
+      cells: r => [r.d.toFixed(2), (r.d / 20).toFixed(4), Math.pow(r.d / 20, 2).toFixed(4), r.s, r.t.toFixed(2), (r.s / r.t).toFixed(2)],
+      graphs: [{
+        name: { ar: 'الجراف: r² مع v', en: 'Graph: r² against v' }, x: 'v (cm/s)', y: 'r² (cm²)',
+        xmax: 5, xstep: 0.5, ymax: 0.045, ystep: 0.005,
+        point: r => [r.s / r.t, Math.pow(r.d / 20, 2)],
+        result: (f, lab) => { const eta = 2 * 980 * (7.8 - 1.26) * f.m / 9;
+          return L(lab, { ar: 'الميل = ' + f.m.toFixed(5) + '  ←  η = ' + eta.toFixed(1) + ' poise', en: 'Slope = ' + f.m.toFixed(5) + '  →  η = ' + eta.toFixed(1) + ' poise' }); }
+      }],
+      key: r => String(r.ball),
+      truth: r => ({ got: 2 * 980 * (7.8 - 1.26) * Math.pow(r.d / 20, 2) / (9 * r.s / r.t), want: 13.7, abs: 0 }),
+      what: { ar: 'اللزوجة η', en: 'viscosity η' },
+      label: r => '#' + r.ball,
+      doctor: ['Data/viscosity/doctor-paper.jpg']
+    },
     capacitor: {
       need: 12,
       tol: 0.04,
@@ -133,9 +152,9 @@
     for (let i = 0; i <= ny * 5; i++) { const y = mt + h - i / (ny * 5) * h; line(ml, y, ml + w, y, i % 5 ? '#d9ead9' : '#9fc7a5', 1); }
     line(ml, mt - 12, ml, mt + h, '#1c2230', 3); line(ml, mt + h, ml + w + 12, mt + h, '#1c2230', 3);
     c.fillStyle = '#1c2230'; c.font = '24px sans-serif'; c.textAlign = 'center';
-    for (let i = 0; i <= nx; i++) c.fillText(String(i * g.xstep), X(i * g.xstep), mt + h + 30);
+    for (let i = 0; i <= nx; i++) c.fillText(String(+(i * g.xstep).toFixed(3)), X(i * g.xstep), mt + h + 30);
     c.textAlign = 'right';
-    for (let i = 0; i <= ny; i++) c.fillText(String(+(i * g.ystep).toFixed(2)), ml - 10, Y(i * g.ystep) + 8);
+    for (let i = 0; i <= ny; i++) c.fillText(String(+(i * g.ystep).toFixed(3)), ml - 10, Y(i * g.ystep) + 8);
     c.font = '700 28px sans-serif'; c.textAlign = 'right'; c.fillText(g.x, ml + w, mt + h + 68);
     c.textAlign = 'left'; c.fillText(g.y, ml + 12, mt - 12);
     const f = fit(pts);

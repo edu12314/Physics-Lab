@@ -14,6 +14,15 @@
       ['Why do we time 10 oscillations, not one?', ['To reduce the timing error', 'To increase g', 'To keep the amplitude fixed'], 'The reaction error is divided by 10.'],
       ['The slope of T² against L equals', ['4π²/g', 'g/4π²', '2π/g'], 'T² = (4π²/g) L'],
       ['The release angle should be', ['Small', 'Very large', 'Ninety degrees'], 'The law uses the small angle approximation.']] },
+    viscosity: { ar: [
+      ['السرعة الحدّية معناها', ['الكورة نازلة بسرعة ثابتة', 'الكورة واقفة', 'السرعة بتزيد باستمرار'], 'القوى متزنة فمفيش عجلة.'],
+      ['لو الجلسرين برد، اللزوجة', ['تزيد', 'تقل', 'تفضل ثابتة'], 'السائل بيتقل في البرد.'],
+      ['لو نصف القطر اتضاعف، السرعة الحدّية', ['تزيد 4 مرات', 'تتضاعف', 'تقل للنص'], 'v تتناسب مع r².'],
+      ['عشان تجيب r بالسنتي من قراءة المايكروميتر بالملّي', ['تقسم على 2 وعلى 10', 'تضرب في 2', 'تربّع على طول'], 'القطر ضعف نصف القطر، والسنتي 10 ملّي.']], en: [
+      ['Terminal velocity means', ['The ball falls at a constant speed', 'The ball is at rest', 'The speed keeps increasing'], 'The forces balance, so there is no acceleration.'],
+      ['If glycerin gets colder, its viscosity', ['Increases', 'Decreases', 'Stays the same'], 'The liquid gets thicker in the cold.'],
+      ['If the radius doubles, the terminal velocity', ['Becomes 4 times larger', 'Doubles', 'Halves'], 'v is proportional to r².'],
+      ['To get r in cm from a micrometer reading in mm, you', ['Divide by 2 and by 10', 'Multiply by 2', 'Square it directly'], 'The diameter is twice the radius and 1 cm is 10 mm.']] },
     capacitor: { ar: [
       ['ثابت الزمن τ يساوي', ['R × C', 'R ÷ C', 'C ÷ R'], 'τ = RC'],
       ['قيمة τ لمقاومة 1MΩ ومكثف 100µF', ['100 ثانية', '10 ثواني', '1000 ثانية'], '10⁶ × 10⁻⁴ = 100'],
@@ -37,7 +46,8 @@
   };
   const SAFE = () => T(['اتأكد إن المصدر مقفول قبل التوصيل أو الفك.', 'راعي قطبية المكثف (الموجب مع الموجب).', 'متلمسش الأطراف المكشوفة والمصدر شغال.', 'ثبّت حامل البندول كويس وابعد وشك عن مسار الكرة.', 'ممنوع الأكل والشرب في المعمل.', 'اعرف مكان طفاية الحريق، ورتّب مكانك بعد التجربة.'],
     ['Make sure the supply is off before connecting or disconnecting.', 'Respect capacitor polarity.', 'Do not touch bare terminals while the supply is on.', 'Clamp the pendulum stand firmly and keep your face away from the bob.', 'No food or drink in the lab.', 'Know where the fire extinguisher is and tidy up afterwards.']);
-  const ERR = { pendulum: { ar: ['زمن رد الفعل عند تشغيل وإيقاف الساعة.', 'خطأ قراءة المسطرة.', 'زاوية إزاحة كبيرة.', 'مقاومة الهواء.'], en: ['Reaction time on the stopwatch.', 'Ruler reading error.', 'Large release angle.', 'Air resistance.'] },
+  const ERR = { viscosity: { ar: ['زمن رد الفعل عند تشغيل وإيقاف الساعة.', 'خطأ قراءة المايكروميتر.', 'تغير درجة حرارة الجلسرين.', 'تأثير جدار الأنبوبة على الكورة.'], en: ['Reaction time on the stopwatch.', 'Micrometer reading error.', 'Change in glycerin temperature.', 'Effect of the tube wall on the ball.'] },
+    pendulum: { ar: ['زمن رد الفعل عند تشغيل وإيقاف الساعة.', 'خطأ قراءة المسطرة.', 'زاوية إزاحة كبيرة.', 'مقاومة الهواء.'], en: ['Reaction time on the stopwatch.', 'Ruler reading error.', 'Large release angle.', 'Air resistance.'] },
     capacitor: { ar: ['زمن رد الفعل عند أخذ القراءة.', 'سماحية قيمة المقاومة والمكثف.', 'المقاومة الداخلية للملتيميتر.', 'تيار التسريب في المكثف.'], en: ['Reaction time when reading.', 'Resistor and capacitor tolerance.', 'Multimeter internal resistance.', 'Capacitor leakage current.'] },
     ohm: { ar: ['سماحية قيمة المقاومات.', 'مقاومة الأسلاك ونقط التوصيل.', 'تذبذب قراءة الأجهزة.', 'ارتفاع حرارة المقاومة.'], en: ['Resistor tolerance.', 'Wire and contact resistance.', 'Flickering meter readings.', 'Heating of the resistor.'] } };
   const cur = () => Object.keys(Q).find(k => location.hash.includes(k));
@@ -61,6 +71,10 @@
         const v = slope(p); return isFinite(v) ? '<p>' + name + ': R = ' + v.toFixed(1) + ' Ω' + err(v, ref) + '</p>' : '';
       }).join('');
       return out || no;
+    }
+    if (id === 'viscosity') {
+      const p = rows.map(r => [r.s / r.t, (r.d / 20) ** 2]); if (p.length < 2) return no;
+      const v = 2 * 980 * 6.54 * slope(p) / 9; return isFinite(v) ? 'η = ' + v.toFixed(1) + ' poise' + err(v, 13.7) : no;
     }
     const pend = id === 'pendulum';
     const pts = pend ? rows.map(r => [(r.L + r.r) / 100, (r.t / r.N) ** 2]) : rows.filter(r => r.V > 0).map(r => [r.t, Math.log(r.V)]);
@@ -97,8 +111,8 @@
         const D = (window.LAB_DATA || {})[id] || {};
         let rows = []; try { rows = JSON.parse(get('lab_rows_' + id) || '[]'); } catch (e) {}
         if (id === 'capacitor' && rows.length) { const last = Math.max(...rows.map(r => r.run)); rows = rows.filter(r => r.run === last).sort((a, b) => a.t - b.t); }
-        const head = id === 'pendulum' ? ['L (cm)', 'r (cm)', T('زمن الذبذبات (s)', 'Time (s)'), T('عددها', 'Count'), 'T (s)'] : id === 'ohm' ? [T('الدايرة', 'Circuit'), 'V (volt)', 'I (mA)'] : ['t (s)', 'V (volt)', 'ln V'];
-        const cells = rows.map(r => id === 'pendulum' ? [r.L, r.r, r.t, r.N, (r.t / r.N).toFixed(3)] : id === 'ohm' ? [r.kind, r.V, r.I] : [r.t, r.V, r.V > 0 ? Math.log(r.V).toFixed(3) : '-']);
+        const head = id === 'pendulum' ? ['L (cm)', 'r (cm)', T('زمن الذبذبات (s)', 'Time (s)'), T('عددها', 'Count'), 'T (s)'] : id === 'ohm' ? [T('الدايرة', 'Circuit'), 'V (volt)', 'I (mA)'] : id === 'viscosity' ? ['d (mm)', 'S (cm)', 't (s)', 'v (cm/s)'] : ['t (s)', 'V (volt)', 'ln V'];
+        const cells = rows.map(r => id === 'pendulum' ? [r.L, r.r, r.t, r.N, (r.t / r.N).toFixed(3)] : id === 'ohm' ? [r.kind, r.V, r.I] : id === 'viscosity' ? [r.d, r.s, r.t, (r.s / r.t).toFixed(2)] : [r.t, r.V, r.V > 0 ? Math.log(r.V).toFixed(3) : '-']);
         const tr = (a, t) => '<tr>' + a.map(x => '<' + t + '>' + x + '</' + t + '>').join('') + '</tr>';
         const html = '<!doctype html><html dir="' + T('rtl', 'ltr') + '" lang="' + T('ar', 'en') + '"><meta charset="utf-8"><title>' + T('تقرير', 'Report') + '</title><style>body{font-family:Tahoma;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.8}table{width:100%;border-collapse:collapse;text-align:center}td,th{border:1px solid #444;padding:4px}</style>' +
           '<h1>' + pick(D.title) + '</h1><p>' + T('الطالب: ', 'Student: ') + esc(n.value) + ' | ' + T('التاريخ: ', 'Date: ') + new Date().toLocaleDateString(T('ar-EG', 'en-GB')) + '</p><h2>' + T('الهدف', 'Aim') + '</h2><p>' + pick(D.goal) + '</p><h2>' + T('النظرية', 'Theory') + '</h2>' + [].concat(pick(D.theory)).map(p => '<p>' + p + '</p>').join('') +

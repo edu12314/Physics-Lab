@@ -56,6 +56,7 @@
 
 @media (pointer:coarse){
   #panel{display:none !important}
+  #panel:not([hidden]):has(.ohm){display:flex !important}
   .hud.hasbar #labTitle{visibility:hidden}
   .hud.hasbar .toast{top:auto;bottom:8px}
 }
