@@ -89,7 +89,7 @@
   function paper(g, rows) {
     const cv = document.createElement('canvas'); cv.className = 'nbg'; cv.width = 1200; cv.height = 800;
     const c = cv.getContext('2d'), ml = 90, mr = 30, mt = 40, mb = 80, w = 1200 - ml - mr, h = 800 - mt - mb;
-    const pts = rows.map(g.point);
+    const pts = (g.only ? rows.filter(g.only) : rows).map(g.point);
     const xmax = Math.max(g.xmax, Math.ceil(Math.max(0, ...pts.map(p => p[0])) / g.xstep) * g.xstep);
     const ymax = Math.max(g.ymax, Math.ceil(Math.max(0, ...pts.map(p => p[1])) / g.ystep) * g.ystep);
     const X = v => ml + v / xmax * w, Y = v => mt + h - v / ymax * h;
