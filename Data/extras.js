@@ -1,48 +1,87 @@
 (function () {
+  const en = () => document.documentElement.lang === 'en';
+  const T = (a, e) => en() ? e : a;
+  const pick = v => v && v.ar !== undefined ? (en() ? v.en : v.ar) : v || '';
   const Q = {
-    pendulum: [
+    pendulum: { ar: [
       ['الزمن الدوري للبندول البسيط بيعتمد على', ['طول الخيط', 'كتلة الكرة', 'لون الكرة'], 'T = 2π√(L/g) ومفيهاش كتلة.'],
       ['لو الطول زاد 4 مرات، الزمن الدوري', ['يتضاعف', 'يزيد 4 مرات', 'يقل للنص'], 'T يتناسب مع الجذر التربيعي للطول.'],
       ['ليه بنقيس زمن 10 ذبذبات مش واحدة؟', ['عشان نقلل نسبة خطأ التوقيت', 'عشان g تزيد', 'عشان السعة تثبت'], 'خطأ رد الفعل بيتقسم على 10.'],
       ['ميل الخط بين T² و L يساوي', ['4π²/g', 'g/4π²', '2π/g'], 'T² = (4π²/g) L'],
-      ['زاوية الإزاحة لازم تكون', ['صغيرة', 'كبيرة جدًا', 'تسعين درجة'], 'القانون مبني على تقريب الزوايا الصغيرة.']],
-    capacitor: [
+      ['زاوية الإزاحة لازم تكون', ['صغيرة', 'كبيرة جدًا', 'تسعين درجة'], 'القانون مبني على تقريب الزوايا الصغيرة.']], en: [
+      ['The period of a simple pendulum depends on', ['The string length', 'The bob mass', 'The bob colour'], 'T = 2π√(L/g) has no mass in it.'],
+      ['If the length becomes 4 times longer, the period', ['Doubles', 'Becomes 4 times longer', 'Halves'], 'T is proportional to the square root of L.'],
+      ['Why do we time 10 oscillations, not one?', ['To reduce the timing error', 'To increase g', 'To keep the amplitude fixed'], 'The reaction error is divided by 10.'],
+      ['The slope of T² against L equals', ['4π²/g', 'g/4π²', '2π/g'], 'T² = (4π²/g) L'],
+      ['The release angle should be', ['Small', 'Very large', 'Ninety degrees'], 'The law uses the small angle approximation.']] },
+    capacitor: { ar: [
       ['ثابت الزمن τ يساوي', ['R × C', 'R ÷ C', 'C ÷ R'], 'τ = RC'],
       ['قيمة τ لمقاومة 1MΩ ومكثف 100µF', ['100 ثانية', '10 ثواني', '1000 ثانية'], '10⁶ × 10⁻⁴ = 100'],
       ['بعد زمن τ من التفريغ يتبقى من الجهد حوالي', ['37%', '63%', '50%'], 'e⁻¹ ≈ 0.37'],
       ['رسم ln V مع الزمن شكله', ['خط مستقيم ميله سالب', 'منحنى صاعد', 'خط أفقي'], 'ln V = ln V₀ − t/τ'],
-      ['المكثف الإلكتروليتي لازم', ['نراعي قطبيته', 'نوصله بأي اتجاه', 'نسخنه قبل الاستخدام'], 'عكس القطبية ممكن يتلفه.']]
+      ['المكثف الإلكتروليتي لازم', ['نراعي قطبيته', 'نوصله بأي اتجاه', 'نسخنه قبل الاستخدام'], 'عكس القطبية ممكن يتلفه.']], en: [
+      ['The time constant τ equals', ['R × C', 'R ÷ C', 'C ÷ R'], 'τ = RC'],
+      ['τ for a 1MΩ resistor and a 100µF capacitor', ['100 s', '10 s', '1000 s'], '10⁶ × 10⁻⁴ = 100'],
+      ['After one τ of discharge the voltage left is about', ['37%', '63%', '50%'], 'e⁻¹ ≈ 0.37'],
+      ['ln V against time is', ['A straight line with negative slope', 'A rising curve', 'A horizontal line'], 'ln V = ln V₀ − t/τ'],
+      ['With an electrolytic capacitor you must', ['Respect its polarity', 'Connect it either way', 'Heat it first'], 'Reversed polarity can damage it.']] },
+    ohm: { ar: [
+      ['قانون أوم هو', ['V = I × R', 'V = I ÷ R', 'V = R ÷ I'], 'الجهد يتناسب طرديًا مع التيار.'],
+      ['ميل الخط بين V و I يساوي', ['المقاومة R', 'مقلوب المقاومة', 'القدرة'], 'V = R I'],
+      ['المقاومة المكافئة لمقاومتين توالي', ['R₁ + R₂', 'R₁R₂/(R₁+R₂)', 'R₁ − R₂'], 'في التوالي المقاومات بتتجمع.'],
+      ['المقاومة المكافئة للتوازي بتكون', ['أصغر من أصغر مقاومة', 'أكبر من أكبر مقاومة', 'مجموع المقاومتين'], 'التوازي بيفتح مسار زيادة للتيار.']], en: [
+      ["Ohm's law is", ['V = I × R', 'V = I ÷ R', 'V = R ÷ I'], 'Voltage is proportional to current.'],
+      ['The slope of V against I equals', ['The resistance R', '1 / R', 'The power'], 'V = R I'],
+      ['Two resistors in series are equivalent to', ['R₁ + R₂', 'R₁R₂/(R₁+R₂)', 'R₁ − R₂'], 'Series resistances add.'],
+      ['A parallel combination is', ['Smaller than the smallest resistor', 'Larger than the largest resistor', 'The sum of both'], 'Parallel gives the current an extra path.']] }
   };
-  const SAFE = ['اتأكد إن المصدر مقفول قبل التوصيل أو الفك.', 'راعي قطبية المكثف (الموجب مع الموجب).', 'متلمسش الأطراف المكشوفة والمصدر شغال.', 'ثبّت حامل البندول كويس وابعد وشك عن مسار الكرة.', 'ممنوع الأكل والشرب في المعمل.', 'اعرف مكان طفاية الحريق، ورتّب مكانك بعد التجربة.'];
-  const ERR = { pendulum: ['زمن رد الفعل عند تشغيل وإيقاف الساعة.', 'خطأ قراءة المسطرة.', 'زاوية إزاحة كبيرة.', 'مقاومة الهواء.'],
-    capacitor: ['زمن رد الفعل عند أخذ القراءة.', 'سماحية قيمة المقاومة والمكثف.', 'المقاومة الداخلية للملتيميتر.', 'تيار التسريب في المكثف.'] };
+  const SAFE = () => T(['اتأكد إن المصدر مقفول قبل التوصيل أو الفك.', 'راعي قطبية المكثف (الموجب مع الموجب).', 'متلمسش الأطراف المكشوفة والمصدر شغال.', 'ثبّت حامل البندول كويس وابعد وشك عن مسار الكرة.', 'ممنوع الأكل والشرب في المعمل.', 'اعرف مكان طفاية الحريق، ورتّب مكانك بعد التجربة.'],
+    ['Make sure the supply is off before connecting or disconnecting.', 'Respect capacitor polarity.', 'Do not touch bare terminals while the supply is on.', 'Clamp the pendulum stand firmly and keep your face away from the bob.', 'No food or drink in the lab.', 'Know where the fire extinguisher is and tidy up afterwards.']);
+  const ERR = { pendulum: { ar: ['زمن رد الفعل عند تشغيل وإيقاف الساعة.', 'خطأ قراءة المسطرة.', 'زاوية إزاحة كبيرة.', 'مقاومة الهواء.'], en: ['Reaction time on the stopwatch.', 'Ruler reading error.', 'Large release angle.', 'Air resistance.'] },
+    capacitor: { ar: ['زمن رد الفعل عند أخذ القراءة.', 'سماحية قيمة المقاومة والمكثف.', 'المقاومة الداخلية للملتيميتر.', 'تيار التسريب في المكثف.'], en: ['Reaction time when reading.', 'Resistor and capacitor tolerance.', 'Multimeter internal resistance.', 'Capacitor leakage current.'] },
+    ohm: { ar: ['سماحية قيمة المقاومات.', 'مقاومة الأسلاك ونقط التوصيل.', 'تذبذب قراءة الأجهزة.', 'ارتفاع حرارة المقاومة.'], en: ['Resistor tolerance.', 'Wire and contact resistance.', 'Flickering meter readings.', 'Heating of the resistor.'] } };
   const cur = () => Object.keys(Q).find(k => location.hash.includes(k));
   const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const ar = v => v && v.ar !== undefined ? v.ar : v || '';
   const list = a => '<ul>' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
   const slope = p => { const n = p.length, mx = p.reduce((s, q) => s + q[0], 0) / n, my = p.reduce((s, q) => s + q[1], 0) / n;
     return p.reduce((s, q) => s + (q[0] - mx) * (q[1] - my), 0) / p.reduce((s, q) => s + (q[0] - mx) ** 2, 0); };
-  const ov = document.createElement('div'); ov.className = 'xov'; ov.hidden = true; ov.dir = 'rtl';
-  ov.innerHTML = '<div class="xbox"><div class="xhead"><button data-t="safe">الأمان</button><button data-t="quiz">اختبر نفسك</button><button data-t="report">التقرير</button><button data-t="x" aria-label="إغلاق">×</button></div><div class="xbody"></div></div>';
+  const ov = document.createElement('div'); ov.className = 'xov'; ov.hidden = true;
+  ov.innerHTML = '<div class="xbox"><div class="xhead"><button data-t="safe"></button><button data-t="quiz"></button><button data-t="report"></button><button data-t="x">×</button></div><div class="xbody"></div></div>';
   document.body.appendChild(ov);
   const body = ov.querySelector('.xbody');
   ov.addEventListener('keydown', e => e.stopPropagation());
+  const results = (id, rows) => {
+    const no = T('القراءات مش كفاية لحساب النتيجة (محتاج قراءتين على الأقل).', 'Not enough readings (at least two are needed).');
+    const err = (v, ref) => ' (' + T('نسبة الخطأ ', 'error ') + (Math.abs(v - ref) / ref * 100).toFixed(1) + '%)';
+    if (id === 'ohm') {
+      const out = [['R1', 'R1', 98], ['R2', 'R2', 218], ['Rs', T('توالي', 'Series'), 316], ['Rp', T('توازي', 'Parallel'), 98 * 218 / 316]].map(([k, name, ref]) => {
+        const p = rows.filter(r => r.kind === k).map(r => [r.I / 1000, r.V]); if (p.length < 2) return '';
+        const v = slope(p); return isFinite(v) ? '<p>' + name + ': R = ' + v.toFixed(1) + ' Ω' + err(v, ref) + '</p>' : '';
+      }).join('');
+      return out || no;
+    }
+    const pend = id === 'pendulum';
+    const pts = pend ? rows.map(r => [(r.L + r.r) / 100, (r.t / r.N) ** 2]) : rows.filter(r => r.V > 0).map(r => [r.t, Math.log(r.V)]);
+    if (pts.length < 2) return no;
+    const m = slope(pts), v = pend ? 4 * Math.PI ** 2 / m : -1 / m;
+    return isFinite(v) ? (pend ? 'g = ' + v.toFixed(2) + ' m/s²' : 'τ = ' + v.toFixed(1) + ' s') + err(v, pend ? 9.81 : 100) : no;
+  };
   const views = {
-    safe() { body.innerHTML = '<h3>قواعد الأمان في المعمل</h3>' + list(SAFE); },
+    safe() { body.innerHTML = '<h3>' + T('قواعد الأمان في المعمل', 'Lab safety rules') + '</h3>' + list(SAFE()); },
     quiz() {
-      const qs = Q[cur()]; let done = 0, score = 0;
-      body.innerHTML = '<h3>اختبر نفسك</h3><p class="xs"></p>';
+      const id = cur(), qs = Q[id][en() ? 'en' : 'ar']; let done = 0, score = 0;
+      body.innerHTML = '<h3>' + T('اختبر نفسك', 'Test yourself') + '</h3><p class="xs"></p>';
       qs.forEach(([q, opts, why], i) => {
-        const d = document.createElement('div'); d.innerHTML = '<p><b>' + (i + 1) + '. ' + q + '؟</b></p>';
+        const d = document.createElement('div'); d.innerHTML = '<p><b>' + (i + 1) + '. ' + q + (q.endsWith('؟') || q.endsWith('?') ? '' : T('؟', '…')) + '</b></p>';
         opts.map((t, j) => [t, j]).sort(() => Math.random() - 0.5).forEach(([t, j]) => {
           const b = document.createElement('button'); b.className = 'xopt'; b.textContent = t;
           b.onclick = () => {
             if (d.dataset.done) return; d.dataset.done = 1; done++; if (!j) score++;
-            b.classList.add(j ? 'no' : 'ok'); d.insertAdjacentHTML('beforeend', '<p>' + (j ? 'الصح: ' + opts[0] + '. ' : 'برافو. ') + why + '</p>');
-            body.querySelector('.xs').textContent = 'درجتك: ' + score + ' من ' + done;
-            if (done === qs.length) set('lab_quiz_' + cur(), score + ' / ' + done);
+            b.classList.add(j ? 'no' : 'ok'); d.insertAdjacentHTML('beforeend', '<p>' + (j ? T('الصح: ', 'Correct answer: ') + opts[0] + '. ' : T('برافو. ', 'Correct. ')) + why + '</p>');
+            body.querySelector('.xs').textContent = T('درجتك: ' + score + ' من ' + done, 'Score: ' + score + ' of ' + done);
+            if (done === qs.length) set('lab_quiz_' + id, score + ' / ' + done);
           };
           d.appendChild(b);
         });
@@ -50,33 +89,35 @@
       });
     },
     report() {
-      body.innerHTML = '<h3>تقرير التجربة</h3><label>اسم الطالب<input id="xn"></label><label>الاستنتاج بأسلوبك<textarea id="xc" rows="3"></textarea></label><button class="xopt" id="xd">نزّل التقرير</button><p>افتح الملف اللي نزل، واطبعه أو احفظه PDF من المتصفح.</p>';
+      body.innerHTML = '<h3>' + T('تقرير التجربة', 'Experiment report') + '</h3><label>' + T('اسم الطالب', 'Student name') + '<input id="xn"></label><label>' + T('الاستنتاج بأسلوبك', 'Your conclusion') + '<textarea id="xc" rows="3"></textarea></label><button class="xopt" id="xd">' + T('نزّل التقرير', 'Download report') + '</button><p>' + T('افتح الملف اللي نزل، واطبعه أو احفظه PDF من المتصفح.', 'Open the downloaded file, then print it or save it as PDF.') + '</p>';
       const id = cur(), n = body.querySelector('#xn'), c = body.querySelector('#xc');
       n.value = get('lab_name'); c.value = get('lab_concl_' + id);
       n.oninput = () => set('lab_name', n.value); c.oninput = () => set('lab_concl_' + id, c.value);
       body.querySelector('#xd').onclick = () => {
         const D = (window.LAB_DATA || {})[id] || {};
         let rows = []; try { rows = JSON.parse(get('lab_rows_' + id) || '[]'); } catch (e) {}
-        const pend = id === 'pendulum';
-        if (!pend && rows.length) { const last = Math.max(...rows.map(r => r.run)); rows = rows.filter(r => r.run === last).sort((a, b) => a.t - b.t); }
-        const head = pend ? ['L (cm)', 'r (cm)', 'زمن الذبذبات (s)', 'عددها', 'T (s)'] : ['t (s)', 'V (volt)', 'ln V'];
-        const cells = rows.map(r => pend ? [r.L, r.r, r.t, r.N, (r.t / r.N).toFixed(3)] : [r.t, r.V, r.V > 0 ? Math.log(r.V).toFixed(3) : '-']);
-        const pts = pend ? rows.map(r => [(r.L + r.r) / 100, (r.t / r.N) ** 2]) : rows.filter(r => r.V > 0).map(r => [r.t, Math.log(r.V)]);
-        let res = 'القراءات مش كفاية لحساب النتيجة (محتاج قراءتين على الأقل).';
-        if (pts.length > 1) { const m = slope(pts), v = pend ? 4 * Math.PI ** 2 / m : -1 / m, ref = pend ? 9.81 : 100;
-          if (isFinite(v)) res = (pend ? 'g = ' + v.toFixed(2) + ' m/s²' : 'τ = ' + v.toFixed(1) + ' s') + ' ، نسبة الخطأ ' + (Math.abs(v - ref) / ref * 100).toFixed(1) + '%'; }
+        if (id === 'capacitor' && rows.length) { const last = Math.max(...rows.map(r => r.run)); rows = rows.filter(r => r.run === last).sort((a, b) => a.t - b.t); }
+        const head = id === 'pendulum' ? ['L (cm)', 'r (cm)', T('زمن الذبذبات (s)', 'Time (s)'), T('عددها', 'Count'), 'T (s)'] : id === 'ohm' ? [T('الدايرة', 'Circuit'), 'V (volt)', 'I (mA)'] : ['t (s)', 'V (volt)', 'ln V'];
+        const cells = rows.map(r => id === 'pendulum' ? [r.L, r.r, r.t, r.N, (r.t / r.N).toFixed(3)] : id === 'ohm' ? [r.kind, r.V, r.I] : [r.t, r.V, r.V > 0 ? Math.log(r.V).toFixed(3) : '-']);
         const tr = (a, t) => '<tr>' + a.map(x => '<' + t + '>' + x + '</' + t + '>').join('') + '</tr>';
-        const html = '<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>تقرير</title><style>body{font-family:Tahoma;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.8}table{width:100%;border-collapse:collapse;text-align:center}td,th{border:1px solid #444;padding:4px}</style>' +
-          '<h1>' + ar(D.title) + '</h1><p>الطالب: ' + esc(n.value) + ' | التاريخ: ' + new Date().toLocaleDateString('ar-EG') + '</p><h2>الهدف</h2><p>' + ar(D.goal) + '</p><h2>النظرية</h2>' + [].concat(ar(D.theory)).map(p => '<p>' + p + '</p>').join('') +
-          '<h2>القراءات</h2><table>' + tr(head, 'th') + cells.map(a => tr(a, 'td')).join('') + '</table><h2>النتيجة</h2><p>' + res + '</p><h2>مصادر الخطأ</h2>' + list(ERR[id]) +
-          '<h2>الأمان</h2>' + list(SAFE) + '<h2>الاستنتاج</h2><p>' + esc(c.value) + '</p><p>درجة الاختبار: ' + (get('lab_quiz_' + id) || 'لم يُحل') + '</p></html>';
+        const html = '<!doctype html><html dir="' + T('rtl', 'ltr') + '" lang="' + T('ar', 'en') + '"><meta charset="utf-8"><title>' + T('تقرير', 'Report') + '</title><style>body{font-family:Tahoma;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.8}table{width:100%;border-collapse:collapse;text-align:center}td,th{border:1px solid #444;padding:4px}</style>' +
+          '<h1>' + pick(D.title) + '</h1><p>' + T('الطالب: ', 'Student: ') + esc(n.value) + ' | ' + T('التاريخ: ', 'Date: ') + new Date().toLocaleDateString(T('ar-EG', 'en-GB')) + '</p><h2>' + T('الهدف', 'Aim') + '</h2><p>' + pick(D.goal) + '</p><h2>' + T('النظرية', 'Theory') + '</h2>' + [].concat(pick(D.theory)).map(p => '<p>' + p + '</p>').join('') +
+          '<h2>' + T('القراءات', 'Readings') + '</h2><table>' + tr(head, 'th') + cells.map(a => tr(a, 'td')).join('') + '</table><h2>' + T('النتيجة', 'Result') + '</h2>' + results(id, rows) + '<h2>' + T('مصادر الخطأ', 'Sources of error') + '</h2>' + list(ERR[id][en() ? 'en' : 'ar']) +
+          '<h2>' + T('الأمان', 'Safety') + '</h2>' + list(SAFE()) + '<h2>' + T('الاستنتاج', 'Conclusion') + '</h2><p>' + esc(c.value) + '</p><p>' + T('درجة الاختبار: ', 'Quiz score: ') + (get('lab_quiz_' + id) || T('لم يُحل', 'not taken')) + '</p></html>';
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'report-' + id + '.html'; a.click();
       };
     }
   };
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pill';
+  const paint = () => {
+    ov.dir = T('rtl', 'ltr'); btn.textContent = T('ملف التجربة', 'Lab file');
+    const b = k => ov.querySelector('[data-t="' + k + '"]');
+    b('safe').textContent = T('الأمان', 'Safety'); b('quiz').textContent = T('اختبر نفسك', 'Quiz'); b('report').textContent = T('التقرير', 'Report');
+    b('x').setAttribute('aria-label', T('إغلاق', 'Close'));
+  };
+  paint(); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   ov.querySelector('.xhead').onclick = e => { const t = e.target.dataset.t; if (!t) return; if (t === 'x') ov.hidden = true; else views[t](); };
-  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pill'; btn.textContent = '📋 ملف التجربة';
-  btn.onclick = () => { if (!cur()) return; ov.hidden = false; views.safe(); };
+  btn.onclick = () => { if (!cur()) return; paint(); ov.hidden = false; views.safe(); };
   document.getElementById('more').prepend(btn);
   window.addEventListener('hashchange', () => { ov.hidden = true; });
 })();
