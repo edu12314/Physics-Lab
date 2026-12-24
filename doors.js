@@ -599,10 +599,54 @@
 
     }
     dress();
+    bake();
 
     resize();
 
     built = true;
+  }
+
+  /* everything that never moves, welded into one mesh per material:
+     the dressing was ~200 draw calls, this brings the room down to a handful */
+  function bake() {
+    const keep = new Set();
+    doors.forEach(d => { keep.add(d.leaf); keep.add(d.frame); if (d.sign) keep.add(d.sign); });
+    hitList.forEach(h => keep.add(h));
+    const all = [];
+    scene.traverse(o => { if (o.isMesh) all.push(o); });
+    const groups = new Map(), drop = [];
+    all.forEach(m => {
+      for (let p = m; p; p = p.parent) if (keep.has(p)) return;
+      if (!m.geometry || !m.material || Array.isArray(m.material)) return;
+      if (!m.material.transparent && m.material.opacity === 0) return;
+      const key = m.material.uuid;
+      if (!groups.has(key)) groups.set(key, { mat: m.material, geos: [] });
+      m.updateWorldMatrix(true, false);
+      const g = m.geometry.clone().applyMatrix4(m.matrixWorld);
+      groups.get(key).geos.push(g.index ? g.toNonIndexed() : g);
+      drop.push(m);
+    });
+    const merge = list => {
+      const out = new T.BufferGeometry();
+      ['position', 'normal', 'uv'].forEach(name => {
+        if (!list.every(g => g.getAttribute(name))) return;
+        const size = list[0].getAttribute(name).itemSize;
+        const total = list.reduce((n, g) => n + g.getAttribute(name).array.length, 0);
+        const arr = new Float32Array(total);
+        let off = 0;
+        list.forEach(g => { const a = g.getAttribute(name).array; arr.set(a, off); off += a.length; });
+        out.setAttribute(name, new T.BufferAttribute(arr, size));
+      });
+      out.computeBoundingSphere();
+      return out;
+    };
+    groups.forEach(g => {
+      if (!g.geos.length) return;
+      const mesh = new T.Mesh(merge(g.geos), g.mat);
+      scene.add(mesh);
+      g.geos.forEach(x => x.dispose());
+    });
+    drop.forEach(m => { if (m.parent) m.parent.remove(m); m.geometry.dispose(); });
   }
 
   function resize() {
@@ -845,6 +889,7 @@
     wrap.hidden = false;
     wrap.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('doors-open');
+    try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
     try { build(); } catch (e) { if (!flat) buildFlat(); }
     if (!flat) {
       let back = null;
@@ -872,6 +917,7 @@
     wrap.hidden = true;
     wrap.setAttribute('aria-hidden', 'true');
     document.documentElement.classList.remove('doors-open');
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
     leaving = null; hovered = null; entering = null;
     hideLoad();
     if (built) { walk.keys = {}; }
