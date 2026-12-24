@@ -269,8 +269,9 @@
 
   function build() {
     if (built) return;
-    renderer = new T.WebGLRenderer({ canvas: cv, antialias: !(SMALL && SMALL.matches), powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    // a full-screen corridor is fill-bound: no MSAA, and never render above CSS pixels
+    renderer = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(1);
     renderer.setClearColor(0xe4e9f1, 1);
     scene = new T.Scene();
     camera = new T.PerspectiveCamera(62, 1, 0.1, 60);
@@ -338,14 +339,16 @@
     sideWall(-1);
     sideWall(1);
 
-    /* a soft shade where each wall meets the floor */
+    /* the shade where wall meets floor, kept small so it is not a full-screen blend */
     const shadeTex = glowTexture('rgba(18,23,31,0.5)');
     [-1, 1].forEach(s => {
-      const shade = plane(0.9, len, new T.MeshBasicMaterial({ map: shadeTex, transparent: true, depthWrite: false }));
-      shade.rotation.x = -Math.PI / 2;
-      shade.rotation.z = Math.PI / 2;
-      shade.position.set(s * (W - 0.45), 0.016, mid);
-      scene.add(shade);
+      [-7.4, -4.6, -1.8, 1.0, 3.8, 6.4].forEach(z => {
+        const shade = plane(0.5, 1.6, new T.MeshBasicMaterial({ map: shadeTex, transparent: true, depthWrite: false }));
+        shade.rotation.x = -Math.PI / 2;
+        shade.rotation.z = Math.PI / 2;
+        shade.position.set(s * (W - 0.24), 0.016, z);
+        scene.add(shade);
+      });
     });
 
     /* the two ends */
@@ -426,7 +429,7 @@
     sections().forEach((sec, i) => {
       const s = i % 2 === 0 ? -1 : 1;
       const z = DOOR_Z[Math.floor(i / 2)];
-      const pool = plane(2.1, 1.8, new T.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+      const pool = plane(1.5, 1.3, new T.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
       pool.rotation.x = -Math.PI / 2;
       pool.position.set(s * (W - 0.75), 0.018, z);
       scene.add(pool);
@@ -615,6 +618,31 @@
   /* ---------------- the loop: capped, paused, cheap ---------------- */
   const capMs = () => (SMALL && SMALL.matches ? 1000 / 30 : 1000 / 45);
 
+  // the budget guard: if frames get expensive, render fewer pixels, then stop
+  // drawing when nothing is moving. A slow device must never sit at 5fps.
+  const perf = { n: 0, sum: 0, step: 0 };
+  let calm = false, dirty = true;
+
+  function guard(dt) {
+    perf.n++; perf.sum += dt;
+    if (perf.n < 20) return;
+    const avg = perf.sum / perf.n;
+    perf.n = 0; perf.sum = 0;
+    if (perf.step === 0 && avg > 26) {
+      perf.step = 1;
+      renderer.setPixelRatio(0.75);
+      resize();
+    } else if (perf.step === 1 && avg > 34) {
+      perf.step = 2;
+      renderer.setPixelRatio(0.55);
+      resize();
+    } else if (perf.step === 2 && avg > 40 && !calm) {
+      perf.step = 3;
+      calm = true;          // draw on demand only
+      dirty = true;
+    }
+  }
+
   function frame(now) {
     if (!running) return;
     raf = requestAnimationFrame(frame);
@@ -622,8 +650,11 @@
     lastTime = now;
     if (now - lastFrame < capMs()) return;
     lastFrame = now;
+    guard(dt);
+    if (calm && !dirty && !leaving && !doors.some(d =>
+      Math.abs(d.leaf.position.z - (hovered === d.id ? -REC + 0.11 : -REC + 0.06)) > 0.002)) return;
 
-    const m = motion();
+    const m = motion() && !calm;
     if (m) clock.t += dt / 1000;
     if (m && !leaving) {
       view.yawT = Math.sin(clock.t * 0.22) * 0.05 + pointer.x * 0.13;
@@ -646,6 +677,7 @@
     });
 
     renderer.render(scene, camera);
+    dirty = false;
   }
 
   function start() {
@@ -673,6 +705,7 @@
     const id = hit ? hit.object.userData.id : null;
     if (id !== hovered) {
       hovered = id;
+      dirty = true;
       cv.style.cursor = id ? 'pointer' : 'default';
       doors.forEach(d => {
         const on = d.id === id;
@@ -688,6 +721,7 @@
     if (!id) return;
     if (!motion()) { go(id); return; }
     leaving = { id, t: 0 };
+    dirty = true;
   }
 
   /* ---------------- the flat fallback, when there is no WebGL ---------------- */

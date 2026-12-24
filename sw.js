@@ -1,4 +1,4 @@
-const CACHE = 'physics-lab-v34';
+const CACHE = 'physics-lab-v35';
 const FILES = ['./', 'index.html', 'style.css', 'mobile.css', 'main.js', 'keys.js', 'bar.js', 'lib/three.min.js', 'Data/list.js', 'Data/decor.js', 'Data/notebook.js', 'Data/extras.js',
   'Data/pendulum/pendulum.js', 'Data/pendulum/doctor-graph.jpg', 'Data/pendulum/doctor-table.jpg',
   'Data/capacitor/capacitor.js', 'Data/capacitor/real.js', 'Data/capacitor/doctor-notebook.jpg', 'Data/ohm/ohm.js', 'Data/ohm/doctor-notebook.jpg',
