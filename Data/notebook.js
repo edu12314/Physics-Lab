@@ -3,6 +3,13 @@
   const $ = s => document.querySelector(s);
   const L = (lab, o) => lab.lang() === 'en' ? o.en : o.ar;
 
+  /* بيانات تجربة التمدد الحراري (exp5): بتتقري من ملف التجربة لو محمّل */
+  const EX5 = () => (window.LAB_DATA && window.LAB_DATA.exp5 && window.LAB_DATA.exp5.experiment) || {
+    L: 610, tZero: 80, mats: [{ id: 'al', tag: 'Al', alpha: 2.4e-5 }, { id: 'cu', tag: 'Cu', alpha: 1.7e-5 }, { id: 'fe', tag: 'Fe', alpha: 1.2e-5 }]
+  };
+  const ex5mat = id => EX5().mats.find(m => m.id === id) || EX5().mats[0];
+  const ex5dT = r => r.tz - r.T;
+
   const SPEC = {
     pendulum: {
       need: 6,
@@ -70,6 +77,34 @@
       what: { ar: 'الجهد', en: 'voltage' },
       label: r => 't = ' + r.t,
       doctor: ['Data/capacitor/doctor-notebook.jpg']
+    },
+    exp5: {
+      need: 15,
+      tol: 0.03,
+      head: { ar: ['الساق', 'T (°C)', '80 − T (°C)', 'ΔL (مم)', 'α (×10⁻⁵/°C)'], en: ['Rod', 'T (°C)', '80 − T (°C)', 'ΔL (mm)', 'α (×10⁻⁵/°C)'] },
+      sort: (a, b) => EX5().mats.findIndex(m => m.id === a.mat) - EX5().mats.findIndex(m => m.id === b.mat) || b.T - a.T,
+      cells: r => [ex5mat(r.mat).tag, r.T.toFixed(1), ex5dT(r).toFixed(1), r.dL.toFixed(2), (r.dL / (EX5().L * ex5dT(r)) * 1e5).toFixed(2)],
+      graphs: [{
+        name: { ar: 'الجراف: ΔL مع (80 − T)', en: 'Graph: ΔL against (80 − T)' }, x: '80 − T (°C)', y: 'ΔL (mm)',
+        xmax: 40, xstep: 5, ymax: 0.8, ystep: 0.2,
+        point: r => [ex5dT(r), r.dL],
+        series: EX5().mats.map((m, i) => ({ only: r => r.mat === m.id, tag: m.tag, col: ['#1d1d1f', '#8c4a1b', '#1f4f8f'][i] })),
+        slopeText: (s, m) => s.tag + ': α = ' + (m / EX5().L * 1e5).toFixed(2) + ' × 10⁻⁵ /°C   (slope = ' + m.toFixed(4) + ' mm/°C / ' + EX5().L + ' mm)',
+        result: (f, lab) => {
+          const out = ['α = slope / L'];
+          f.forEach(x => {
+            const m = EX5().mats.find(q => q.tag === x.tag); if (!m) return;
+            const a = x.m / EX5().L;
+            out.push(x.tag + ': α = ' + (a * 1e5).toFixed(2) + ' × 10⁻⁵ /°C  (accepted ' + (m.alpha * 1e5).toFixed(1) + ', error ' + (Math.abs(a - m.alpha) / m.alpha * 100).toFixed(1) + '%)');
+          });
+          return out.join('   •   ');
+        }
+      }],
+      key: r => r.mat + '|' + Math.round(r.T),
+      truth: r => ({ got: r.dL, want: ex5mat(r.mat).alpha * EX5().L * ex5dT(r), abs: 0.02 }),
+      what: { ar: 'التمدد ΔL', en: 'expansion ΔL' },
+      label: r => ex5mat(r.mat).tag + ' @ ' + r.T.toFixed(0) + '°C',
+      doctor: []
     }
   };
 
@@ -113,7 +148,7 @@
     const hand = n => n + 'px "Segoe Print", "Comic Sans MS", cursive';
     c.fillStyle = '#33363d'; c.font = hand(22); c.textAlign = 'center';
     for (let v = 0; v <= g.xmax; v += g.xstep) c.fillText(v, X(v), mt + h + 30);
-    c.textAlign = 'right'; for (let i = 1; i <= g.ymax / g.ystep; i++) c.fillText(i * g.ystep, ml - 10, Y(i * g.ystep) + 7);
+    c.textAlign = 'right'; for (let i = 1; i <= Math.round(g.ymax / g.ystep); i++) c.fillText(String(+(i * g.ystep).toFixed(3)), ml - 10, Y(i * g.ystep) + 7);
     c.fillText(g.x, ml + w, mt + h + 64); c.textAlign = 'left'; c.fillText(g.y, 20, 34);
     const fits = [];
     let ty = mt + h + 115;
@@ -129,7 +164,7 @@
       c.setLineDash([8, 6]); line(X(i1), Y(v1), X(i2), Y(v1), s.col, 2); line(X(i2), Y(v1), X(i2), Y(v2), s.col, 2); c.setLineDash([]);
       c.fillStyle = s.col; c.textAlign = 'center'; c.font = hand(24); c.fillText(s.tag, X(top) - 4, Y(m * top) - 14);
       c.textAlign = 'left'; c.font = hand(25);
-      c.fillText(s.tag + ' = ΔV / ΔI = (' + v2 + ' − ' + v1 + ') / ((' + i2.toFixed(1) + ' − ' + i1.toFixed(1) + ') × 10⁻³) = ' + (m * 1000).toFixed(1) + ' Ω', 40, ty); ty += 55;
+      c.fillText(g.slopeText ? g.slopeText(s, m) : s.tag + ' = ΔV / ΔI = (' + v2 + ' − ' + v1 + ') / ((' + i2.toFixed(1) + ' − ' + i1.toFixed(1) + ') × 10⁻³) = ' + (m * 1000).toFixed(1) + ' Ω', 40, ty); ty += 55;
     });
     return { canvas: cv, text: fits.length ? g.result(fits, lab) : L(lab, { ar: 'سجّل قراءتين على الأقل لكل توصيلة.', en: 'Record at least two readings per circuit.' }) };
   }
@@ -277,7 +312,8 @@
     mine.appendChild(table(rows));
     s.graphs.forEach((gr, n) => { const a = saved()[n] || {}, d = paper(gr, rows, a), note = el('p'); note.textContent = gr.ask ? verdict(gr, rows, a, true) : d.text; mine.append(el('h4', '', L(lab, gr.name)), d.canvas, note); });
     doc.appendChild(el('h3', '', L(lab, { ar: 'كشكول الدكتور', en: "The doctor's notebook" })));
-    s.doctor.forEach(src => { const i = el('img'); i.src = src; i.alt = ''; doc.appendChild(i); });
+    if (s.doctor && s.doctor.length) s.doctor.forEach(src => { const i = el('img'); i.src = src; i.alt = ''; doc.appendChild(i); });
+    else doc.appendChild(el('p', '', L(lab, { ar: 'صور كشكول الدكتور للتجربة دي لسه ما اتضافتش.', en: "The doctor's notebook pages for this experiment are not added yet." })));
     two.append(mine, doc); root.appendChild(two);
     const row = el('div', 'row'), back = el('button', 'btn', L(lab, { ar: 'ارجع للمعمل', en: 'Back to the lab' })), out = el('button', 'btn main', L(lab, { ar: 'اطلع من المعمل', en: 'Leave the lab' }));
     back.type = out.type = 'button';

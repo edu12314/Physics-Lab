@@ -11,7 +11,9 @@ window.LAB_SECTIONS = [
   { id: 'ohm', ready: true, file: 'Data/ohm/ohm.js',
     title: { ar: 'قانون أوم', en: "Ohm's law" },
     desc: { ar: 'قياس التيار عند جهود مختلفة لمقاومة واحدة وللتوالي والتوازي، ورسم V–I.', en: 'Measure current against voltage for single, series and parallel resistors and plot V–I.' } },
-  { id: 'exp5', ready: false, title: { ar: 'التجربة 5', en: 'Experiment 5' } },
+  { id: 'exp5', ready: true,  file: 'Data/exp5/exp5.js',
+    title: { ar: 'التمدد الحراري الخطي', en: 'Linear thermal expansion' },
+    desc: { ar: 'ساق 61 سم في جهاز التمدد: بخار لحد 85°C، تصفير الساعة عند 80°C وإنت نازل، وقراءات الانكماش وهي بتبرد لحساب α ومقارنته بالقيمة المقبولة.', en: 'A 61 cm rod in the expansion apparatus: steam to 85°C, zero the gauge at 80°C on the way down, then read the contraction as it cools to get α and compare it with the accepted value.' } },
   { id: 'kirchhoff', ready: true, file: 'Data/kirchhoff/kirchhoff.js',
     title: { ar: 'قانونا كيرشوف', en: "Kirchhoff's laws" },
     desc: { ar: '3 مقاومات 100Ω: توالي (KVL)، توازي مع توالي (KCL)، و3 توازي.', en: 'Three 100Ω resistors: series (KVL), mixed (KCL) and all parallel.' } }
