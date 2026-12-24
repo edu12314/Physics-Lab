@@ -30,9 +30,9 @@ window.LAB_DATA.exp5 = {
   title: { ar: 'التمدد الحراري الخطي', en: 'Linear thermal expansion' },
   formula: 'α = ΔL / (L · (T₀ − T))',
   board: { ar: 'نصفّر الساعة عند 80°C ونحن نازلين ← α = ΔL ÷ (L × (80 − T))', en: 'Zero the gauge at 80°C on the way down → α = ΔL / (L × (80 − T))' },
-  table: { x: 0.15, z: 1.5, yaw: 0, pitch: -0.46 },
-  zoom: 6,
-  seat: { z: 1.58, pitch: -0.36, fov: 52 },
+  table: { x: 0.15, z: 1.34, yaw: 0, pitch: -0.58 },
+  zoom: 14,
+  seat: { z: 1.38, pitch: -0.44, fov: 48 },
   tut1: {
     ar: 'هتقيس طول الساق عند 20°C، تسخّنها بالبخار لحد 85°C، تقفل السخّان، وتصفّر الساعة الميكرومترية عند 80°C وإنت نازل. بعد كده تاخد القراءات وهي بتبرد، وتحسب α من الميل وتقارنه بالقيمة المقبولة للمعدن.',
     en: 'Measure the rod at 20°C, heat it with steam to 85°C, switch the heater off, then zero the dial gauge at exactly 80°C on the way down. Take the readings as it cools, get α from the slope and compare it with the accepted value for the metal.'
@@ -136,15 +136,29 @@ window.LAB_DATA.exp5.create = function (E) {
   const put = (m, rx, ry, rz) => { m.rotation.set(rx || 0, ry || 0, rz || 0); return m; };
 
   /* ---------- الجهاز على الترابيزة ---------- */
-  E.box(0.17, 0.14, 0.14, blue, -0.50, YR, ZR);                       // البلوك الأزرق (الطرف الثابت)
-  E.box(0.03, 0.05, 0.05, steel, -0.415, YR, ZR);
-  [-0.34, 0.06].forEach(x => {                                        // حوامل V
-    E.cyl(0.012, 0.022, 0.075, brass, x, TOP + 0.038, ZR);
-    E.box(0.05, 0.008, 0.05, brass, x, TOP + 0.004, ZR);
+  const blockG = new T.Group(); blockG.position.set(-0.50, YR, ZR); E.root.add(blockG);
+  const bx = (w, h, d, m, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; blockG.add(b); return b; };
+  bx(0.17, 0.14, 0.14, blue, 0, 0, 0);                                // البلوك الأزرق (الطرف الثابت)
+  bx(0.178, 0.012, 0.148, std(0x255a80, { roughness: 0.5 }), 0, 0.075, 0);
+  bx(0.178, 0.012, 0.148, std(0x255a80, { roughness: 0.5 }), 0, -0.075, 0);
+  bx(0.032, 0.05, 0.05, steel, 0.085, 0, 0);                          // فك فولاذي بيمسك الطرف
+  const screw = E.cyl(0.016, 0.016, 0.045, brass, 0, 0.098, 0, blockG, 18); screw.rotation.z = 0;
+  E.cyl(0.019, 0.019, 0.008, chrome, 0, 0.122, 0, blockG, 18);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; const r = new T.Mesh(new T.BoxGeometry(0.004, 0.03, 0.004), brass); r.position.set(Math.cos(a) * 0.016, 0.098, Math.sin(a) * 0.016); blockG.add(r); }
+  E.cyl(0.005, 0.005, 0.09, steel, 0, 0.05, 0, blockG, 10);           // عمود المسمار جوه البلوك
+  [-0.34, 0.06].forEach(x => {                                        // حوامل V برونزية
+    E.box(0.055, 0.008, 0.055, std(0x8d7333, { metalness: 0.9, roughness: 0.35 }), x, TOP + 0.004, ZR);
+    E.cyl(0.008, 0.008, 0.03, brass, x, TOP + 0.023, ZR, E.root, 12);
+    const v1 = E.box(0.008, 0.05, 0.045, brass, x - 0.013, TOP + 0.058, ZR); v1.rotation.z = 0.32;
+    const v2 = E.box(0.008, 0.05, 0.045, brass, x + 0.013, TOP + 0.058, ZR); v2.rotation.z = -0.32;
   });
   const jacket = new T.Mesh(new T.CylinderGeometry(0.023, 0.023, 0.42, 26, 1, true), brass);
   put(jacket, 0, 0, Math.PI / 2); jacket.position.set(-0.05, YR, ZR); jacket.castShadow = true; E.root.add(jacket);
-  [-0.26, 0.16].forEach(x => { const r = new T.Mesh(new T.TorusGeometry(0.023, 0.004, 8, 26), brass); r.rotation.y = Math.PI / 2; r.position.set(x, YR, ZR); E.root.add(r); });
+  [-0.26, 0.16].forEach(x => {
+    const r = new T.Mesh(new T.TorusGeometry(0.024, 0.005, 8, 26), brass); r.rotation.y = Math.PI / 2; r.position.set(x, YR, ZR); E.root.add(r);
+    const k = E.cyl(0.027, 0.027, 0.012, std(0x9a7c38, { metalness: 0.9, roughness: 0.4 }), x + (x < 0 ? 0.008 : -0.008), YR, ZR, E.root, 22); k.rotation.z = Math.PI / 2;
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; const g = new T.Mesh(new T.BoxGeometry(0.012, 0.003, 0.003), brass); g.position.set(x + (x < 0 ? 0.008 : -0.008), YR + Math.cos(a) * 0.026, ZR + Math.sin(a) * 0.026); g.rotation.x = a; E.root.add(g); }
+  });
   E.cyl(0.008, 0.008, 0.05, brass, -0.275, YR, ZR).rotation.z = Math.PI / 2;   // دخل البخار
   E.cyl(0.008, 0.008, 0.05, brass, 0.175, YR, ZR).rotation.z = Math.PI / 2;    // مخرج البخار
   const outPipe = E.cyl(0.007, 0.007, 0.16, brass, 0.20, YR - 0.075, ZR + 0.02);
@@ -165,9 +179,12 @@ window.LAB_DATA.exp5.create = function (E) {
   E.box(0.10, 0.10, 0.004, std(0xe8e6dc, { roughness: 0.6 }), 0.415, YR, ZR + 0.026);
   const gaugeFace = new T.Mesh(new T.PlaneGeometry(0.085, 0.04), new T.MeshBasicMaterial({ map: gaugeTex }));
   gaugeFace.position.set(0.415, YR + 0.012, ZR + 0.0285); E.root.add(gaugeFace);
-  E.cyl(0.004, 0.004, 0.05, chrome, 0.352, YR, ZR).rotation.z = Math.PI / 2;   // عمود الساعة اللي بيلامس الطرف الحر
-  E.box(0.09, 0.012, 0.09, dark, 0.415, TOP + 0.006, ZR);
-  E.cyl(0.008, 0.008, 0.09, steel, 0.415, TOP + 0.055, ZR);
+  E.cyl(0.0045, 0.0045, 0.062, chrome, 0.329, YR, ZR).rotation.z = Math.PI / 2;   // عمود الساعة اللي بيلامس الطرف الحر
+  E.cyl(0.008, 0.008, 0.012, steel, 0.362, YR, ZR).rotation.z = Math.PI / 2;
+  E.box(0.10, 0.012, 0.10, std(0x22262a, { metalness: 0.6, roughness: 0.45 }), 0.415, TOP + 0.006, ZR);
+  E.cyl(0.0075, 0.0075, 0.10, chrome, 0.415, TOP + 0.06, ZR, E.root, 14);
+  E.box(0.03, 0.026, 0.03, std(0x2f3438, { metalness: 0.7, roughness: 0.4 }), 0.415, YR - 0.055, ZR);   // رأس التثبيت
+  const bez = new T.Mesh(new T.TorusGeometry(0.052, 0.004, 8, 4), chrome); bez.position.set(0.415, YR + 0.012, ZR + 0.027); bez.rotation.z = Math.PI / 4; E.root.add(bez);
   const gaugeLed = new T.Mesh(new T.SphereGeometry(0.004, 8, 6), new T.MeshBasicMaterial({ color: 0x39ff6a }));
   gaugeLed.position.set(0.365, YR - 0.052, ZR + 0.026); E.root.add(gaugeLed);
 
@@ -177,7 +194,9 @@ window.LAB_DATA.exp5.create = function (E) {
     c.fillStyle = '#d9a7ff'; c.font = '700 72px monospace'; c.textAlign = 'center'; c.fillText('20.0', 150, 88);
     c.fillStyle = '#9b83b0'; c.font = '26px sans-serif'; c.fillText('°C', 262, 88);
   });
-  const therm = new T.Group(); therm.position.set(0.12, TOP + 0.06, 0.72); therm.rotation.x = -0.35; E.root.add(therm);
+  E.box(0.07, 0.012, 0.05, std(0x241833, { roughness: 0.6 }), 0.30, TOP + 0.006, 0.63);
+  E.cyl(0.006, 0.006, 0.05, std(0x3c2554), 0.30, TOP + 0.03, 0.63, E.root, 10);
+  const therm = new T.Group(); therm.position.set(0.30, TOP + 0.085, 0.63); therm.rotation.x = -0.5; E.root.add(therm);
   E.box(0.10, 0.06, 0.03, std(0x6b3fa0, { roughness: 0.5 }), 0, 0, 0, therm);
   E.box(0.085, 0.042, 0.004, std(0x241833, { roughness: 0.6 }), 0, 0, 0.017, therm);
   const thermFace = new T.Mesh(new T.PlaneGeometry(0.07, 0.032), new T.MeshBasicMaterial({ map: thermTex }));
@@ -195,17 +214,23 @@ window.LAB_DATA.exp5.create = function (E) {
   E.cyl(0.078, 0.078, 0.012, std(0x22262a, { metalness: 0.6, roughness: 0.4 }), 0, 0.156, 0, boiler, 24);
   E.cyl(0.014, 0.014, 0.02, dark, 0, 0.17, 0, boiler, 12);
   const spout = E.cyl(0.008, 0.008, 0.11, brass, 0.075, 0.135, 0, boiler, 12); put(spout, 0, 0, -0.9);
-  const handle = new T.Mesh(new T.TorusGeometry(0.045, 0.005, 8, 22, Math.PI), std(0x0e1012)); handle.position.set(0, 0.15, 0); boiler.add(handle);
+  const wood = std(0x7a4f28, { roughness: 0.7 });
+  const handle = new T.Mesh(new T.TorusGeometry(0.048, 0.006, 8, 22, Math.PI), std(0x1a1d20, { metalness: 0.5, roughness: 0.4 })); handle.position.set(0, 0.15, 0); boiler.add(handle);
+  const grip = E.cyl(0.009, 0.009, 0.07, wood, 0, 0.198, 0, boiler, 12); grip.rotation.z = Math.PI / 2;   // مقبض خشبي
+  const valve = E.cyl(0.006, 0.006, 0.022, brass, -0.03, 0.19, 0.02, boiler, 10);
+  E.cyl(0.011, 0.011, 0.004, brass, -0.03, 0.203, 0.02, boiler, 12);
 
   /* الخرطوم من البويلر للجاكيت */
   const hoseCurve = new T.CatmullRomCurve3([V(-0.66, TOP + 0.175, 0.70), V(-0.55, TOP + 0.24, 0.62), V(-0.40, TOP + 0.22, 0.50), V(-0.30, YR + 0.02, 0.44), V(-0.28, YR, ZR)]);
   const hose = new T.Mesh(new T.TubeGeometry(hoseCurve, 60, 0.007, 8), rubber); hose.castShadow = true; E.root.add(hose);
 
   /* الكأس الزجاجي تحت المخرج */
-  const beakerGroup = new T.Group(); beakerGroup.position.set(0.60, TOP + 0.002, 0.66); E.root.add(beakerGroup);
+  const beakerGroup = new T.Group(); beakerGroup.position.set(0.55, TOP + 0.002, 0.62); E.root.add(beakerGroup);
   const beakerGlass = new T.Mesh(new T.CylinderGeometry(0.042, 0.042, 0.11, 26, 1, true), clear(0xcfe6f2, 0.32));
   beakerGlass.position.y = 0.055; beakerGroup.add(beakerGlass);
   const beakerBase = new T.Mesh(new T.CylinderGeometry(0.042, 0.042, 0.006, 26), clear(0xcfe6f2, 0.45)); beakerBase.position.y = 0.003; beakerGroup.add(beakerBase);
+  const rim = new T.Mesh(new T.TorusGeometry(0.042, 0.0022, 6, 30), clear(0xdff0f8, 0.6)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.11; beakerGroup.add(rim);
+  const spoutB = E.cyl(0.008, 0.004, 0.018, clear(0xdff0f8, 0.55), 0.041, 0.104, 0, beakerGroup, 10); spoutB.rotation.z = -0.7;
   const water = new T.Mesh(new T.CylinderGeometry(0.038, 0.038, 0.02, 24), clear(0xa8d8ef, 0.5)); water.position.y = 0.012; beakerGroup.add(water);
   const dripCurve = new T.CatmullRomCurve3([V(0.20, YR - 0.15, ZR + 0.02), V(0.34, YR - 0.20, 0.46), V(0.50, TOP + 0.12, 0.60), V(0.60, TOP + 0.10, 0.66)]);
   E.root.add(new T.Mesh(new T.TubeGeometry(dripCurve, 50, 0.006, 8), brass));
