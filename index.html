@@ -6,6 +6,7 @@
 <title>Physics Laboratory</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="home.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c2230">
 <link rel="icon" href="icons/icon-192.png">
@@ -20,30 +21,162 @@
   </header>
 
   <section class="hero">
-    <div class="hero-txt">
-      <h1 id="hTitle"></h1>
-      <p id="hSub"></p>
-      <ol id="hHow" class="how"></ol>
-      <div id="hMode" class="hmode"></div>
-    </div>
-    <svg class="hero-art" viewBox="0 0 220 260" aria-hidden="true">
-      <rect x="10" y="244" width="120" height="10" rx="2" fill="#2a3640"/>
-      <rect x="30" y="20" width="7" height="226" fill="#aab6bf"/>
-      <rect x="30" y="20" width="150" height="6" rx="3" fill="#aab6bf"/>
-      <rect x="22" y="14" width="22" height="18" rx="3" fill="#3a4852"/>
-      <g class="swing" style="transform-origin:160px 28px">
-        <rect x="153" y="26" width="14" height="8" rx="2" fill="#b98a52"/>
-        <line x1="160" y1="30" x2="160" y2="190" stroke="#e8e2d4" stroke-width="1.4"/>
-        <circle cx="160" cy="198" r="10" fill="#d6dade"/>
-        <circle cx="157" cy="195" r="3.2" fill="#fff" opacity=".8"/>
-      </g>
-    </svg>
+    <p class="kicker"><i aria-hidden="true"></i><span data-ar="معمل الفيزياء · الدور الأرضي" data-en="Physics lab · ground floor"></span><span class="sheet">SHEET 01 / 1:50</span></p>
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+    <aside class="tblock">
+      <dl>
+        <div><dt data-ar="الموقع" data-en="Site"></dt><dd data-ar="معمل الفيزياء" data-en="Physics lab"></dd></div>
+        <div><dt data-ar="المحتوى" data-en="Contents"></dt><dd data-ar="٦ تجارب · ملخص · قوانين" data-en="6 experiments · summary · laws"></dd></div>
+        <div><dt data-ar="اللغة" data-en="Language"></dt><dd>عربي / English</dd></div>
+        <div><dt data-ar="الشبكة" data-en="Network"></dt><dd data-ar="بيشتغل أوفلاين" data-en="Works offline"></dd></div>
+      </dl>
+    </aside>
   </section>
 
   <main class="hmain">
-    <p style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px"><a class="pill" href="summary.html">ملخص الامتحان والشفوي</a><a class="pill" href="laws.html">كل القوانين</a></p>
-    <h2 id="hExp"></h2>
-    <div id="cards" class="cards"></div>
+    <div class="labgrid">
+
+      <figure class="plan" id="planFig">
+        <svg class="plan-svg" id="planSvg" viewBox="0 0 720 460" role="img" aria-labelledby="planT" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+          <title id="planT" data-ar="مخطط المعمل: ست محطات تجارب" data-en="Lab floor plan: six experiment stations"></title>
+
+          <defs>
+            <pattern id="pGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0H0v20" fill="none" stroke="#1f4e8c" stroke-width=".7" opacity=".14"/>
+            </pattern>
+            <marker id="pArrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 10 5 0 10Z" fill="#1c2230"/>
+            </marker>
+          </defs>
+
+          <rect width="720" height="460" fill="url(#pGrid)"/>
+
+          <g class="walls">
+            <path d="M18 442V18H702V442H400"/>
+            <path d="M300 442H18"/>
+            <path class="face" d="M30 430V30H690V430H400"/>
+            <path class="face" d="M300 430H30"/>
+          </g>
+
+          <g class="door">
+            <path d="M400 442V352"/>
+            <path d="M400 352A90 90 0 0 0 310 442"/>
+          </g>
+
+          <g class="wb">
+            <rect x="248" y="24" width="224" height="26" rx="2"/>
+            <path class="scrib" d="M266 32h34M266 40h22M310 36h52"/>
+            <circle class="scribr" cx="352" cy="36" r="11"/>
+          </g>
+
+          <g class="clock" transform="translate(646,74)">
+            <circle r="18"/>
+            <path d="M0 -13V-10M0 10V13M-13 0H-10M10 0H13"/>
+            <path d="M0 0V-9M0 0 6 4"/>
+          </g>
+
+          <path class="route" d="M350 404V378H416V262" marker-end="url(#pArrow)"/>
+
+          <g class="here" transform="translate(350,418)">
+            <circle class="ring" r="7"/>
+            <circle class="dot" r="3.4"/>
+            <text y="-15" text-anchor="middle" data-ar="إنت هنا" data-en="YOU ARE HERE"></text>
+          </g>
+
+          <g class="scale" transform="translate(52,424)">
+            <path d="M0 0H80M0 -4V4M40 -3V3M80 -4V4"/>
+            <text x="40" y="-9" text-anchor="middle">1 m</text>
+          </g>
+
+          <g class="plant" transform="translate(668,420)">
+            <path d="M-9 0H9L7 12H-7Z"/>
+            <path d="M0 0C-8 -4 -9 -12 -3 -16M0 0C7 -4 9 -13 3 -17M0 0V-19"/>
+          </g>
+
+          <g class="shelf">
+            <rect x="470" y="252" width="200" height="150" rx="3"/>
+            <path d="M470 302H670M470 352H670"/>
+            <path d="M492 292v-26M492 288h14M528 292v-26M528 292h-8M528 288h10"/>
+            <circle cx="576" cy="284" r="7"/><path d="M576 291v-14"/>
+            <rect x="608" y="268" width="34" height="24" rx="2"/><path d="M614 268v24M636 268v24"/>
+            <path d="M492 342h30M492 342l14-22 16 22M556 342v-24M548 330h16M600 342h28M600 322h28"/>
+            <text x="476" y="245" class="slbl" data-ar="مخزن الأدوات" data-en="EQUIPMENT"></text>
+          </g>
+
+          <g class="bench">
+            <rect x="52" y="86" width="200" height="78" rx="3"/>
+            <text x="56" y="78" class="blbl" data-ar="دكة أ" data-en="BENCH A"></text>
+          </g>
+          <g class="bench">
+            <rect x="286" y="86" width="200" height="78" rx="3"/>
+            <text x="290" y="78" class="blbl" data-ar="دكة ب" data-en="BENCH B"></text>
+          </g>
+          <g class="bench">
+            <rect x="52" y="278" width="300" height="78" rx="3"/>
+            <text x="56" y="270" class="blbl" data-ar="دكة ج" data-en="BENCH C"></text>
+          </g>
+
+          <g class="gl" data-e="pendulum" transform="translate(104,110)">
+            <path d="M-20 -12H14"/>
+            <g class="sw"><path d="M0 -12V14"/><circle cx="0" cy="14" r="5.5"/></g>
+          </g>
+          <g class="gl" data-e="capacitor" transform="translate(200,110)">
+            <path d="M-22 2H-6M6 2H22"/>
+            <path d="M-6 -9V13M6 -9V13"/>
+            <path class="red" d="M-2 -14q10-5 18 0" marker-end="url(#pArrow)"/>
+          </g>
+          <g class="gl" data-e="viscosity" transform="translate(338,110)">
+            <rect x="-7" y="-16" width="14" height="32" rx="7"/>
+            <circle cx="0" cy="-9" r="3"/>
+            <path class="dash" d="M0 -3V13"/>
+          </g>
+          <g class="gl" data-e="ohm" transform="translate(434,110)">
+            <path d="M-24 4H-12M12 4H24"/>
+            <path d="M-12 4 -9 -2 -5 10 -1 -2 3 10 7 -2 11 4"/>
+            <circle cx="20" cy="4" r="7"/><path class="red" d="M20 4 24 -2"/>
+          </g>
+          <g class="gl" data-e="exp5" transform="translate(140,304)">
+            <path d="M-24 6H-14M-4 6H6M16 6H24"/>
+            <rect class="rod" x="-24" y="0" width="40" height="6" rx="3"/>
+            <circle cx="26" cy="3" r="8"/><path class="red" d="M26 3 31 -2"/>
+            <path class="steam" d="M-18 -8q4-6 0-11M-8 -8q4-6 0-11"/>
+          </g>
+          <g class="gl" data-e="kirchhoff" transform="translate(264,304)">
+            <path d="M-16 -12H16V12H-16Z"/>
+            <circle cx="-16" cy="-2" r="2.4"/><circle cx="16" cy="4" r="2.4"/>
+            <path d="M-6 4v6M0 1v12M6 4v6"/>
+            <path class="red" d="M-16 12v-4M16 -12v4"/>
+          </g>
+
+          <g id="pins"></g>
+        </svg>
+        <figcaption>
+          <span data-ar="لوحة ٠١ · الدور الأرضي · ٦ محطات" data-en="Sheet 01 · ground floor · 6 stations"></span>
+        </figcaption>
+      </figure>
+
+      <section class="index">
+        <h2 id="hExp"></h2>
+        <div id="cards" class="cards"></div>
+        <p class="othersheets">
+          <span data-ar="كمان على الموقع" data-en="Also on the site"></span>
+          <a class="pill" href="summary.html" data-ar="ملخص الامتحان والشفوي" data-en="Exam + oral summary"></a>
+          <a class="pill" href="laws.html" data-ar="كل القوانين" data-en="All the laws"></a>
+        </p>
+      </section>
+
+    </div>
+
+    <section class="brief">
+      <div class="bcol">
+        <h2 class="bh" data-ar="قبل ما تدخل" data-en="Before you enter"></h2>
+        <ol id="hHow" class="how"></ol>
+      </div>
+      <div class="bcol">
+        <div id="hMode" class="hmode"></div>
+      </div>
+    </section>
   </main>
 
   <footer dir="ltr" style="text-align:center;padding:24px 12px calc(16px + env(safe-area-inset-bottom,0px));font-size:.85rem;opacity:.7">© By Eto.Edu - Mohammed Saad</footer>
@@ -111,5 +244,6 @@
 <script src="Data/extras.js"></script>
 <script src="Data/kirchhoff/guide.js"></script>
 <script src="app.js"></script>
+<script src="Data/home.js"></script>
 </body>
 </html>
