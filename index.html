@@ -7,37 +7,47 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="theme.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1c2230">
+<meta name="theme-color" content="#eef1f6">
+<script>try{var t=localStorage.getItem('lab.theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
 
 <div id="home" class="view">
+  <div class="hprog" aria-hidden="true"><i></i></div>
   <header class="htop">
     <div class="hbrand" id="hBrand"></div>
-    <button id="hLang" class="pill" type="button">EN</button>
+    <div class="hacts">
+      <button id="hTheme" class="pill themebtn" type="button" aria-label="Dark mode">&#9790;</button>
+      <button id="hLang" class="pill" type="button">EN</button>
+    </div>
   </header>
 
   <section class="hero">
-    <p class="kicker"><i aria-hidden="true"></i><span data-ar="معمل الفيزياء · الدور الأرضي" data-en="Physics lab · ground floor"></span><span class="sheet">SHEET 01 / 1:50</span></p>
-    <h1 id="hTitle"></h1>
-    <p id="hSub"></p>
-    <aside class="tblock">
-      <dl>
-        <div><dt data-ar="الموقع" data-en="Site"></dt><dd data-ar="معمل الفيزياء" data-en="Physics lab"></dd></div>
-        <div><dt data-ar="المحتوى" data-en="Contents"></dt><dd data-ar="٦ تجارب · ملخص · قوانين" data-en="6 experiments · summary · laws"></dd></div>
-        <div><dt data-ar="اللغة" data-en="Language"></dt><dd>عربي / English</dd></div>
-        <div><dt data-ar="الشبكة" data-en="Network"></dt><dd data-ar="بيشتغل أوفلاين" data-en="Works offline"></dd></div>
-      </dl>
-    </aside>
-  </section>
+    <div class="heroin">
+      <p class="kicker"><i aria-hidden="true"></i><span data-ar="معمل الفيزياء · الدور الأرضي" data-en="Physics lab · ground floor"></span><span class="sheet">6 STATIONS &#183; LIVE</span></p>
+      <h1 id="hTitle"></h1>
+      <p id="hSub"></p>
+      <div class="herocta">
+        <button class="btn main" type="button" id="hGo" data-ar="شوف المحطات الست" data-en="See the six stations"></button>
+        <a class="pill" href="#/pendulum" data-ar="ابدأ بالبندول" data-en="Start with the pendulum"></a>
+      </div>
+      <aside class="tblock">
+        <dl>
+          <div><dt data-ar="الموقع" data-en="Site"></dt><dd data-ar="معمل الفيزياء" data-en="Physics lab"></dd></div>
+          <div><dt data-ar="المحتوى" data-en="Contents"></dt><dd data-ar="٦ تجارب · ملخص · قوانين" data-en="6 experiments · summary · laws"></dd></div>
+          <div><dt data-ar="اللغة" data-en="Language"></dt><dd>عربي / English</dd></div>
+          <div><dt data-ar="الشبكة" data-en="Network"></dt><dd data-ar="بيشتغل أوفلاين" data-en="Works offline"></dd></div>
+        </dl>
+      </aside>
+    </div>
 
-  <main class="hmain">
-    <div class="labgrid">
-
+    <div class="heroplan">
       <figure class="plan" id="planFig">
+        <i class="pscan" aria-hidden="true"></i>
         <svg class="plan-svg" id="planSvg" viewBox="0 0 720 460" role="img" aria-labelledby="planT" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
           <title id="planT" data-ar="مخطط المعمل: ست محطات تجارب" data-en="Lab floor plan: six experiment stations"></title>
 
@@ -53,10 +63,10 @@
           <rect width="720" height="460" fill="url(#pGrid)"/>
 
           <g class="walls">
-            <path d="M18 442V18H702V442H400"/>
-            <path d="M300 442H18"/>
-            <path class="face" d="M30 430V30H690V430H400"/>
-            <path class="face" d="M300 430H30"/>
+            <path pathLength="1" d="M18 442V18H702V442H400"/>
+            <path pathLength="1" d="M300 442H18"/>
+            <path class="face" pathLength="1" d="M30 430V30H690V430H400"/>
+            <path class="face" pathLength="1" d="M300 430H30"/>
           </g>
 
           <g class="door">
@@ -119,31 +129,38 @@
 
           <g class="gl" data-e="pendulum" transform="translate(104,110)">
             <path d="M-20 -12H14"/>
+            <path class="arc" d="M-6.3 13.2A26 26 0 0 1 6.3 13.2"/>
             <g class="sw"><path d="M0 -12V14"/><circle cx="0" cy="14" r="5.5"/></g>
           </g>
           <g class="gl" data-e="capacitor" transform="translate(200,110)">
             <path d="M-22 2H-6M6 2H22"/>
+            <path class="flow" d="M-22 2H-6M6 2H22"/>
             <path d="M-6 -9V13M6 -9V13"/>
+            <path class="chg" d="M-2 -9V13"/>
+            <path class="sign" d="M-11 -3h4M-9 -5v4"/>
+            <path class="sign" d="M9 -3h4"/>
             <path class="red" d="M-2 -14q10-5 18 0" marker-end="url(#pArrow)"/>
           </g>
           <g class="gl" data-e="viscosity" transform="translate(338,110)">
             <rect x="-7" y="-16" width="14" height="32" rx="7"/>
-            <circle cx="0" cy="-9" r="3"/>
-            <path class="dash" d="M0 -3V13"/>
+            <path class="dash trail" d="M0 -3V13"/>
+            <circle class="ball" cx="0" cy="-9" r="3"/>
           </g>
           <g class="gl" data-e="ohm" transform="translate(434,110)">
             <path d="M-24 4H-12M12 4H24"/>
             <path d="M-12 4 -9 -2 -5 10 -1 -2 3 10 7 -2 11 4"/>
-            <circle cx="20" cy="4" r="7"/><path class="red" d="M20 4 24 -2"/>
+            <g class="dial"><circle cx="20" cy="4" r="7"/><path class="red ndl" d="M20 4 24 -2"/></g>
           </g>
           <g class="gl" data-e="exp5" transform="translate(140,304)">
             <path d="M-24 6H-14M-4 6H6M16 6H24"/>
             <rect class="rod" x="-24" y="0" width="40" height="6" rx="3"/>
-            <circle cx="26" cy="3" r="8"/><path class="red" d="M26 3 31 -2"/>
-            <path class="steam" d="M-18 -8q4-6 0-11M-8 -8q4-6 0-11"/>
+            <path class="steam s1" d="M-18 -8q4-6 0-11"/>
+            <path class="steam s2" d="M-8 -8q4-6 0-11"/>
+            <g class="dial"><circle cx="26" cy="3" r="8"/><path class="red ndl" d="M26 3 30.5 -3"/></g>
           </g>
           <g class="gl" data-e="kirchhoff" transform="translate(264,304)">
             <path d="M-16 -12H16V12H-16Z"/>
+            <path class="flow" d="M-16 -12H16V12H-16Z"/>
             <circle cx="-16" cy="-2" r="2.4"/><circle cx="16" cy="4" r="2.4"/>
             <path d="M-6 4v6M0 1v12M6 4v6"/>
             <path class="red" d="M-16 12v-4M16 -12v4"/>
@@ -152,21 +169,43 @@
           <g id="pins"></g>
         </svg>
         <figcaption>
-          <span data-ar="لوحة ٠١ · الدور الأرضي · ٦ محطات" data-en="Sheet 01 · ground floor · 6 stations"></span>
+          <span data-ar="الدور الأرضي · ٦ محطات" data-en="Ground floor · 6 stations"></span>
         </figcaption>
       </figure>
-
-      <section class="index">
-        <h2 id="hExp"></h2>
-        <div id="cards" class="cards"></div>
-        <p class="othersheets">
-          <span data-ar="كمان على الموقع" data-en="Also on the site"></span>
-          <a class="pill" href="summary.html" data-ar="ملخص الامتحان والشفوي" data-en="Exam + oral summary"></a>
-          <a class="pill" href="laws.html" data-ar="كل القوانين" data-en="All the laws"></a>
-        </p>
-      </section>
-
+      <p class="planlead" data-ar="المعمل كله على ورقة واحدة: ٣ دكات، ٦ محطات، ومخزن الأدوات. دوس على أي دبوس تدخل المحطة، والمحطة اللي بتقراها تحت بتضيء على المخطط." data-en="The whole lab on one sheet: three benches, six stations and the equipment store. Tap a pin to enter a station; the station you are reading below lights up on the plan."></p>
     </div>
+    <ul class="stats">
+      <li><b data-n="6">6</b><span data-ar="تجارب كاملة" data-en="full experiments"></span></li>
+      <li><b data-n="2">2</b><span data-ar="وضعين: إرشادي واختبار" data-en="two modes: guided and exam"></span></li>
+      <li><b data-n="3">3</b><span data-ar="دكات في المعمل" data-en="benches in the lab"></span></li>
+      <li><b>&#8734;</b><span data-ar="بيشتغل أوفلاين" data-en="works offline"></span></li>
+    </ul>
+  </section>
+
+  <div class="ticker" dir="ltr" aria-hidden="true">
+    <div class="tickerin">
+<div class="tickrow"><span><b>g</b> = 9.81 m/s²</span><i></i><span><b>&#964;</b> = RC</span><i></i><span><b>R</b> = &#961;L/A</span><i></i><span><b>V</b> = IR</span><i></i><span><b>&#945;</b> = 1.9&#215;10<sup>-5</sup> K<sup>-1</sup></span><i></i><span><b>&#956;</b> = 1.49 Pa&#183;s</span><i></i><span><b>&#961;</b> = 1260 kg/m³</span><i></i><span><b>I</b> = I&#8321; + I&#8322;</span><i></i><span><b>L</b> = 1.00 m</span><i></i><span><b>C</b> = 1000 &#956;F</span><i></i><span><b>m</b> = 50 g</span><i></i><span><b>&#966;</b> = 20°</span></div>
+      <div class="tickrow"><span><b>g</b> = 9.81 m/s²</span><i></i><span><b>&#964;</b> = RC</span><i></i><span><b>R</b> = &#961;L/A</span><i></i><span><b>V</b> = IR</span><i></i><span><b>&#945;</b> = 1.9&#215;10<sup>-5</sup> K<sup>-1</sup></span><i></i><span><b>&#956;</b> = 1.49 Pa&#183;s</span><i></i><span><b>&#961;</b> = 1260 kg/m³</span><i></i><span><b>I</b> = I&#8321; + I&#8322;</span><i></i><span><b>L</b> = 1.00 m</span><i></i><span><b>C</b> = 1000 &#956;F</span><i></i><span><b>m</b> = 50 g</span><i></i><span><b>&#966;</b> = 20°</span></div>
+    </div>
+  </div>
+
+  <main class="hmain">
+
+    <section class="hsec" id="stations">
+      <header class="sechead">
+        <span class="sno">01</span>
+        <h2 id="hExp"></h2>
+        <span class="srule"></span>
+        <span class="stag">6 STATIONS</span>
+      </header>
+      <p class="slead" data-ar="كل محطة جهاز كامل. شوفه بيتحرك، وبعدين ادخل المعمل وابنه بنفسك وخد القراءة — نفس الست محطات اللي على المخطط فوق." data-en="Every station is a whole apparatus. Watch it run, then walk into the lab, build it yourself and take the reading — the same six stations as the plan above."></p>
+      <div id="cards" class="cards"></div>
+      <p class="othersheets">
+        <span data-ar="كمان على الموقع" data-en="Also on the site"></span>
+        <a class="pill" href="summary.html" data-ar="ملخص الامتحان والشفوي" data-en="Exam + oral summary"></a>
+        <a class="pill" href="laws.html" data-ar="كل القوانين" data-en="All the laws"></a>
+      </p>
+    </section>
 
     <section class="brief">
       <div class="bcol">
@@ -179,7 +218,10 @@
     </section>
   </main>
 
-  <footer dir="ltr" style="text-align:center;padding:24px 12px calc(16px + env(safe-area-inset-bottom,0px));font-size:.85rem;opacity:.7">© By Eto.Edu - Mohammed Saad</footer>
+  <footer dir="ltr">
+    <span>© By Eto.Edu - Mohammed Saad</span>
+    <span class="fsheet">6 stations · live plan · works offline</span>
+  </footer>
 </div>
 
 <div id="lab" class="view lab" hidden>
