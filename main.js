@@ -349,7 +349,7 @@ E.removePickable = p => { E.pickables = E.pickables.filter(q => q !== p); };
 
 function renderStations() {
   const u = U(), list = [['table', u.stTable], ['benchL', u.stL], ['benchB', u.stB]].concat((E.extraSt || []).map(x => [x.id, tr(x.label)]));
-  [$('#stations'), $('#navBar')].forEach(box => {
+  [$('#labStations'), $('#navBar')].forEach(box => {
     if (!box) return; box.innerHTML = '';
     list.forEach(s => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = s[1]; b.onclick = () => E.goTo(s[0]); box.appendChild(b);
@@ -1010,11 +1010,28 @@ document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement && navigator.keyboard && navigator.keyboard.lock)
     navigator.keyboard.lock(['Escape']).catch(() => {});
 });
+function teardownLab() {
+  // nothing the lab put on the page may outlive the lab
+  try { hideUndo(); } catch (e) {}
+  if (typeof statEl !== 'undefined' && statEl) { statEl.remove(); statEl = null; }
+  document.querySelectorAll('.bagghost').forEach(g => g.remove());
+  const bag = $('#bag'); if (bag) bag.classList.remove('dragging');
+  const modal = $('#modal'); if (modal) modal.hidden = true;
+  document.querySelectorAll('.xov').forEach(o => { o.hidden = true; });
+  document.querySelectorAll('#more').forEach(o => o.classList.remove('open'));
+  const set = $('#setBox'); if (set) set.hidden = true;
+  const dock = $('#dock'); if (dock) dock.classList.remove('open');
+  document.querySelectorAll('.lifted').forEach(n => n.classList.remove('lifted'));
+  // the bench chips belong to the lab: leave none of them behind
+  const st = $('#labStations'); if (st) st.innerHTML = '';
+  const nav = $('#navBar'); if (nav) nav.innerHTML = '';
+}
+
 function route() {
   const id = location.hash.replace(/^#\/?/, '');
   const sec = window.LAB_SECTIONS.find(s => s.id === id && s.ready);
   if (sec) { $('#home').hidden = true; $('#lab').hidden = false; $('#more').classList.remove('open'); enterFull(); E.start(sec); }
-  else { E.stop(); exitFull(); $('#lab').hidden = true; $('#home').hidden = false; renderHome(); }
+  else { E.stop(); teardownLab(); exitFull(); $('#lab').hidden = true; $('#home').hidden = false; renderHome(); }
 }
 function toggleLang() {
   lang = lang === 'ar' ? 'en' : 'ar'; store.set('lab_lang', lang);
