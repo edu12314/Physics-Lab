@@ -687,13 +687,6 @@
     if (perf.n < 20) return;
     const avg = perf.sum / perf.n;
     perf.n = 0; perf.sum = 0;
-    if (avg < 12 && perf.step > 0 && perf.up < 2) {
-      perf.up++;
-      perf.step--;
-      renderer.setPixelRatio(perf.step === 0 ? 1 : 0.75);
-      resize();
-      return;
-    }
     if (perf.step === 0 && avg > 26) {
       perf.step = 1;
       renderer.setPixelRatio(0.75);
@@ -717,7 +710,9 @@
     if (now - lastFrame < capMs()) return;
     lastFrame = now;
     guard(dt);
-    if (calm && !dirty && !leaving && !doors.some(d =>
+    const moving = Math.abs(walk.vx) > 0.02 || Math.abs(walk.vz) > 0.02 ||
+      Object.keys(walk.keys).some(k2 => walk.keys[k2]);
+    if (calm && !dirty && !moving && !leaving && !doors.some(d =>
       Math.abs(d.leaf.position.z - (hovered === d.id ? -REC + 0.11 : -REC + 0.06)) > 0.002)) return;
 
     clock.t += dt / 1000;
