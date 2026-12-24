@@ -91,19 +91,30 @@
   }
 
   // the little sign hanging over the corridor: the number, nothing else
-  function numTexture(i) {
-    const w = 256, h = 124;
+  function numTexture(i, sec) {
+    const w = 320, h = 150;
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     const x = c.getContext('2d');
+    const ar = lang() === 'ar';
     x.fillStyle = '#12171f';
     x.fillRect(0, 0, w, h);
     x.fillStyle = '#c0301b';
     x.fillRect(0, 0, 14, h);
     x.fillStyle = '#f7f2e4';
-    x.font = '700 64px ui-monospace, Menlo, Consolas, monospace';
+    x.font = '700 58px ui-monospace, Menlo, Consolas, monospace';
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(String(i + 1).padStart(2, '0'), w / 2 + 7, h / 2 + 2);
+    x.fillText(String(i + 1).padStart(2, '0'), w / 2 + 7, 52);
+    if (sec) {
+      const nm = nameOf(sec);
+      x.fillStyle = '#cfc7b4';
+      x.direction = ar ? 'rtl' : 'ltr';
+      let size = ar ? 26 : 24;
+      const font = s2 => '600 ' + s2 + 'px "IBM Plex Sans Arabic", Tahoma, sans-serif';
+      x.font = font(size);
+      while (size > 15 && x.measureText(nm).width > w - 40) { size -= 1; x.font = font(size); }
+      x.fillText(nm, w / 2 + 7, 112);
+    }
     return new T.CanvasTexture(c);
   }
 
@@ -281,6 +292,7 @@
     const mat = (c) => new T.MeshLambertMaterial({ color: c });
     const wallM = mat(0xe9e0cd), floorM = mat(0xccd1da), ceilM = mat(0xd6dae2);
     const inkM = mat(0x1c2230), leafM = mat(0xd8c4a2), jambM = mat(0xe6dfd0), brassM = mat(0xb08b4f);
+    const leafPanelM = mat(0xcdb894);
     const plane = (w, h, m) => new T.Mesh(new T.PlaneGeometry(w, h), m);
     const box = (w, h, d, m) => new T.Mesh(new T.BoxGeometry(w, h, d), m);
     const len = ZN - ZE;
@@ -296,15 +308,21 @@
 
     /* the ceiling fittings: recessed, with a warm face */
     const fitTex = fittingTexture();
+    const fitFaceM = new T.MeshBasicMaterial({ map: fitTex, color: 0xd9cbac });
+    const floorPoolM = new T.MeshBasicMaterial({ map: glowTexture('rgba(255,238,200,0.55)'), transparent: true, depthWrite: false });
     for (let i = 0; i < 5; i++) {
       const z = ZN - 1.8 - i * 2.9;
       const rim = box(0.82, 0.06, 2.1, mat(0xc9cfd9));
       rim.position.set(0, H - 0.03, z);
       scene.add(rim);
-      const p = plane(0.66, 1.94, new T.MeshBasicMaterial({ map: fitTex }));
+      const p = plane(0.66, 1.94, fitFaceM);
       p.rotation.x = Math.PI / 2;
       p.position.set(0, H - 0.061, z);
       scene.add(p);
+      const pool = plane(1.5, 2.4, floorPoolM);
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(0, 0.015, z);
+      scene.add(pool);
     }
 
     /* the side walls, in pieces, so each door gets an opening */
@@ -371,6 +389,19 @@
     const endSkirt = box(W * 2, 0.13, 0.03, inkM);
     endSkirt.position.set(0, 0.065, ZE + 0.02); scene.add(endSkirt);
 
+    /* the lab you can see through an open door: flat lit colours, no extra lights */
+    const labMat = {
+      floor: new T.MeshBasicMaterial({ color: 0x8a8375 }),
+      ceil: new T.MeshBasicMaterial({ color: 0xc4bba8 }),
+      back: new T.MeshBasicMaterial({ color: 0xcfc4ad }),
+      sideL: new T.MeshBasicMaterial({ color: 0xd3c9b4 }),
+      sideR: new T.MeshBasicMaterial({ color: 0xc9bfa9 }),
+      bench: new T.MeshBasicMaterial({ color: 0x74593a }),
+      leg: new T.MeshBasicMaterial({ color: 0x6b5437 }),
+      rig: new T.MeshBasicMaterial({ color: 0x2b3037 }),
+      glass: new T.MeshBasicMaterial({ color: 0xb9c6cc })
+    };
+
     /* the six doors */
     sections().forEach((sec, i) => {
       const s = i % 2 === 0 ? -1 : 1;
@@ -383,26 +414,73 @@
       const jR = box(0.09, DH, REC, jambM); jR.position.set(DW / 2 - 0.045, DH / 2, -REC / 2); g.add(jR);
       const hd = box(DW, 0.09, REC, jambM); hd.position.set(0, DH - 0.045, -REC / 2); g.add(hd);
 
-      const frame = box(DW - 0.02, DH - 0.02, 0.07, inkM);
-      frame.position.set(0, (DH - 0.02) / 2, -REC + 0.02); g.add(frame);
+      // a frame is a border, not a slab: the opening has to be open
+      const frame = new T.Group();
+      const fw = 0.07, fz = -REC + 0.02;
+      const fTop = box(DW - 0.02, fw, 0.07, inkM); fTop.position.set(0, DH - 0.05, fz); frame.add(fTop);
+      const fBot = box(DW - 0.02, fw, 0.07, inkM); fBot.position.set(0, 0.035, fz); frame.add(fBot);
+      const fL = box(fw, DH - 0.02, 0.07, inkM); fL.position.set(-(DW - 0.02) / 2 + fw / 2, DH / 2, fz); frame.add(fL);
+      const fR = box(fw, DH - 0.02, 0.07, inkM); fR.position.set((DW - 0.02) / 2 - fw / 2, DH / 2, fz); frame.add(fR);
+      g.add(frame);
+      const hinge = new T.Group();
+      hinge.position.set(-(DW - 0.26) / 2, 0, -REC + 0.075);
+      g.add(hinge);
       const leaf = box(DW - 0.26, DH - 0.22, 0.06, leafM);
-      leaf.position.set(0, (DH - 0.22) / 2, -REC + 0.075); g.add(leaf);
+      leaf.position.set((DW - 0.26) / 2, (DH - 0.22) / 2, 0);
+      hinge.add(leaf);
       const knob = new T.Mesh(new T.SphereGeometry(0.036, 10, 8), brassM);
-      knob.position.set((DW - 0.24) / 2 - 0.09, 1.02, -REC + 0.1); g.add(knob);
+      knob.position.set((DW - 0.26) / 2 - 0.09, 1.02 - (DH - 0.22) / 2, 0.05);
+      leaf.add(knob);
 
-      // hung on the leaf itself, hinged at the edge nearest the corridor centre and
-      // turned a little into the hall: readable from down the corridor, and it opens
-      // with the door instead of floating in front of it
-      const pg = new T.PlaneGeometry(0.62, 0.23);
-      pg.translate(s > 0 ? -0.31 : 0.31, 0, 0);   // hinge edge at the origin, body toward the jamb
-      const plaque = new T.Mesh(pg, new T.MeshBasicMaterial({ map: labelTexture(sec, i) }));
-      plaque.position.set(s > 0 ? 0.31 : -0.31, 1.55 - leaf.position.y, 0.034);
-      plaque.rotation.y = s > 0 ? 0.95 : -0.95;   // turned well into the hall, or it is edge-on from down here
+      // a moulded panel in the leaf: two raised rectangles, cheap and static
+      const lw = DW - 0.26, lh = DH - 0.22;
+      [[lw * 0.62, lh * 0.34, lh * 0.30], [lw * 0.62, lh * 0.24, -lh * 0.22]].forEach(([w2, h2, y2]) => {
+        const pnl = box(w2, h2, 0.012, leafPanelM);
+        pnl.position.set(0, y2, 0.033);
+        leaf.add(pnl);
+      });
+      // a threshold strip under the opening
+      const sill = box(DW - 0.04, 0.02, 0.14, inkM);
+      sill.position.set(0, 0.011, -REC + 0.06);
+      g.add(sill);
+
+      /* the room behind the door, so an open door shows the lab and not a hole */
+      const iFloor = plane(1.5, 2.6, labMat.floor);
+      iFloor.rotation.x = -Math.PI / 2; iFloor.position.set(0, 0.012, -REC - 1.3); g.add(iFloor);
+      const iCeil = plane(1.5, 2.6, labMat.ceil);
+      iCeil.rotation.x = Math.PI / 2; iCeil.position.set(0, 2.45, -REC - 1.3); g.add(iCeil);
+      const iBack = plane(1.5, 2.45, labMat.back);
+      iBack.position.set(0, 1.22, -REC - 2.6); g.add(iBack);
+      const iL = plane(2.6, 2.45, labMat.sideL);
+      iL.rotation.y = Math.PI / 2; iL.position.set(-0.75, 1.22, -REC - 1.3); g.add(iL);
+      const iR = plane(2.6, 2.45, labMat.sideR);
+      iR.rotation.y = -Math.PI / 2; iR.position.set(0.75, 1.22, -REC - 1.3); g.add(iR);
+      const bTop = box(1.15, 0.07, 0.58, labMat.bench);
+      bTop.position.set(0, 0.88, -REC - 1.35); g.add(bTop);
+      [-0.5, 0.5].forEach(x => {
+        const leg = box(0.06, 0.86, 0.5, labMat.leg);
+        leg.position.set(x, 0.43, -REC - 1.35); g.add(leg);
+      });
+      const rig1 = box(0.1, 0.42, 0.1, labMat.rig);
+      rig1.position.set(-0.28, 1.13, -REC - 1.35); g.add(rig1);
+      const rig2 = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.3, 10), labMat.glass);
+      rig2.position.set(0.26, 1.07, -REC - 1.35); g.add(rig2);
+      const rig3 = box(0.34, 0.06, 0.12, labMat.rig);
+      rig3.position.set(0.26, 1.25, -REC - 1.35); g.add(rig3);
+
+      // fixed flat to the leaf, a few millimetres proud of it: mounted, with no gap to
+      // read as floating. Readable from down the corridor by size and contrast, not angle.
+      const plaque = new T.Mesh(new T.PlaneGeometry(0.74, 0.27),
+        new T.MeshBasicMaterial({ map: labelTexture(sec, i) }));
+      plaque.position.set(0, 1.55 - leaf.position.y, 0.032);
       leaf.add(plaque);
+      const plateEdge = box(0.78, 0.31, 0.012, inkM);
+      plateEdge.position.set(0, 1.55 - leaf.position.y, 0.024);
+      leaf.add(plateEdge);
 
       // the number hanging over the corridor, readable from down the hall
-      const sign = new T.Mesh(new T.PlaneGeometry(0.44, 0.21),
-        new T.MeshBasicMaterial({ map: numTexture(i), side: T.DoubleSide }));
+      const sign = new T.Mesh(new T.PlaneGeometry(0.58, 0.27),
+        new T.MeshBasicMaterial({ map: numTexture(i, sec), side: T.DoubleSide }));
       sign.position.set(s * (W - 0.3), 2.46, z);
       scene.add(sign);
       const arm = box(0.34, 0.025, 0.025, inkM);
@@ -413,7 +491,7 @@
         new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
       hit.position.set(0, DH / 2, 0.06); g.add(hit);
       hit.userData.id = sec.id;
-      hit.userData.door = { leaf, frame, plaque };
+      hit.userData.door = { leaf, frame, plaque, hinge };
       scene.add(g);
       doors.push({ id: sec.id, ...hit.userData.door, sign });
       hitList.push(hit);
@@ -757,7 +835,7 @@
     const moving = Math.abs(walk.vx) > 0.02 || Math.abs(walk.vz) > 0.02 ||
       Object.keys(walk.keys).some(k2 => walk.keys[k2]);
     if (calm && !dirty && !moving && !leaving && !doors.some(d =>
-      Math.abs(d.leaf.position.z - (hovered === d.id ? -REC + 0.11 : -REC + 0.06)) > 0.002)) return;
+      Math.abs(d.hinge.rotation.y - (hovered === d.id ? 0.72 : 0)) > 0.004)) return;
 
     clock.t += dt / 1000;
 
@@ -798,8 +876,8 @@
 
     doors.forEach((d, i) => {
       const open = hovered === d.id || (walk.near && walk.near.i === i) || (entering && entering.hit.i === i);
-      const tz2 = entering && entering.hit.i === i ? -REC - 0.5 : (open ? -REC + 0.11 : -REC + 0.06);
-      d.leaf.position.z += (tz2 - d.leaf.position.z) * 0.18;
+      const target = (entering && entering.hit.i === i) ? 1.5 : (open ? 0.72 : 0);
+      d.hinge.rotation.y += (target - d.hinge.rotation.y) * 0.16;
     });
 
     renderer.render(scene, camera);
@@ -858,7 +936,7 @@
       cv.style.cursor = id ? 'pointer' : 'default';
       doors.forEach(d => {
         const on = d.id === id;
-        d.frame.material = on ? frameRed() : frameInk();
+        d.frame.children.forEach(c => { c.material = on ? frameRed() : frameInk(); });
         d.plaque.scale.setScalar(on ? 1.06 : 1);
         if (d.sign) d.sign.material.color.setHex(on ? 0xffd9d2 : 0xffffff);
       });
@@ -919,6 +997,7 @@
     document.documentElement.classList.remove('doors-open');
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
     leaving = null; hovered = null; entering = null;
+    try { if (document.pointerLockElement === cv) document.exitPointerLock(); } catch (e) {}
     hideLoad();
     if (built) { walk.keys = {}; }
     btn.focus({ preventScroll: true });
@@ -943,11 +1022,29 @@
   wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
   document.addEventListener('keydown', e => {
     if (wrap.hidden) return;
-    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (document.pointerLockElement === cv) { document.exitPointerLock(); return; }
+      close();
+    }
   });
   cv.addEventListener('pointermove', pick);
   cv.addEventListener('pointerleave', () => { pointer.set(-2, -2); hovered = null; });
-  cv.addEventListener('click', ev => { pick(ev); if (hovered) enter(hovered); });
+
+  // look with the mouse, under pointer lock, exactly like the lab
+  const SENS = 0.0022;
+  document.addEventListener('pointermove', ev => {
+    if (document.pointerLockElement !== cv) return;
+    walk.yaw -= ev.movementX * SENS;
+    walk.pitch = Math.max(-1.1, Math.min(1.1, walk.pitch - ev.movementY * SENS));
+    dirty = true;
+  });
+  cv.addEventListener('click', ev => {
+    if (document.pointerLockElement === cv) return;
+    pick(ev);
+    if (hovered) enter(hovered);
+    else if (cv.requestPointerLock) { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); }
+  });
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
