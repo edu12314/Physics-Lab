@@ -172,6 +172,11 @@
           <span data-ar="الدور الأرضي · ٦ محطات" data-en="Ground floor · 6 stations"></span>
         </figcaption>
       </figure>
+      <button class="doorbtn" id="hDoors" type="button">
+        <span class="dic" aria-hidden="true"></span>
+        <span class="dtx" data-ar="افتح باب المعامل" data-en="Open the labs room"></span>
+        <span class="dsub" data-ar="طرقة فيها باب لكل معمل" data-en="a corridor with a door for every lab"></span>
+      </button>
       <p class="planlead" data-ar="المعمل كله على ورقة واحدة: ٣ دكات، ٦ محطات، ومخزن الأدوات. دوس على أي دبوس تدخل المحطة، والمحطة اللي بتقراها تحت بتضيء على المخطط." data-en="The whole lab on one sheet: three benches, six stations and the equipment store. Tap a pin to enter a station; the station you are reading below lights up on the plan."></p>
     </div>
     <ul class="stats">
@@ -217,6 +222,18 @@
       </div>
     </section>
   </main>
+
+  <div class="doors" id="doors" hidden aria-hidden="true">
+    <canvas id="doorsCv"></canvas>
+    <div class="doors-hud">
+      <div class="doors-t">
+        <b data-ar="الطرقة" data-en="The corridor"></b>
+        <span data-ar="كل باب معمل — دوس عليه تدخل" data-en="every door is a lab — tap it to enter"></span>
+      </div>
+      <button class="doors-x" id="doorsX" type="button" aria-label="close">×</button>
+    </div>
+    <p class="doors-hint" data-ar="حرّك الماوس تنظر حوالين · Esc تخرج" data-en="move the pointer to look around · Esc to leave"></p>
+  </div>
 
   <footer dir="ltr">
     <span>© By Eto.Edu - Mohammed Saad</span>
@@ -287,5 +304,6 @@
 <script src="Data/kirchhoff/guide.js"></script>
 <script src="app.js"></script>
 <script src="Data/home.js"></script>
+<script src="doors.js"></script>
 </body>
 </html>
