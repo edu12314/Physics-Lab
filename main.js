@@ -1000,6 +1000,14 @@ document.addEventListener('pointerdown', e => {
 }, true);
 window.addEventListener('keydown', e => {
   if (!running || e.repeat || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  // E is the door: out of the lab, back into the corridor at this lab's door
+  if (e.code === 'KeyE' && $('#modal').hidden) {
+    const id = (location.hash || '').replace(/^#\/?/, '');
+    try { if (id) sessionStorage.setItem('plDoor', id); } catch (err) {}
+    location.hash = '#/';
+    setTimeout(() => { const b = document.getElementById('hDoors'); if (b) b.click(); }, 80);
+    return;
+  }
   if (e.code === 'KeyC') E.stand();
   if (e.code === 'KeyQ') {
     if (document.pointerLockElement) document.exitPointerLock();

@@ -615,19 +615,85 @@
     camera.updateProjectionMatrix();
   }
 
+  /* ---------------- walking: the same keys and the same speed as the lab ---------------- */
+  const SPEED = 1.5, RUN = 2.6;
+  const walk = { x: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, keys: {}, near: null };
+  let entering = null, loadEl = null;
+
+  function clampWalk() {
+    walk.x = Math.max(-(W - 0.42), Math.min(W - 0.42, walk.x));
+    walk.z = Math.max(ZE + 0.8, Math.min(ZN - 0.6, walk.z));
+  }
+
+  function nearDoor() {
+    for (let i = 0; i < doors.length; i++) {
+      const s = i % 2 === 0 ? -1 : 1;
+      const z = DOOR_Z[Math.floor(i / 2)];
+      if (Math.abs(walk.z - z) < 1.0 && Math.abs(walk.x - s * W) < 1.15) return { i, s, z, id: doors[i].id };
+    }
+    return null;
+  }
+
+  function showLoad() {
+    if (!loadEl) {
+      loadEl = document.createElement('div');
+      loadEl.className = 'doors-load';
+      wrap.appendChild(loadEl);
+    }
+    loadEl.textContent = lang() === 'ar' ? 'بفتح المعمل…' : 'Opening the lab…';
+    loadEl.hidden = false;
+  }
+  function hideLoad() { if (loadEl) loadEl.hidden = true; }
+
+  function startEnter(hit) {
+    if (entering || !hit) return;
+    entering = { hit, t: 0 };
+    try { sessionStorage.setItem('plDoor', hit.id); } catch (e) {}
+    dirty = true;
+  }
+
+  // stop at the door, open it, walk through, then load the lab
+  function runEnter(dt) {
+    const e = entering, s = e.hit.s, z = e.hit.z;
+    e.t += dt / 1000;
+    const face = -s * Math.PI / 2;
+    if (e.t < 0.65) {
+      const a = e.t / 0.65, q = a * a * (3 - 2 * a);
+      camera.position.set(walk.x + (s * (W - 0.72) - walk.x) * q, 1.55, walk.z + (z - walk.z) * q);
+      camera.rotation.set(0, walk.yaw + (face - walk.yaw) * q, 0);
+    } else if (e.t < 1.5) {
+      const a = Math.min(1, (e.t - 0.65) / 0.85), q = a * a * (3 - 2 * a);
+      camera.position.set(s * (W - 0.72) + s * 1.4 * q, 1.55, z);
+      camera.rotation.set(0, face, 0);
+      if (a > 0.3) showLoad();
+    } else {
+      const id = e.hit.id;
+      entering = null;
+      go(id);
+    }
+  }
+
   /* ---------------- the loop: capped, paused, cheap ---------------- */
   const capMs = () => (SMALL && SMALL.matches ? 1000 / 30 : 1000 / 45);
 
   // the budget guard: if frames get expensive, render fewer pixels, then stop
   // drawing when nothing is moving. A slow device must never sit at 5fps.
-  const perf = { n: 0, sum: 0, step: 0 };
+  const perf = { n: 0, sum: 0, step: 0, warm: 0, up: 0 };
   let calm = false, dirty = true;
 
   function guard(dt) {
+    if (perf.warm < 45) { perf.warm++; return; }
     perf.n++; perf.sum += dt;
     if (perf.n < 20) return;
     const avg = perf.sum / perf.n;
     perf.n = 0; perf.sum = 0;
+    if (avg < 12 && perf.step > 0 && perf.up < 2) {
+      perf.up++;
+      perf.step--;
+      renderer.setPixelRatio(perf.step === 0 ? 1 : 0.75);
+      resize();
+      return;
+    }
     if (perf.step === 0 && avg > 26) {
       perf.step = 1;
       renderer.setPixelRatio(0.75);
@@ -654,40 +720,84 @@
     if (calm && !dirty && !leaving && !doors.some(d =>
       Math.abs(d.leaf.position.z - (hovered === d.id ? -REC + 0.11 : -REC + 0.06)) > 0.002)) return;
 
-    const m = motion() && !calm;
-    if (m) clock.t += dt / 1000;
-    if (m && !leaving) {
-      view.yawT = Math.sin(clock.t * 0.22) * 0.05 + pointer.x * 0.13;
-      view.pitchT = -pointer.y * 0.07 + Math.sin(clock.t * 0.17) * 0.01;
+    clock.t += dt / 1000;
+
+    if (entering) {
+      runEnter(dt);
+    } else {
+      // walk: WASD, arrows to look, shift to run - the lab's own keys and speeds
+      const ds = dt / 1000, k = walk.keys, turn = 1.8 * ds;
+      if (k.arrowleft) walk.yaw += turn;
+      if (k.arrowright) walk.yaw -= turn;
+      if (k.arrowup) walk.pitch = Math.min(1.1, walk.pitch + 1.4 * ds);
+      if (k.arrowdown) walk.pitch = Math.max(-1.1, walk.pitch - 1.4 * ds);
+      let vx = (k.d ? 1 : 0) - (k.a ? 1 : 0);
+      let vz = (k.w ? 1 : 0) - (k.s ? 1 : 0);
+      const mm = Math.hypot(vx, vz);
+      if (mm > 1) { vx /= mm; vz /= mm; }
+      const sp = k.shift ? RUN : SPEED, sin = Math.sin(walk.yaw), cos = Math.cos(walk.yaw);
+      const tx = (cos * vx - sin * vz) * sp, tz = (-sin * vx - cos * vz) * sp;
+      const ease = 1 - Math.exp(-ds * (vx || vz ? 12 : 16));
+      walk.vx += (tx - walk.vx) * ease;
+      walk.vz += (tz - walk.vz) * ease;
+      walk.x += walk.vx * ds;
+      walk.z += walk.vz * ds;
+      clampWalk();
+      walk.near = nearDoor();
+      if (walk.near && (k.e || (k.w && Math.abs(walk.z - walk.near.z) < 0.8 && Math.abs(walk.x - walk.near.s * W) < 0.95))) startEnter(walk.near);
+      const bob = Math.min(1, Math.hypot(walk.vx, walk.vz) / SPEED);
+      camera.position.set(walk.x, 1.55 + Math.sin(clock.t * 9) * 0.018 * bob, walk.z);
+      camera.rotation.set(walk.pitch, walk.yaw, 0);
     }
-    view.yaw += (view.yawT - view.yaw) * 0.08;
-    view.pitch += (view.pitchT - view.pitch) * 0.08;
-    camera.rotation.set(-0.02 + view.pitch, view.yaw, 0);
 
     if (leaving) {
       leaving.t += dt / 340;
-      const k = Math.min(1, leaving.t);
-      camera.position.z = eyeZ() - k * 3.4;
-      if (k >= 1) { const id = leaving.id; leaving = null; go(id); return; }
+      const k2 = Math.min(1, leaving.t);
+      camera.position.z = eyeZ() - k2 * 3.4;
+      if (k2 >= 1) { const id = leaving.id; leaving = null; go(id); return; }
     }
 
-    doors.forEach(d => {
-      const on = hovered === d.id;
-      d.leaf.position.z += ((on ? -REC + 0.11 : -REC + 0.06) - d.leaf.position.z) * 0.18;
+    doors.forEach((d, i) => {
+      const open = hovered === d.id || (walk.near && walk.near.i === i) || (entering && entering.hit.i === i);
+      const tz2 = entering && entering.hit.i === i ? -REC - 0.5 : (open ? -REC + 0.11 : -REC + 0.06);
+      d.leaf.position.z += (tz2 - d.leaf.position.z) * 0.18;
     });
 
     renderer.render(scene, camera);
     dirty = false;
   }
 
+  const keyName = e => {
+    const c = e.code || '';
+    if (c.startsWith('Key')) return c.slice(3).toLowerCase();
+    if (c.startsWith('Arrow')) return c.toLowerCase();
+    if (c === 'ShiftLeft' || c === 'ShiftRight') return 'shift';
+    return (e.key || '').toLowerCase();
+  };
+  function onKey(e) {
+    if (!running || wrap.hidden) return;
+    if (/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
+    const n = keyName(e);
+    walk.keys[n] = true;
+    if (n === 'e' && walk.near) startEnter(walk.near);
+    if (n.startsWith('arrow') || n === ' ') e.preventDefault();
+    dirty = true;
+  }
+  const onKeyUp = e => { walk.keys[keyName(e)] = false; dirty = true; };
+  window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', () => { walk.keys = {}; });
+
   function start() {
     if (running) return;
     running = true; lastTime = 0; lastFrame = 0;
+    dirty = true;
     raf = requestAnimationFrame(frame);
   }
   function stop() {
     running = false;
     cancelAnimationFrame(raf);
+    walk.keys = {};
   }
 
   /* ---------------- pointer ---------------- */
@@ -741,7 +851,24 @@
     wrap.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('doors-open');
     try { build(); } catch (e) { if (!flat) buildFlat(); }
-    if (!flat) { requestAnimationFrame(resize); start(); }
+    if (!flat) {
+      let back = null;
+      try { back = sessionStorage.getItem('plDoor'); } catch (e) {}
+      const i = back ? doors.findIndex(d => d.id === back) : -1;
+      if (i >= 0) {
+        const s2 = i % 2 === 0 ? -1 : 1;
+        walk.z = DOOR_Z[Math.floor(i / 2)];
+        walk.x = s2 * (W - 1.05);
+        walk.yaw = s2 > 0 ? Math.PI / 2 : -Math.PI / 2;
+      } else {
+        walk.x = 0; walk.z = eyeZ(); walk.yaw = 0;
+      }
+      walk.pitch = 0; walk.vx = walk.vz = 0; walk.near = null; entering = null;
+      camera.position.set(walk.x, 1.55, walk.z);
+      camera.rotation.set(0, walk.yaw, 0);
+      requestAnimationFrame(resize);
+      start();
+    }
     if (xBtn) xBtn.focus({ preventScroll: true });
   }
 
@@ -750,8 +877,9 @@
     wrap.hidden = true;
     wrap.setAttribute('aria-hidden', 'true');
     document.documentElement.classList.remove('doors-open');
-    leaving = null; hovered = null;
-    if (built) { camera.position.set(0, 1.55, eyeZ()); view.yaw = view.pitch = 0; view.yawT = view.pitchT = 0; }
+    leaving = null; hovered = null; entering = null;
+    hideLoad();
+    if (built) { walk.keys = {}; }
     btn.focus({ preventScroll: true });
   }
 
